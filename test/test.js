@@ -2879,6 +2879,20 @@ test('IFC-Filter: Vergleich je Attribut, Mengen aus der IFC summieren', function
   assert.deepStrictEqual(sums.map(function (s) { return s.label + '=' + s.sum + '/' + s.n; }), ['Pset · Länge=6/2', 'Qto · NetVolume=4/2']);
 });
 
+test('UTM-Zone am Pin: nach dem Bundesland (BE, BB, MV, SN in 33, sonst 32), außerhalb Deutschlands nach dem Längengrad', function () {
+  const z = function (state, lon, country) { return app.placeUtmZone({ country: country || 'DE', state: state }, lon); };
+  assert.strictEqual(z('Sachsen', 12.37), 33);
+  assert.strictEqual(z('Mecklenburg-Vorpommern', 11.2), 33, 'westlich von 12 Grad');
+  assert.strictEqual(z('Brandenburg', 11.4), 33);
+  assert.strictEqual(z('Sachsen-Anhalt', 12.24), 32, 'östlich von 12 Grad');
+  assert.strictEqual(z('Bayern', 13.46), 32);
+  assert.strictEqual(z('Thüringen', 12.1), 32);
+  assert.strictEqual(z('Berlin', 13.4), 33);
+  assert.strictEqual(z('', 12.4), 33, 'Land noch unbekannt: Längengrad');
+  assert.strictEqual(z('Tirol', 11.4, 'AT'), 32);
+  assert.strictEqual(app.placeUtmZone(null, 8.4), 32);
+});
+
 test('Drehring: Richtungswinkel in der waagerechten Ebene (Ost 0, Nord 90 Grad), null beim waagerechten Blick; Winkel auf (-180, 180]', function () {
   const c = { x: 5, y: 2, z: 5 }, down = { x: 0, y: -1, z: 0 };
   assert.ok(Math.abs(app.ringDragAngle({ x: 9, y: 30, z: 5 }, down, c)) < 1e-9);

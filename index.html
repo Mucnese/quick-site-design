@@ -27,7 +27,7 @@
 <!-- Content Security Policy: nur eigene Dateien, das eine Programm-Skript über seine Prüfsumme (build.py setzt sie ein),
      keine Inline-Ereignisse. Erlaubte Fremdverbindungen: Kartenkacheln (nur auf Wunsch) und Photon (nur auf Eingabe).
      'wasm-unsafe-eval' braucht web-ifc für das WebAssembly. frame-ancestors lässt sich in einem meta-Element nicht setzen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bosxcMpGX+GYQzQ3aObQYnQrqGJivAH98NMa+NFy49M=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4zDkGy0g7xKOno8hCc6RikuYQFcy4oH3ErYa72qE7Zw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Quick-Site-Design</title>
 <style>
   :root {
@@ -2153,6 +2153,17 @@ const GEO_CITIES = [
 
 /* Datenquellen zu einem Ort ({country: 'DE'|'AT'|..., state, city}); liefert
    {country, region, dem: [...], bldg: [...], bldgNote} oder null, wenn nichts hinterlegt ist */
+/* UTM-Zone, in der ein Bundesland seine Geobasisdaten führt: Zone 33 für die vier Länder hier, sonst 32
+   (Verfahrensbeschreibung ETRS89/UTM 1.2, Tab. 4, bfrvermessung.de; Bayern führt beide Zonen, gibt aber laut LDBV
+   grundsätzlich in 32 ab). Außerhalb Deutschlands oder ohne bekanntes Land gilt die Zone zum Längengrad. */
+const DE_UTM33_STATES = ['Berlin', 'Brandenburg', 'Mecklenburg-Vorpommern', 'Sachsen'];
+function placeUtmZone(place, lon) {
+  if (place && String(place.country || '').toUpperCase() === 'DE' && GEO_ENTRIES[place.state]) {
+    return DE_UTM33_STATES.indexOf(place.state) >= 0 ? 33 : 32;
+  }
+  return Math.floor((lon + 180) / 6) + 1;
+}
+
 function geoSourcesFor(place) {
   if (!place) return null;
   const cc = String(place.country || '').toUpperCase();
@@ -8974,7 +8985,7 @@ const STRINGS = {
     smBack: 'Zurück zum Gelände', smLoad: 'Karte laden', smLoadAt: 'Karte am Ort laden', smConsentPlace: 'Ort: {p}',
     smZoomIn: 'Vergrößern', smZoomOut: 'Verkleinern',
     smAttrib: '-Mitwirkende',
-    smUtmPoint: 'EPSG:{c} · Rechts {e} · Hoch {n}',
+    smUtmPoint: 'Pin in UTM {z}N (EPSG:{c}): Rechts {e} · Hoch {n}',
     smPopHint: 'Dateien herunterladen und links unter „Daten“ laden.',
     smBigHint: 'Sehr große Datei (z. B. BEV, mehrere GB)? Einfach unter „Daten“ wählen: Die Anwendung liest nur den Ausschnitt um den Pin.',
     smCutToggle: 'Lieber selbst zuschneiden? Für Fortgeschrittene: GDAL',
@@ -9181,7 +9192,7 @@ const STRINGS = {
     smBack: 'Back to the terrain', smLoad: 'Load map', smLoadAt: 'Load map at the place', smConsentPlace: 'Place: {p}',
     smZoomIn: 'Zoom in', smZoomOut: 'Zoom out',
     smAttrib: ' contributors',
-    smUtmPoint: 'EPSG:{c} · Easting {e} · Northing {n}',
+    smUtmPoint: 'Pin in UTM {z}N (EPSG:{c}): easting {e} · northing {n}',
     smPopHint: 'Download the files and load them under “Data” on the left.',
     smBigHint: 'Very large file (e.g. BEV, several GB)? Just choose it under “Data”: the application reads only the area around the pin.',
     smCutToggle: 'Prefer to cut it yourself? For advanced users: GDAL',
@@ -11426,12 +11437,12 @@ function smRenderPop() {
   if (key !== smPopKey) {                               // nur neu aufbauen, wenn sich Ort oder Daten ändern (nicht bei jedem Verschieben)
     smPopKey = key;
     renderPlaceInto(body, addrPlace);
-    const zone = Math.floor((a.lon + 180) / 6) + 1, def = crsGeoDefinition(25800 + zone);
+    const zone = placeUtmZone(addrPlace, a.lon), def = crsGeoDefinition(25800 + zone);
     if (def) {
       const q = transverseMercatorForward(a.lat, a.lon, def);
       const d = document.createElement('div');
       d.className = 'sm-line sm-dim';
-      d.textContent = T('smUtmPoint').replace('{c}', 25800 + zone).replace('{e}', Math.round(q.e)).replace('{n}', Math.round(q.n));
+      d.textContent = T('smUtmPoint').replace('{z}', zone).replace('{c}', 25800 + zone).replace('{e}', Math.round(q.e)).replace('{n}', Math.round(q.n));
       d.style.marginTop = '6px';
       body.appendChild(d);
     }

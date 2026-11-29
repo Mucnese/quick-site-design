@@ -40,7 +40,7 @@ locked.
 1. **Find the data.** At the start the page shows a **map**. After you click **Load map** (only then are
    tiles loaded from OpenStreetMap and your IP address transmitted) you can pan it (drag with any mouse button,
    including the pressed middle button) and zoom it smoothly (mouse wheel, **+**/**−**). A click sets a **pin**; next to it a **window with the links to the state's
-   geoportals** opens (terrain and building model) and, if the city is in the table, the **city geoportals** (map, open data, sometimes a 3D city model), with the place and UTM values (close with **×** or **Esc**). For **Austria** the window also gives (collapsed under “For advanced users”) a ready-made **`gdal_translate` command** that cuts the
+   geoportals** opens (terrain and building model) and, if the city is in the table, the **city geoportals** (map, open data, sometimes a 3D city model), with the place and the pin’s UTM values (in Germany in the zone of the federal state: 33 for Berlin, Brandenburg, Mecklenburg-Vorpommern and Saxony, otherwise 32) (close with **×** or **Esc**). For **Austria** the window also gives (collapsed under “For advanced users”) a ready-made **`gdal_translate` command** that cuts the
    area around the pin (1000 × 1000 m) out of a very large raster file (for example BEV 1 m, over 1 GB);
    **Copy** puts it on the clipboard. The links then appear
    only there; below the address bar they appear when you type something there. The map

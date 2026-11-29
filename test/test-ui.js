@@ -716,7 +716,7 @@ await test('Startkarte: Pin setzen öffnet ein Fenster mit den Links zu den Geop
   assert.ok(txt.indexOf('Marienplatz') >= 0, txt);
   assert.ok(txt.indexOf(s.T('addrDem')) >= 0 && txt.indexOf(s.T('addrBldg')) >= 0, 'beide Gruppen von Links');
   assert.ok(txt.indexOf('geodaten.bayern.de') >= 0, 'Link des Landes: ' + txt);
-  assert.ok(/EPSG:25832 · Rechts 691\d{3} · Hoch 5334\d{3}/.test(txt), txt);
+  assert.ok(/Pin in UTM 32N \(EPSG:25832\): Rechts 691\d{3} · Hoch 5334\d{3}/.test(txt), txt);
   assert.ok(/^panel (above|below)$/.test(pop.className), pop.className);
   const left0 = pop.style.left;
   s.smZoomBy(0.4, 100, 100); s.smFinishZoom();                         // Zoomen um einen anderen Punkt: der Pin wandert, das Fenster mit

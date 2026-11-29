@@ -8,6 +8,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 
 ## 2026-11-29
 
+### Fixed
+- **UTM zone at the pin:** In Germany it now follows the federal state instead of the longitude (zone 33: Berlin, Brandenburg, Mecklenburg-Vorpommern, Saxony; otherwise 32), and the line names zone and EPSG code clearly.
+
 ### Added
 - **Start guide:** the four steps in a window in the middle with the rest blurred; “Got it” makes it fly into “Help”, where you find it again.
 - The collapse triangles in the data window are larger.

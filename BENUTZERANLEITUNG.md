@@ -42,7 +42,7 @@ gesperrt.
    (erst dann werden Kacheln von OpenStreetMap geladen und deine IP-Adresse übertragen) kannst du sie
    verschieben (Ziehen mit einer beliebigen Maustaste, auch mit gedrückter Mitteltaste) und stufenlos zoomen (Mausrad,
    **+**/**−**). Ein Klick setzt einen **Pin**; daneben öffnet sich ein
-   **Fenster mit den Links zu den Geoportalen** des Landes (Gelände- und Gebäudemodell) und, wenn die Stadt in der Tabelle steht, den **Stadtgeoportalen** (Karte, Offene Daten, teils 3D-Stadtmodell), mit Ort und UTM-Werten
+   **Fenster mit den Links zu den Geoportalen** des Landes (Gelände- und Gebäudemodell) und, wenn die Stadt in der Tabelle steht, den **Stadtgeoportalen** (Karte, Offene Daten, teils 3D-Stadtmodell), mit Ort und UTM-Werten des Pins (in Deutschland in der Zone des Bundeslandes: 33 für Berlin, Brandenburg, Mecklenburg-Vorpommern und Sachsen, sonst 32)
    (schließen mit **×** oder **Esc**). Für **Österreich** nennt das Fenster zusätzlich (zugeklappt unter „Für Fortgeschrittene“) einen fertigen **`gdal_translate`-Befehl**, der aus einer sehr großen
    Rasterdatei (zum Beispiel BEV 1 m, über 1 GB) den Ausschnitt um den Pin (1000 × 1000 m) schneidet; **Kopieren**
    legt ihn in die Zwischenablage. Die Links stehen dann nur dort; unter der Adressleiste

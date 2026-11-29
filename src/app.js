@@ -1116,6 +1116,17 @@ const GEO_CITIES = [
 
 /* Datenquellen zu einem Ort ({country: 'DE'|'AT'|..., state, city}); liefert
    {country, region, dem: [...], bldg: [...], bldgNote} oder null, wenn nichts hinterlegt ist */
+/* UTM-Zone, in der ein Bundesland seine Geobasisdaten führt: Zone 33 für die vier Länder hier, sonst 32
+   (Verfahrensbeschreibung ETRS89/UTM 1.2, Tab. 4, bfrvermessung.de; Bayern führt beide Zonen, gibt aber laut LDBV
+   grundsätzlich in 32 ab). Außerhalb Deutschlands oder ohne bekanntes Land gilt die Zone zum Längengrad. */
+const DE_UTM33_STATES = ['Berlin', 'Brandenburg', 'Mecklenburg-Vorpommern', 'Sachsen'];
+function placeUtmZone(place, lon) {
+  if (place && String(place.country || '').toUpperCase() === 'DE' && GEO_ENTRIES[place.state]) {
+    return DE_UTM33_STATES.indexOf(place.state) >= 0 ? 33 : 32;
+  }
+  return Math.floor((lon + 180) / 6) + 1;
+}
+
 function geoSourcesFor(place) {
   if (!place) return null;
   const cc = String(place.country || '').toUpperCase();
@@ -8058,6 +8069,7 @@ if (typeof module !== 'undefined' && module.exports) {
     axisDragParam: axisDragParam,
     ringDragAngle: ringDragAngle,
     canonicalEpsg: canonicalEpsg,
+    placeUtmZone: placeUtmZone,
     ifcValuesOf: ifcValuesOf, ifcMatches: ifcMatches, ifcIsolate: ifcIsolate, ifcRestore: ifcRestore, ifcElementIds: ifcElementIds, ifcGeometryQuantities: ifcGeometryQuantities, ifcSumQuantities: ifcSumQuantities,
     ifcElementAt: ifcElementAt, ifcPropIndex: ifcPropIndex, ifcElementProps: ifcElementProps, ifcValueText: ifcValueText, ifcCombine: ifcCombine, ifcCoreBox: ifcCoreBox, ifcChunkKey: ifcChunkKey,
     reprojectTerrain: reprojectTerrain, reprojectRings: reprojectRings, buildingTextEpsg: buildingTextEpsg, crsAccuracy: crsAccuracy,

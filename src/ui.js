@@ -36,7 +36,7 @@ const STRINGS = {
     smBack: 'Zurück zum Gelände', smLoad: 'Karte laden', smLoadAt: 'Karte am Ort laden', smConsentPlace: 'Ort: {p}',
     smZoomIn: 'Vergrößern', smZoomOut: 'Verkleinern',
     smAttrib: '-Mitwirkende',
-    smUtmPoint: 'EPSG:{c} · Rechts {e} · Hoch {n}',
+    smUtmPoint: 'Pin in UTM {z}N (EPSG:{c}): Rechts {e} · Hoch {n}',
     smPopHint: 'Dateien herunterladen und links unter „Daten“ laden.',
     smBigHint: 'Sehr große Datei (z. B. BEV, mehrere GB)? Einfach unter „Daten“ wählen: Die Anwendung liest nur den Ausschnitt um den Pin.',
     smCutToggle: 'Lieber selbst zuschneiden? Für Fortgeschrittene: GDAL',
@@ -243,7 +243,7 @@ const STRINGS = {
     smBack: 'Back to the terrain', smLoad: 'Load map', smLoadAt: 'Load map at the place', smConsentPlace: 'Place: {p}',
     smZoomIn: 'Zoom in', smZoomOut: 'Zoom out',
     smAttrib: ' contributors',
-    smUtmPoint: 'EPSG:{c} · Easting {e} · Northing {n}',
+    smUtmPoint: 'Pin in UTM {z}N (EPSG:{c}): easting {e} · northing {n}',
     smPopHint: 'Download the files and load them under “Data” on the left.',
     smBigHint: 'Very large file (e.g. BEV, several GB)? Just choose it under “Data”: the application reads only the area around the pin.',
     smCutToggle: 'Prefer to cut it yourself? For advanced users: GDAL',
@@ -2488,12 +2488,12 @@ function smRenderPop() {
   if (key !== smPopKey) {                               // nur neu aufbauen, wenn sich Ort oder Daten ändern (nicht bei jedem Verschieben)
     smPopKey = key;
     renderPlaceInto(body, addrPlace);
-    const zone = Math.floor((a.lon + 180) / 6) + 1, def = crsGeoDefinition(25800 + zone);
+    const zone = placeUtmZone(addrPlace, a.lon), def = crsGeoDefinition(25800 + zone);
     if (def) {
       const q = transverseMercatorForward(a.lat, a.lon, def);
       const d = document.createElement('div');
       d.className = 'sm-line sm-dim';
-      d.textContent = T('smUtmPoint').replace('{c}', 25800 + zone).replace('{e}', Math.round(q.e)).replace('{n}', Math.round(q.n));
+      d.textContent = T('smUtmPoint').replace('{z}', zone).replace('{c}', 25800 + zone).replace('{e}', Math.round(q.e)).replace('{n}', Math.round(q.n));
       d.style.marginTop = '6px';
       body.appendChild(d);
     }

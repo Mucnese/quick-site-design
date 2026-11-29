@@ -9,6 +9,9 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 
 ## 2026-11-29
 
+### Behoben
+- **UTM-Zone am Pin:** Sie richtet sich in Deutschland jetzt nach dem Bundesland statt nach dem Längengrad (Zone 33: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen; sonst 32), und die Zeile nennt Zone und EPSG-Code deutlich.
+
 ### Neu
 - **Anleitung beim Start:** die vier Schritte in einem Fenster in der Mitte, dahinter unscharf; „Verstanden“ lässt es in die „Hilfe“ fliegen, wo man es wiederfindet.
 - Die Klapp-Dreiecke im Datenfenster sind größer.
