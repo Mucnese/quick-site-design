@@ -6,6 +6,12 @@ because there are no fixed version numbers. German version: [CHANGELOG.md](CHANG
 
 Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy**.
 
+## 2026-11-29
+
+### Added
+- **Tour at the start:** four steps that follow your progress and highlight the control you need; can be skipped and shown again from Help.
+- **Several IFC filters:** “+” adds further conditions that must all hold.
+
 ## 2026-11-27
 
 ### Added

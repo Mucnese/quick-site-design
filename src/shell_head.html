@@ -391,6 +391,20 @@
   #confirm-btns { display: flex; gap: 8px; justify-content: flex-end; }
   #confirm-btns .btn-block { width: auto; margin: 0; padding: 7px 14px; }
 
+  /* ---------- Tour beim Start ---------- */
+  #tutorial { position: fixed; right: 14px; top: 130px; width: 270px; z-index: 23; font-size: 12px; line-height: 1.4; padding-bottom: 9px; }
+  #tut-steps { margin: 4px 0 6px; padding: 0 11px 0 30px; color: var(--text-dim2); }
+  #tut-steps li { margin-bottom: 3px; }
+  #tut-steps li.now { color: var(--accent); font-weight: 600; }
+  #tut-steps li.done { text-decoration: line-through; }
+  #tut-hint { padding: 0 11px; color: var(--text-dim); }
+  #tutorial .btn-block { width: auto; margin: 9px 11px 0; padding: 4px 14px; }
+  .tut-glow { outline: 2px solid var(--accent); outline-offset: -2px; animation: tut-pulse 1.4s ease-in-out infinite; }
+  @keyframes tut-pulse { 50% { outline-color: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .tut-glow { animation: none; } }
+  /* schmales Fenster: unten rechts, über der OpenStreetMap-Quellenangabe, damit der Kasten in der Mitte frei bleibt */
+  @media (max-width: 1280px) { #tutorial { top: auto; bottom: 164px; width: 244px; } }
+
   /* ---------- IFC-Bauteil ---------- */
   #ifc-element { display: none; flex: 1 1 auto; overflow-y: auto; min-height: 0; }
   #ifc-element-body { padding: 4px 0 8px; font-size: 0.86em; }
@@ -407,7 +421,14 @@
   .ifc-filter { display: grid; grid-template-columns: auto 1fr auto; gap: 5px; padding: 2px 11px 8px; border-bottom: 1px solid var(--border); }
   .ifc-filter select, .ifc-filter input { min-width: 0; box-sizing: border-box; background: var(--field); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 1em; padding: 3px 5px; }
   .ifc-filter .ifc-f-attr { grid-column: 1 / -1; }
+  .ifc-filter .ifc-f-op { grid-column: 1; }
+  .ifc-filter .ifc-f-value { grid-column: 2; }
+  .ifc-filter datalist { display: none; }
+  .ifc-f-and { grid-column: 1 / -1; font-size: 0.85em; color: var(--text-dim2); }
   .ifc-filter .btn-block { margin: 0; padding: 3px 8px; width: auto; }
+  .ifc-filter .ifc-f-remove { grid-column: 3; }
+  .ifc-filter .ifc-f-add { grid-column: 1; }
+  .ifc-filter .ifc-f-apply { grid-column: 2 / -1; }
   .ifc-filter .ifc-f-reset { grid-column: 1 / -1; }
   .ifc-actions-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 5px; align-items: center; padding: 8px 11px 2px; }
   .ifc-actions-grid .btn-block { margin: 0; padding: 3px 6px; width: 100%; }
@@ -744,6 +765,13 @@
     <div id="sm-pop-arrow"></div>
   </div>
   <div id="sm-attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a><span data-i18n="smAttrib">-Mitwirkende</span></div>
+</div>
+
+<div id="tutorial" class="panel" style="display:none" role="complementary">
+  <div class="sec"><span data-i18n="tutTitle">So geht’s</span><span class="act" id="tut-skip" data-i18n="tutSkip">Überspringen</span></div>
+  <ol id="tut-steps"></ol>
+  <div id="tut-hint"></div>
+  <button class="btn-block accent" id="tut-done" data-i18n="tutDone" style="display:none">Fertig</button>
 </div>
 
 <div id="col-left">

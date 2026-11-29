@@ -26,6 +26,8 @@ Seite, ist die Planung weg.
 
 ## 1. Loslegen
 
+Beim Start führt eine kleine **Tour** (rechts) durch die Schritte: **Karte laden → Wunschort wählen → Gelände herunterladen und laden → Gebäude und Bauwerk (wahlweise)**. Sie springt von selbst weiter und hebt das nötige Bedienelement hervor. **Überspringen** blendet sie aus; unter **Hilfe** lässt sie sich noch einmal zeigen. Mit `?demo=1` gibt es sie nicht.
+
 ### Schnell ausprobieren
 
 Hänge `?demo=1` an die Adresse der Seite. Dann lädt die Anwendung einen Beispielausschnitt
@@ -309,7 +311,7 @@ Dateien ohne Georeferenz gelten im System der anderen. Dateien in einem anderen 
 
 **Bauteil anklicken:** Ein Klick auf das Bauwerk hebt das Bauteil hervor und öffnet rechts das Fenster **Bauteil**. Von oben nach unten:
 
-- **Filter:** Attribut wählen (von A bis Z sortiert), **ist** oder **enthält**, Wert eintippen (mit Vorschlägen) und **Filtern** (oder Eingabetaste). Ein Klick auf eine **Zeile** weiter unten setzt den Filter und wendet ihn sofort an. **Filter zurücksetzen** zeigt wieder, was der Filter verborgen hat, und belegt die Felder neu; Ausgeblendetes bleibt ausgeblendet.
+- **Filter:** Attribut wählen (von A bis Z sortiert), **ist** oder **enthält**, Wert eintippen (mit Vorschlägen) und **Filtern** (oder Eingabetaste). Ein Klick auf eine **Zeile** weiter unten setzt den Filter und wendet ihn sofort an. Mit **+** kommen weitere Bedingungen dazu, die **alle** zutreffen müssen (**×** entfernt eine); ein Zeilenklick direkt nach **+** füllt die neue Bedingung. **Filter zurücksetzen** zeigt wieder, was der Filter verborgen hat, und belegt die Felder neu; Ausgeblendetes bleibt ausgeblendet.
 - **Isolieren** oder **Ausblenden**, jeweils das **Bauteil** oder die ganze **Datei**. Ausgeblendetes summiert sich; Ausgeblendetes lässt sich nicht anklicken, man klickt hindurch.
 - **Mengen der angezeigten Bauteile** (nach Filtern oder Isolieren): Anzahl, **Volumen** und **Oberfläche**, aus der Geometrie berechnet (überschlägig; ein Volumen gibt es nur für geschlossene Körper, die Zahl der übrigen wird genannt), dazu **Summen aus der IFC** mit der Zahl der Bauteile, die sie haben (Einheit wie in der Datei).
 - Alle Angaben zum Bauteil: IFC-Klasse, Name, Objekttyp, Typ, Material, Lage im Bauwerk, Datei, Eigenschaften und Mengen.

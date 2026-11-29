@@ -2797,6 +2797,23 @@ await test('IFC-Bauteil: Filter (Zeile oder von Hand), Isolieren und Ausblenden 
   assert.strictEqual(shown(), '200');
   await s.resetIfcFilter();
   assert.strictEqual(shown(), '200,300');
+  // mehrere Bedingungen mit „+“: alle müssen zutreffen
+  s.resetIfcView();                                                   // nichts mehr ausgeblendet
+  await s.applyIfcFilter({ kind: 'objType', value: 'P' });
+  const count = function (cls) { return (find(body(), 'ifc-filter').children || []).filter(function (c) { return c.className === cls; }).length; };
+  assert.strictEqual(count('ifc-f-attr'), 1);
+  assert.strictEqual(count('btn-block ifc-f-remove'), 0, 'eine Bedingung lässt sich nicht entfernen');
+  find(body(), 'ifc-f-add').fire('click');
+  assert.strictEqual(count('ifc-f-attr'), 2);
+  assert.strictEqual(count('btn-block ifc-f-remove'), 2);
+  assert.strictEqual(shown(), '100,200', 'eine leere Bedingung ändert noch nichts');
+  await s.applyIfcFilter({ kind: 'name', value: 'Pfeiler Süd' });     // Klick auf eine Zeile füllt die neue Bedingung
+  assert.strictEqual(shown(), '200');
+  assert.strictEqual(count('ifc-f-attr'), 2);
+  find(body(), 'ifc-f-remove').fire('click');                          // erste Bedingung weg: nur noch der Name
+  await new Promise(function (r) { setImmediate(r); });
+  assert.strictEqual(count('ifc-f-attr'), 1);
+  assert.strictEqual(shown(), '200');
   // Alles anzeigen
   s.resetIfcView();
   assert.strictEqual(m.group.children.filter(function (c) { return c.userData.ranges; })[0], full, 'volles Netz zurück');
@@ -2860,6 +2877,40 @@ await test('Mit IFC-Bauwerk lässt sich die Ansicht unter das Bauteil drehen; oh
   assert.strictEqual(plinth.visible, true);
   s.removeIfc();
   assert.ok(ctr.maxPolarAngle < Math.PI / 2 && ctr.maxPolarAngle <= (before || Math.PI));
+});
+
+await test('Tour beim Start: die Schritte folgen dem Zustand und heben das Nötige hervor; Überspringen und ?demo=1', async function () {
+  const s = newScope();
+  const g = function (id) { return s.document.getElementById(id); };
+  s.initUI();
+  const glow = function (id) { return String(g(id).className || '').indexOf('tut-glow') >= 0; };
+  const now = function () { return g('tut-steps').children.filter(function (c) { return c.className === 'now'; })[0].textContent; };
+  s.showStartMap();
+  assert.strictEqual(g('tutorial').style.display, 'block');
+  assert.strictEqual(now(), 'Karte laden');
+  assert.ok(glow('sm-load') && !glow('row-dem'));
+  vm.runInContext('smConsent = true', s); s.updateTutorial();
+  assert.strictEqual(now(), 'Wunschort wählen');
+  assert.ok(glow('addr-input') && !glow('sm-load'));
+  vm.runInContext('smPoint = { lon: 8.7, lat: 48.4 }', s); s.updateTutorial();
+  assert.strictEqual(now(), 'Gelände herunterladen und laden');
+  assert.ok(glow('row-dem'));
+  assert.strictEqual(g('tut-done').style.display, 'none');
+  const t = s.terrainFromEmbedded({ n: 5, heights: new Array(25).fill(1000), scale: 100, zmin: 500, zmax: 520, width: 100, depth: 100, originE: 692500, originN: 5336500, epsg: 25832 });
+  s.buildTerrain(t); s.updateTerrainInfo();
+  assert.strictEqual(now(), 'Gebäude und Bauwerk (wahlweise)');
+  assert.ok(glow('row-gml') && glow('ifc-row') && !glow('row-dem'));
+  assert.strictEqual(g('tut-done').style.display, '');
+  g('tut-done').fire('click');
+  assert.strictEqual(g('tutorial').style.display, 'none');
+  assert.ok(!glow('row-gml'));
+  s.startTutorial();
+  assert.strictEqual(g('tutorial').style.display, 'block');
+  const demo = newScope();
+  demo.window.location.search = '?demo=1';
+  demo.initUI();
+  demo.updateTutorial();
+  assert.ok(demo.document.getElementById('tutorial').style.display !== 'block');
 });
 
 await test('IFC drehen: der Ring dreht um die Hochachse durch die Mitte, Feld, Abbrechen und neue Vier-Punkte-Lage', async function () {

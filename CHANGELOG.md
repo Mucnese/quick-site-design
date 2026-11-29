@@ -7,6 +7,12 @@ Alle nennenswerten Änderungen an Quick-Site-Design, neueste zuerst. Das Format 
 
 Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und Datenschutz**.
 
+## 2026-11-29
+
+### Neu
+- **Tour beim Start:** vier Schritte, die dem Fortschritt folgen und das nötige Bedienelement hervorheben; überspringbar, unter „Hilfe“ erneut aufrufbar.
+- **Mehrere Filter für IFC:** mit „+“ weitere Bedingungen, die alle zutreffen müssen.
+
 ## 2026-11-27
 
 ### Neu
