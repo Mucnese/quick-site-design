@@ -274,8 +274,9 @@
   .file-head .hintx { flex-basis: 100%; font-size: 0.85em; color: var(--text-dim2); }
   /* Einklappen: Kopfzeile und Status bleiben sichtbar, der Rest verschwindet. Geladene Dateien klappen von selbst zu. */
   .file-head > span:first-child { cursor: pointer; user-select: none; }
-  .file-head > span:first-child::before { content: "▾ "; color: var(--text-dim2); }
-  .file-row.collapsed .file-head > span:first-child::before { content: "▸ "; }
+  /* Klapp-Dreieck: groß genug zum Sehen und Treffen */
+  .file-head > span:first-child::before { content: "▾"; display: inline-block; width: 0.95em; margin-right: 2px; font-size: 1.7em; line-height: 0.6; vertical-align: -0.1em; color: var(--accent); }
+  .file-row.collapsed .file-head > span:first-child::before { content: "▸"; }
   .file-head > span:first-child:hover { color: var(--text); }
   .file-row.collapsed > :not(.file-head):not(.file-status) { display: none !important; }
   .file-row.collapsed .file-head { margin-bottom: 0; }
@@ -391,19 +392,25 @@
   #confirm-btns { display: flex; gap: 8px; justify-content: flex-end; }
   #confirm-btns .btn-block { width: auto; margin: 0; padding: 7px 14px; }
 
-  /* ---------- Tour beim Start ---------- */
-  #tutorial { position: fixed; right: 14px; top: 130px; width: 270px; z-index: 23; font-size: 12px; line-height: 1.4; padding-bottom: 9px; }
-  #tut-steps { margin: 4px 0 6px; padding: 0 11px 0 30px; color: var(--text-dim2); }
-  #tut-steps li { margin-bottom: 3px; }
-  #tut-steps li.now { color: var(--accent); font-weight: 600; }
-  #tut-steps li.done { text-decoration: line-through; }
-  #tut-hint { padding: 0 11px; color: var(--text-dim); }
-  #tutorial .btn-block { width: auto; margin: 9px 11px 0; padding: 4px 14px; }
-  .tut-glow { outline: 2px solid var(--accent); outline-offset: -2px; animation: tut-pulse 1.4s ease-in-out infinite; }
-  @keyframes tut-pulse { 50% { outline-color: transparent; } }
-  @media (prefers-reduced-motion: reduce) { .tut-glow { animation: none; } }
-  /* schmales Fenster: unten rechts, über der OpenStreetMap-Quellenangabe, damit der Kasten in der Mitte frei bleibt */
-  @media (max-width: 1280px) { #tutorial { top: auto; bottom: 164px; width: 244px; } }
+  /* ---------- Anleitung beim Start ---------- */
+  #tutorial-wrap { position: fixed; inset: 0; z-index: 38; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(10, 14, 18, 0.35); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); transition: background 0.6s, backdrop-filter 0.6s, -webkit-backdrop-filter 0.6s; }
+  #tutorial-wrap.closing { background: transparent; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); pointer-events: none; }
+  #tutorial { position: relative; width: min(430px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 26px 30px 24px; line-height: 1.5;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45); background: var(--panel-bg); transition: transform 0.6s cubic-bezier(0.5, 0, 0.7, 0.4), opacity 0.6s ease-in; }
+  #tutorial h2 { margin: 0 0 16px; font-size: 20px; font-weight: 600; }
+  #tutorial ol { margin: 0 0 18px; padding: 0; list-style: none; counter-reset: tut; }
+  #tutorial li { position: relative; padding-left: 40px; margin-bottom: 13px; counter-increment: tut; }
+  #tutorial li::before { content: counter(tut); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  #tutorial li b { display: block; font-size: 14.5px; font-weight: 600; }
+  #tutorial li span { display: block; font-size: 12.5px; color: var(--text-dim); }
+  #tutorial p { margin: 0 0 14px; font-size: 12px; color: var(--text-dim2); }
+  #tutorial #tut-ok { margin: 0; padding: 9px; font-size: 14px; }
+  #tut-lang { position: absolute; right: 14px; top: 14px; display: flex; gap: 4px; }
+  #tut-lang .lang-btn { padding: 2px 8px; font-size: 11px; }
+  #help-btn.help-pulse { color: var(--accent); border-color: var(--accent); animation: help-pulse 0.65s ease-in-out 4; }
+  @keyframes help-pulse { 50% { box-shadow: 0 0 0 7px rgba(110, 190, 235, 0.45); transform: scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { #tutorial, #tutorial-wrap { transition: none; } #help-btn.help-pulse { animation: none; } }
 
   /* ---------- IFC-Bauteil ---------- */
   #ifc-element { display: none; flex: 1 1 auto; overflow-y: auto; min-height: 0; }
@@ -420,7 +427,7 @@
   #ifc-element-body > .btn-block { width: auto; margin: 8px 11px 2px; }
   .ifc-filter { display: grid; grid-template-columns: auto 1fr auto; gap: 5px; padding: 2px 11px 8px; border-bottom: 1px solid var(--border); }
   .ifc-filter select, .ifc-filter input { min-width: 0; box-sizing: border-box; background: var(--field); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 1em; padding: 3px 5px; }
-  .ifc-filter .ifc-f-attr { grid-column: 1 / -1; }
+  .ifc-filter .ifc-f-attr, .ifc-filter .ifc-f-mode { grid-column: 1 / -1; }
   .ifc-filter .ifc-f-op { grid-column: 1; }
   .ifc-filter .ifc-f-value { grid-column: 2; }
   .ifc-filter datalist { display: none; }
@@ -767,11 +774,19 @@
   <div id="sm-attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a><span data-i18n="smAttrib">-Mitwirkende</span></div>
 </div>
 
-<div id="tutorial" class="panel" style="display:none" role="complementary">
-  <div class="sec"><span data-i18n="tutTitle">So geht’s</span><span class="act" id="tut-skip" data-i18n="tutSkip">Überspringen</span></div>
-  <ol id="tut-steps"></ol>
-  <div id="tut-hint"></div>
-  <button class="btn-block accent" id="tut-done" data-i18n="tutDone" style="display:none">Fertig</button>
+<div id="tutorial-wrap" style="display:none">
+  <div id="tutorial" class="panel" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+    <div id="tut-lang"><button class="lang-btn" id="tut-de">DE</button><button class="lang-btn" id="tut-en">EN</button></div>
+    <h2 id="tut-title" data-i18n="tutTitle">So geht’s</h2>
+    <ol>
+      <li><b data-i18n="tutS1">Karte laden</b><span data-i18n="tutT1">Erst der Klick holt die Kacheln von OpenStreetMap.</span></li>
+      <li><b data-i18n="tutS2">Wunschort wählen</b><span data-i18n="tutT2">Auf die Baustelle klicken oder oben links die Adresse eingeben.</span></li>
+      <li><b data-i18n="tutS3">Dateien laden</b><span data-i18n="tutT3">Gelände über den Link am Ort herunterladen und links unter „Daten“ wählen; Gebäude und IFC wahlweise.</span></li>
+      <li><b data-i18n="tutS4">Planen</b><span data-i18n="tutT4">Unten einen Baustein wählen und ins Gelände klicken.</span></li>
+    </ol>
+    <p data-i18n="tutWhere">Diese Übersicht findest du jederzeit unter „Hilfe“.</p>
+    <button class="btn-block accent" id="tut-ok" data-i18n="tutOk">Verstanden</button>
+  </div>
 </div>
 
 <div id="col-left">

@@ -9,8 +9,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 ## 2026-11-29
 
 ### Added
-- **Tour at the start:** four steps that follow your progress and highlight the control you need; can be skipped and shown again from Help.
-- **Several IFC filters:** “+” adds further conditions that must all hold.
+- **Start guide:** the four steps in a window in the middle with the rest blurred; “Got it” makes it fly into “Help”, where you find it again.
+- The collapse triangles in the data window are larger.
+- **Several IFC filters:** “+” adds further conditions, combined with AND or OR.
 
 ## 2026-11-27
 

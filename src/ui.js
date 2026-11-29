@@ -84,8 +84,9 @@ const STRINGS = {
     ifcFail: 'IFC konnte nicht gelesen werden: {e}', ifcEmpty: 'Die IFC-Datei enthält keine darstellbare Geometrie.',
     ifcLibFail: 'Die IFC-Bibliothek (lib/web-ifc-api-iife.js) konnte nicht geladen werden.',
     ifcNeedTerrain: 'Zuerst ein Geländemodell laden.', ifcCancelled: 'Platzierung abgebrochen.', ifcRemoved: 'Bauwerk entfernt.',
-    ifcInfo: '{n} · {t} Dreiecke', ifcFiles: '{n} IFC-Dateien', multiOk: 'mehrere möglich', ifcSkipped: 'Weggelassen: {l}.', ifcSkipCrs: 'anderes Bezugssystem', ifcSkipFar: 'liegt weit weg', ifcSkipRead: 'nicht lesbar', ifcSkipDup: 'schon geladen', ifcAdded: '{n} Datei(en) dazugeladen.', ifcKept: 'Das bisher Geladene bleibt.', yes: 'ja', no: 'nein', ifcElTitle: 'Bauteil', ifcElType: 'IFC-Klasse', ifcElDesc: 'Beschreibung', ifcElObjType: 'Objekttyp', ifcElTag: 'Kennzeichen', ifcElGuid: 'GlobalId', ifcElTypeName: 'Typ', ifcElMat: 'Material', ifcElIn: 'Liegt in', ifcElFile: 'Datei', ifcElFromType: '(vom Typ)', ifcElNoSets: 'Keine weiteren Eigenschaften.', ifcElFail: 'Die Angaben zu diesem Bauteil lassen sich nicht lesen.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribut', ifcElValue: 'Wert', ifcElOpIs: 'ist', ifcElOpHas: 'enthält', ifcElApply: 'Filtern', ifcElAdd: 'Weitere Bedingung', ifcElRemove: 'Bedingung entfernen', ifcElAnd: 'und',
-    tutTitle: 'So geht’s', tutSkip: 'Überspringen', tutDone: 'Fertig', tutAgain: 'Tour noch einmal zeigen', tutS1: 'Karte laden', tutS2: 'Wunschort wählen', tutS3: 'Gelände herunterladen und laden', tutS4: 'Gebäude und Bauwerk (wahlweise)', tutH1: 'Klick auf „Karte laden“. Erst dann kommen Kacheln von OpenStreetMap. Wer schon eine Datei hat, lädt sie direkt links unter „Daten“.', tutH2: 'Klick auf der Karte auf deine Baustelle oder tippe oben links Adresse oder Koordinaten ein.', tutH3: 'Im Fenster am Ort stehen die Links zum Geländemodell. Datei herunterladen und links unter „Daten“ bei „Gelände“ wählen.', tutH4: 'Das Gelände ist da. Wahlweise Gebäude und IFC laden; unten wählst du Bausteine und klickst ins Gelände.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
+    ifcInfo: '{n} · {t} Dreiecke', ifcFiles: '{n} IFC-Dateien', multiOk: 'mehrere möglich', ifcSkipped: 'Weggelassen: {l}.', ifcSkipCrs: 'anderes Bezugssystem', ifcSkipFar: 'liegt weit weg', ifcSkipRead: 'nicht lesbar', ifcSkipDup: 'schon geladen', ifcAdded: '{n} Datei(en) dazugeladen.', ifcKept: 'Das bisher Geladene bleibt.', yes: 'ja', no: 'nein', ifcElTitle: 'Bauteil', ifcElType: 'IFC-Klasse', ifcElDesc: 'Beschreibung', ifcElObjType: 'Objekttyp', ifcElTag: 'Kennzeichen', ifcElGuid: 'GlobalId', ifcElTypeName: 'Typ', ifcElMat: 'Material', ifcElIn: 'Liegt in', ifcElFile: 'Datei', ifcElFromType: '(vom Typ)', ifcElNoSets: 'Keine weiteren Eigenschaften.', ifcElFail: 'Die Angaben zu diesem Bauteil lassen sich nicht lesen.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribut', ifcElValue: 'Wert', ifcElOpIs: 'ist', ifcElOpHas: 'enthält', ifcElApply: 'Filtern', ifcElAdd: 'Weitere Bedingung', ifcElRemove: 'Bedingung entfernen', ifcElAnd: 'und', ifcElOr: 'oder', ifcElMode: 'Verknüpfung', ifcElModeAnd: 'alle Bedingungen (UND)', ifcElModeOr: 'mindestens eine (ODER)',
+    tutTitle: 'So geht’s', tutOk: 'Verstanden', tutAgain: 'Anleitung vom Start zeigen', tutWhere: 'Diese Übersicht findest du jederzeit unter „Hilfe“.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
+    tutS1: 'Karte laden', tutT1: 'Erst der Klick holt die Kacheln von OpenStreetMap.', tutS2: 'Wunschort wählen', tutT2: 'Auf die Baustelle klicken oder oben links die Adresse eingeben.', tutS3: 'Dateien laden', tutT3: 'Gelände über den Link am Ort herunterladen und links unter „Daten“ wählen; Gebäude und IFC wahlweise.', tutS4: 'Planen', tutT4: 'Unten einen Baustein wählen und ins Gelände klicken.',
     helpBtn: 'Hilfe', helpGuide: 'Vollständige Anleitung auf GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/BENUTZERANLEITUNG.md',
     helpChangelog: 'Änderungsprotokoll ↗', helpChangelogUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/CHANGELOG.md',
@@ -290,8 +291,9 @@ const STRINGS = {
     ifcFail: 'The IFC could not be read: {e}', ifcEmpty: 'The IFC file contains no displayable geometry.',
     ifcLibFail: 'The IFC library (lib/web-ifc-api-iife.js) could not be loaded.',
     ifcNeedTerrain: 'Load a terrain model first.', ifcCancelled: 'Placement cancelled.', ifcRemoved: 'Structure removed.',
-    ifcInfo: '{n} · {t} triangles', ifcFiles: '{n} IFC files', multiOk: 'several possible', ifcSkipped: 'Left out: {l}.', ifcSkipCrs: 'other coordinate system', ifcSkipFar: 'far away', ifcSkipRead: 'cannot be read', ifcSkipDup: 'already loaded', ifcAdded: '{n} file(s) added.', ifcKept: 'What was loaded stays.', yes: 'yes', no: 'no', ifcElTitle: 'Element', ifcElType: 'IFC class', ifcElDesc: 'Description', ifcElObjType: 'Object type', ifcElTag: 'Tag', ifcElGuid: 'GlobalId', ifcElTypeName: 'Type', ifcElMat: 'Material', ifcElIn: 'Contained in', ifcElFile: 'File', ifcElFromType: '(from type)', ifcElNoSets: 'No further properties.', ifcElFail: 'The data of this element cannot be read.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribute', ifcElValue: 'Value', ifcElOpIs: 'is', ifcElOpHas: 'contains', ifcElApply: 'Filter', ifcElAdd: 'Add condition', ifcElRemove: 'Remove condition', ifcElAnd: 'and',
-    tutTitle: 'How it works', tutSkip: 'Skip', tutDone: 'Done', tutAgain: 'Show the tour again', tutS1: 'Load the map', tutS2: 'Choose your place', tutS3: 'Download and load the terrain', tutS4: 'Buildings and structure (optional)', tutH1: 'Click “Load map”. Only then are tiles loaded from OpenStreetMap. If you already have a file, load it directly under “Data” on the left.', tutH2: 'Click your construction site on the map or type an address or coordinates at the top left.', tutH3: 'The window at the place links to the terrain model. Download the file and choose it under “Data” → “Terrain” on the left.', tutH4: 'The terrain is there. Optionally load buildings and IFC; choose building blocks at the bottom and click into the terrain.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
+    ifcInfo: '{n} · {t} triangles', ifcFiles: '{n} IFC files', multiOk: 'several possible', ifcSkipped: 'Left out: {l}.', ifcSkipCrs: 'other coordinate system', ifcSkipFar: 'far away', ifcSkipRead: 'cannot be read', ifcSkipDup: 'already loaded', ifcAdded: '{n} file(s) added.', ifcKept: 'What was loaded stays.', yes: 'yes', no: 'no', ifcElTitle: 'Element', ifcElType: 'IFC class', ifcElDesc: 'Description', ifcElObjType: 'Object type', ifcElTag: 'Tag', ifcElGuid: 'GlobalId', ifcElTypeName: 'Type', ifcElMat: 'Material', ifcElIn: 'Contained in', ifcElFile: 'File', ifcElFromType: '(from type)', ifcElNoSets: 'No further properties.', ifcElFail: 'The data of this element cannot be read.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribute', ifcElValue: 'Value', ifcElOpIs: 'is', ifcElOpHas: 'contains', ifcElApply: 'Filter', ifcElAdd: 'Add condition', ifcElRemove: 'Remove condition', ifcElAnd: 'and', ifcElOr: 'or', ifcElMode: 'Combine', ifcElModeAnd: 'all conditions (AND)', ifcElModeOr: 'at least one (OR)',
+    tutTitle: 'How it works', tutOk: 'Got it', tutAgain: 'Show the start guide', tutWhere: 'You can find this overview under “Help” at any time.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
+    tutS1: 'Load the map', tutT1: 'Only this click loads tiles from OpenStreetMap.', tutS2: 'Choose your place', tutT2: 'Click your construction site or type the address at the top left.', tutS3: 'Load your files', tutT3: 'Download the terrain via the link at the place and choose it under “Data” on the left; buildings and IFC are optional.', tutS4: 'Plan', tutT4: 'Choose a building block at the bottom and click into the terrain.',
     helpBtn: 'Help', helpGuide: 'Full user guide on GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/USER-GUIDE.en.md',
     helpChangelog: 'Changelog ↗', helpChangelogUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/CHANGELOG.en.md',
@@ -781,7 +783,7 @@ function buildHelpPanel() {
   const again = document.createElement('button');
   again.className = 'btn-block';
   again.textContent = T('tutAgain');
-  again.addEventListener('click', function () { toggleHelp(false); startTutorial(); });
+  again.addEventListener('click', function () { toggleHelp(false); openTutorial(); });
   body.appendChild(again);
   const note = document.createElement('p');
   note.className = 'help-note';
@@ -1645,7 +1647,6 @@ function updateInfoBar() {
 }
 
 function updateTerrainInfo() {
-  updateTutorial();
   const t = TERRAIN;
   updateInfoBar();
   if (!t) {
@@ -2160,54 +2161,52 @@ function demStatusText(t) {
   return st;
 }
 
-/* ---------- Tour beim Start ----------
-   Vier Schritte, die dem Zustand folgen (Karte geladen, Ort gewählt, Gelände geladen): Es gibt nichts zu klicken, um
-   weiterzukommen. Das jeweils nötige Bedienelement wird hervorgehoben. Nichts wird gespeichert: Beim nächsten Start
-   erscheint die Tour wieder; mit ?demo=1 gibt es sie nicht. */
-let tutClosed = false, tutKey = '';
-const TUT_TARGETS = { 1: ['sm-load'], 2: ['addr-input'], 3: ['row-dem'], 4: ['row-gml', 'ifc-row'] };
+/* ---------- Anleitung beim Start ----------
+   Ein ruhiges Fenster in der Mitte, dahinter ist alles unscharf: die vier Schritte auf einen Blick. „Verstanden“ lässt es
+   in den Knopf „Hilfe“ fliegen, der kurz aufleuchtet - so ist klar, wo es wieder zu finden ist. Nichts wird gespeichert
+   (beim nächsten Start erscheint es wieder); mit ?demo=1 nicht. */
+let tutOpen = false;
+const TUT_FLY_MS = 600, TUT_PULSE_MS = 2600;
 
-function tutStep() {
-  if (TERRAIN) return 4;
-  if (smPoint) return 3;
-  return smConsent ? 2 : 1;
+function setClass(el, name, on) {
+  if (!el) return;
+  const rest = String(el.className || '').split(/\s+/).filter(function (c) { return c && c !== name; });
+  el.className = rest.concat(on ? [name] : []).join(' ');
 }
 
-function tutGlow(ids) {
-  ['sm-load', 'addr-input', 'row-dem', 'row-gml', 'ifc-row'].forEach(function (id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const rest = String(el.className || '').split(/\s+/).filter(function (c) { return c && c !== 'tut-glow'; });
-    el.className = rest.concat(ids.indexOf(id) >= 0 ? ['tut-glow'] : []).join(' ');
-  });
+function openTutorial() {
+  const wrap = document.getElementById('tutorial-wrap'), box = document.getElementById('tutorial');
+  if (!wrap || !box) return;
+  tutOpen = true;
+  box.style.transform = '';
+  box.style.opacity = '';
+  setClass(wrap, 'closing', false);
+  wrap.style.display = 'flex';
+  const ok = document.getElementById('tut-ok');
+  if (ok.focus) ok.focus();
 }
 
-function updateTutorial() {
-  const box = document.getElementById('tutorial');
-  if (!box) return;
-  const show = !tutClosed && !demoRequested();
-  const step = tutStep();
-  const key = show ? step + '|' + SETTINGS.language : '';
-  if (key === tutKey) return;                       // smRender ruft oft: nur bei einer Änderung neu aufbauen
-  tutKey = key;
-  box.style.display = show ? 'block' : 'none';
-  tutGlow(show ? TUT_TARGETS[step] : []);
-  if (!show) return;
-  const list = document.getElementById('tut-steps');
-  list.textContent = '';
-  for (let i = 1; i <= 4; i++) {
-    const li = document.createElement('li');
-    li.textContent = T('tutS' + i);
-    li.className = i === step ? 'now' : i < step ? 'done' : '';
-    list.appendChild(li);
+function closeTutorial() {
+  if (!tutOpen) return;
+  tutOpen = false;
+  const wrap = document.getElementById('tutorial-wrap'), box = document.getElementById('tutorial'), help = document.getElementById('help-btn');
+  if (box.getBoundingClientRect && help.getBoundingClientRect) {       // dorthin fliegen, wo man es wiederfindet
+    const a = box.getBoundingClientRect(), b = help.getBoundingClientRect();
+    box.style.transform = 'translate(' + Math.round(b.left + b.width / 2 - (a.left + a.width / 2)) + 'px, ' +
+      Math.round(b.top + b.height / 2 - (a.top + a.height / 2)) + 'px) scale(0.04)';
+    box.style.opacity = '0';
   }
-  document.getElementById('tut-hint').textContent = T('tutH' + step);
-  document.getElementById('tut-done').style.display = step === 4 ? '' : 'none';
-  if (step === 3) setFileRowCollapsed('row-dem', false);
+  setClass(wrap, 'closing', true);
+  setTimeout(function () {
+    if (tutOpen) return;
+    wrap.style.display = 'none';
+    box.style.transform = '';
+    box.style.opacity = '';
+    setClass(wrap, 'closing', false);
+    setClass(help, 'help-pulse', true);
+    setTimeout(function () { setClass(help, 'help-pulse', false); }, TUT_PULSE_MS);
+  }, TUT_FLY_MS);
 }
-
-function closeTutorial() { tutClosed = true; updateTutorial(); }
-function startTutorial() { tutClosed = false; tutKey = ''; updateTutorial(); }
 
 /* ---------- Startkarte ----------
    Solange kein Gelände geladen ist, zeigt die Seite eine OSM-Karte: Ort suchen oder anklicken (Pin). Das Fenster am Pin
@@ -2270,7 +2269,6 @@ function smSchedule() {
 }
 
 function smRender() {
-  updateTutorial();
   const consent = smEl('sm-consent'), tools = smEl('sm-tools'), attrib = smEl('sm-attrib');
   consent.style.display = smVisible && !smConsent ? 'block' : 'none';
   // Wurde schon ein Ort gewählt (Adresse eingetippt), nennt der Kasten ihn: ein Klick bringt direkt dorthin
@@ -3129,7 +3127,7 @@ async function handleIfcFile(input) {
    setzt den Filter. Was ausgeblendet ist, bleibt es, bis „Alles anzeigen“ (oder Esc). */
 let ifcSelected = null;        // { part, id, mesh (Hervorhebung) }
 let ifcView = null;            // { only: Map(Datei -> Set) | null, hidden: Map(Datei -> Set), result }
-let ifcEditor = null;          // { rows: [{ attr: { kind, set, name }, op: 'is' | 'has', value }], pending: Zeile, die auf ihren Wert wartet }
+let ifcEditor = null;          // { rows: [{ attr: { kind, set, name }, op: 'is' | 'has', value }], mode: 'and' | 'or', pending: Zeile, die auf ihren Wert wartet }
 
 /* Angaben eines Bauteils, je Datei gemerkt (die Sprache steckt in ja/nein) */
 function ifcInfoOf(part, id) {
@@ -3235,14 +3233,15 @@ function ifcHideSelected(what) {
   return refreshIfcView();
 }
 
-/* Nur die Bauteile zeigen, die alle Bedingungen erfüllen ({ kind, set, name, value, op }) */
-function runIfcFilter(conditions) {
+/* Nur die Bauteile zeigen, die alle Bedingungen erfüllen (mode 'or': mindestens eine); Bedingung: { kind, set, name, value, op } */
+function runIfcFilter(conditions, mode) {
   if (!ifcModel || !conditions.length) return;
   const only = new Map();
   ifcModel.parts.forEach(function (part) {
     only.set(part, new Set(ifcElementIds(part).filter(function (id) {
       const info = ifcInfoOf(part, id);
-      return !!info && conditions.every(function (f) { return ifcMatches(info, part.name, f); });
+      const hit = function (f) { return ifcMatches(info, part.name, f); };
+      return !!info && (mode === 'or' ? conditions.some(hit) : conditions.every(hit));
     })));
   });
   const v = ifcViewState();
@@ -3260,8 +3259,8 @@ function applyIfcFilter(f) {
     ifcEditor.pending = null;
     return applyIfcEditor();
   }
-  ifcEditor = { rows: [row], pending: null };
-  return runIfcFilter([Object.assign({}, row.attr, { op: row.op, value: row.value })]);
+  ifcEditor = { rows: [row], mode: ifcEditor ? ifcEditor.mode : 'and', pending: null };
+  return runIfcFilter([Object.assign({}, row.attr, { op: row.op, value: row.value })], ifcEditor.mode);
 }
 
 /* Nur den Filter aufheben und die Felder neu vorbelegen; Ausgeblendetes bleibt („Alles anzeigen“ hebt auch das auf) */
@@ -3282,8 +3281,9 @@ function applyIfcEditor() {
   const list = ifcEditor.rows.filter(function (r) { return String(r.value) !== ''; })
     .map(function (r) { return Object.assign({}, r.attr, { op: r.op, value: String(r.value) }); });
   if (!list.length) return;
-  ifcEditor.pending = null;
-  return runIfcFilter(list);
+  const waiting = ifcEditor.rows[ifcEditor.pending];
+  if (!waiting || String(waiting.value) !== '') ifcEditor.pending = null;     // eine noch leere neue Bedingung wartet weiter
+  return runIfcFilter(list, ifcEditor.mode);
 }
 
 /* Alle vorkommenden Werte eines Attributs (für die Vorschläge im Wertfeld) */
@@ -3366,11 +3366,23 @@ function renderIfcElement() {
   const same = function (a, b) { return a.kind === b.kind && a.set === b.set && a.name === b.name; };
   if (!ifcEditor) {
     const start = choices.find(function (c) { return c.attr.kind === 'typeName'; }) || choices[0];
-    if (start) ifcEditor = { rows: [{ attr: start.attr, op: 'is', value: start.value }], pending: null };
+    if (start) ifcEditor = { rows: [{ attr: start.attr, op: 'is', value: start.value }], mode: 'and', pending: null };
   }
   const editor = line('ifc-filter', '');
+  if (ifcEditor && ifcEditor.rows.length > 1) {
+    const mode = make('select', 'ifc-f-mode', undefined, editor);
+    mode.setAttribute('aria-label', T('ifcElMode'));
+    [['and', 'ifcElModeAnd'], ['or', 'ifcElModeOr']].forEach(function (p) { const o = make('option', '', T(p[1]), mode); o.value = p[0]; });
+    mode.value = ifcEditor.mode;
+    mode.addEventListener('change', function () {
+      ifcEditor.mode = mode.value;
+      const waiting = ifcEditor.rows[ifcEditor.pending];
+      if (waiting && waiting.value === '' && ifcEditor.mode === 'or' && ifcEditor.pending > 0) waiting.attr = ifcEditor.rows[ifcEditor.pending - 1].attr;
+      if (ifcView && ifcView.filtered) applyIfcEditor(); else renderIfcElement();
+    });
+  }
   (ifcEditor ? ifcEditor.rows : []).forEach(function (cond, n) {
-    if (n) make('div', 'ifc-f-and', T('ifcElAnd'), editor);
+    if (n) make('div', 'ifc-f-and', T(ifcEditor.mode === 'or' ? 'ifcElOr' : 'ifcElAnd'), editor);
     const attr = make('select', 'ifc-f-attr', undefined, editor);
     attr.setAttribute('aria-label', T('ifcElAttr'));
     let current = 0;
@@ -3416,8 +3428,10 @@ function renderIfcElement() {
   });
   const add = button('btn-block ifc-f-add', '+', function () {
     if (!ifcEditor) return;
+    // bei ODER meist dasselbe Attribut mit anderem Wert, bei UND ein weiteres
     const free = choices.find(function (c) { return !ifcEditor.rows.some(function (r) { return same(r.attr, c.attr); }); }) || choices[0];
-    ifcEditor.rows.push({ attr: free.attr, op: 'is', value: '' });
+    const attrNew = ifcEditor.mode === 'or' ? ifcEditor.rows[ifcEditor.rows.length - 1].attr : free.attr;
+    ifcEditor.rows.push({ attr: attrNew, op: 'is', value: '' });
     ifcEditor.pending = ifcEditor.rows.length - 1;
     renderIfcElement();
   }, editor);
@@ -4917,6 +4931,10 @@ function removeDem() {
 }
 
 function onKeyDown(event) {
+  if (tutOpen) {                                             // solange die Anleitung offen ist, gilt nur Esc
+    if (event.key === 'Escape') closeTutorial();
+    return;
+  }
   if (confirmAction) {                                       // solange die Bestätigung offen ist, gilt nur Esc
     if (event.key === 'Escape') closeConfirm();
     return;
@@ -5024,8 +5042,9 @@ function initUI() {
   });
   document.getElementById('ifc-clear').addEventListener('click', removeIfc);
   document.getElementById('ifc-element-close').addEventListener('click', hideIfcElement);
-  document.getElementById('tut-skip').addEventListener('click', closeTutorial);
-  document.getElementById('tut-done').addEventListener('click', closeTutorial);
+  document.getElementById('tut-ok').addEventListener('click', closeTutorial);
+  document.getElementById('tut-de').addEventListener('click', function () { setLanguage('de'); });
+  document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });
   document.getElementById('ifc-show-all').addEventListener('click', resetIfcView);
   document.getElementById('ruler-new').addEventListener('click', newRuler);
   document.getElementById('ruler-close').addEventListener('click', stopRuler);
@@ -5197,7 +5216,7 @@ if (typeof module !== 'undefined' && module.exports) {
     getIfcPick: function () { return ifcPick; },
     onProjectCrsChange: onProjectCrsChange, setProjectCrs: setProjectCrs,
     ifcCrsWarning: ifcCrsWarning, applyIfcFilter: applyIfcFilter, applyIfcEditor: applyIfcEditor, resetIfcFilter: resetIfcFilter, resetIfcView: resetIfcView, ifcIsolateSelected: ifcIsolateSelected, ifcHideSelected: ifcHideSelected, showIfcElement: showIfcElement, hideIfcElement: hideIfcElement, clickIfcElement: clickIfcElement,
-    updateTutorial: updateTutorial, closeTutorial: closeTutorial, startTutorial: startTutorial, adjustPanSpeed: adjustPanSpeed, pushZoomTarget: pushZoomTarget,
+    openTutorial: openTutorial, closeTutorial: closeTutorial, adjustPanSpeed: adjustPanSpeed, pushZoomTarget: pushZoomTarget,
     startIfcMove: startIfcMove, stopIfcMove: stopIfcMove, updateIfcGizmo: updateIfcGizmo, applyIfcShift: applyIfcShift,
     startIfcGizmoDrag: startIfcGizmoDrag, buildIfcGizmo: buildIfcGizmo, onIfcGizmoMove: onIfcGizmoMove, endIfcGizmoDrag: endIfcGizmoDrag,
     setIfcPick: function (p) { ifcPick = p; },

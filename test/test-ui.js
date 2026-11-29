@@ -2814,6 +2814,22 @@ await test('IFC-Bauteil: Filter (Zeile oder von Hand), Isolieren und Ausblenden 
   await new Promise(function (r) { setImmediate(r); });
   assert.strictEqual(count('ifc-f-attr'), 1);
   assert.strictEqual(shown(), '200');
+  // ODER: mindestens eine Bedingung; „+“ übernimmt dann dasselbe Attribut
+  s.resetIfcView();
+  await s.resetIfcFilter();
+  await s.applyIfcFilter({ kind: 'name', value: 'Platte' });
+  find(body(), 'ifc-f-add').fire('click');
+  const mode = find(body(), 'ifc-f-mode');
+  mode.value = 'or'; mode.fire('change');
+  await new Promise(function (r) { setImmediate(r); });
+  await s.applyIfcFilter({ kind: 'name', value: 'Pfeiler Nord' });
+  assert.strictEqual(shown(), '100,300', 'Platte oder Pfeiler Nord');
+  find(body(), 'ifc-f-add').fire('click');
+  const attrs = find(body(), 'ifc-filter').children.filter(function (c) { return c.className === 'ifc-f-attr'; });
+  assert.strictEqual(attrs[2].value, attrs[1].value, 'dasselbe Attribut vorbelegt');
+  const andMode = find(body(), 'ifc-f-mode'); andMode.value = 'and'; andMode.fire('change');
+  await new Promise(function (r) { setImmediate(r); });
+  assert.strictEqual(shown(), '', 'Platte und zugleich Pfeiler Nord: nichts');
   // Alles anzeigen
   s.resetIfcView();
   assert.strictEqual(m.group.children.filter(function (c) { return c.userData.ranges; })[0], full, 'volles Netz zurück');
@@ -2879,38 +2895,30 @@ await test('Mit IFC-Bauwerk lässt sich die Ansicht unter das Bauteil drehen; oh
   assert.ok(ctr.maxPolarAngle < Math.PI / 2 && ctr.maxPolarAngle <= (before || Math.PI));
 });
 
-await test('Tour beim Start: die Schritte folgen dem Zustand und heben das Nötige hervor; Überspringen und ?demo=1', async function () {
+await test('Anleitung beim Start: Fenster über allem, nur Esc oder „Verstanden“; es verschwindet in die Hilfe, die kurz aufleuchtet', async function () {
   const s = newScope();
   const g = function (id) { return s.document.getElementById(id); };
+  const timers = [];
+  s.setTimeout = function (fn) { timers.push(fn); return 0; };
   s.initUI();
-  const glow = function (id) { return String(g(id).className || '').indexOf('tut-glow') >= 0; };
-  const now = function () { return g('tut-steps').children.filter(function (c) { return c.className === 'now'; })[0].textContent; };
-  s.showStartMap();
-  assert.strictEqual(g('tutorial').style.display, 'block');
-  assert.strictEqual(now(), 'Karte laden');
-  assert.ok(glow('sm-load') && !glow('row-dem'));
-  vm.runInContext('smConsent = true', s); s.updateTutorial();
-  assert.strictEqual(now(), 'Wunschort wählen');
-  assert.ok(glow('addr-input') && !glow('sm-load'));
-  vm.runInContext('smPoint = { lon: 8.7, lat: 48.4 }', s); s.updateTutorial();
-  assert.strictEqual(now(), 'Gelände herunterladen und laden');
-  assert.ok(glow('row-dem'));
-  assert.strictEqual(g('tut-done').style.display, 'none');
-  const t = s.terrainFromEmbedded({ n: 5, heights: new Array(25).fill(1000), scale: 100, zmin: 500, zmax: 520, width: 100, depth: 100, originE: 692500, originN: 5336500, epsg: 25832 });
-  s.buildTerrain(t); s.updateTerrainInfo();
-  assert.strictEqual(now(), 'Gebäude und Bauwerk (wahlweise)');
-  assert.ok(glow('row-gml') && glow('ifc-row') && !glow('row-dem'));
-  assert.strictEqual(g('tut-done').style.display, '');
-  g('tut-done').fire('click');
-  assert.strictEqual(g('tutorial').style.display, 'none');
-  assert.ok(!glow('row-gml'));
-  s.startTutorial();
-  assert.strictEqual(g('tutorial').style.display, 'block');
-  const demo = newScope();
-  demo.window.location.search = '?demo=1';
-  demo.initUI();
-  demo.updateTutorial();
-  assert.ok(demo.document.getElementById('tutorial').style.display !== 'block');
+  assert.ok(g('tutorial-wrap').style.display !== 'flex', 'initUI allein zeigt sie nicht (boot.js tut es)');
+  s.openTutorial();
+  assert.strictEqual(g('tutorial-wrap').style.display, 'flex');
+  s.onKeyDown({ key: 'Delete', target: {} });
+  assert.strictEqual(g('tutorial-wrap').style.display, 'flex', 'andere Tasten schließen nicht');
+  g('tut-ok').fire('click');
+  assert.ok(String(g('tutorial-wrap').className).indexOf('closing') >= 0, 'fliegt weg');
+  timers.shift()();
+  assert.strictEqual(g('tutorial-wrap').style.display, 'none');
+  assert.ok(String(g('help-btn').className).indexOf('help-pulse') >= 0, 'Hilfe leuchtet auf');
+  timers.shift()();
+  assert.ok(String(g('help-btn').className || '').indexOf('help-pulse') < 0);
+  s.openTutorial();
+  s.onKeyDown({ key: 'Escape', target: {} });
+  timers.shift()();
+  assert.strictEqual(g('tutorial-wrap').style.display, 'none');
+  const boot = require('fs').readFileSync(require('path').join(__dirname, '../src/boot.js'), 'utf8');
+  assert.ok(boot.indexOf('if (!demoRequested()) openTutorial();') >= 0, 'beim Start, außer mit ?demo=1');
 });
 
 await test('IFC drehen: der Ring dreht um die Hochachse durch die Mitte, Feld, Abbrechen und neue Vier-Punkte-Lage', async function () {

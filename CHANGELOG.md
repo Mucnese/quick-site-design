@@ -10,8 +10,9 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 ## 2026-11-29
 
 ### Neu
-- **Tour beim Start:** vier Schritte, die dem Fortschritt folgen und das nötige Bedienelement hervorheben; überspringbar, unter „Hilfe“ erneut aufrufbar.
-- **Mehrere Filter für IFC:** mit „+“ weitere Bedingungen, die alle zutreffen müssen.
+- **Anleitung beim Start:** die vier Schritte in einem Fenster in der Mitte, dahinter unscharf; „Verstanden“ lässt es in die „Hilfe“ fliegen, wo man es wiederfindet.
+- Die Klapp-Dreiecke im Datenfenster sind größer.
+- **Mehrere Filter für IFC:** mit „+“ weitere Bedingungen, verknüpft mit UND oder ODER.
 
 ## 2026-11-27
 

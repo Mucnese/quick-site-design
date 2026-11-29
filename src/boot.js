@@ -17,6 +17,7 @@ function start() {
   initSharedResources();
   // Bewusst ohne Gelände starten: der Nutzer lädt zuerst eine Datei.
   initUI();
+  if (!demoRequested()) openTutorial();     // Anleitung über der Startansicht
   updateInfoBar();
 
   if (typeof GeoTIFF === 'undefined') {
