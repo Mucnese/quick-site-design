@@ -8,6 +8,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 
 ## 2026-11-29
 
+### Changed
+- **Help follows the workflow:** place, files, view, structure (IFC), building blocks, quantities, map and export, keyboard; the start guide is at the top.
+
 ### Fixed
 - **UTM zone at the pin:** In Germany it now follows the federal state instead of the longitude (zone 33: Berlin, Brandenburg, Mecklenburg-Vorpommern, Saxony; otherwise 32), and the line names zone and EPSG code clearly.
 

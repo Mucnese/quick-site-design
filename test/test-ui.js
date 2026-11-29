@@ -3095,7 +3095,7 @@ await test('IFC-Import: neues Gelände - automatisch platziertes Bauwerk wird ne
   assert.strictEqual(ifcModelOf(s), null);
 });
 
-await test('Hilfe: Knopf öffnet das Hilfefenster mit sieben Abschnitten und Link zur Anleitung, schließt Darstellung, folgt der Sprache', function () {
+await test('Hilfe: Knopf öffnet das Hilfefenster mit den Abschnitten in Arbeitsreihenfolge und Link zur Anleitung, schließt Darstellung, folgt der Sprache', function () {
   const s = newScope();
   const g = function (id) { return s.document.getElementById(id); };
   s.toggleTweak(true);
@@ -3104,14 +3104,16 @@ await test('Hilfe: Knopf öffnet das Hilfefenster mit sieben Abschnitten und Lin
   assert.strictEqual(g('help-panel').style.display, 'block');
   assert.strictEqual(g('tweak-panel').style.display, 'none', 'Darstellung schließt sich');
   const txt = g('help-body').textContent;
-  ['Loslegen', 'Ansicht steuern', 'Bausteine setzen', 'Bearbeiten', 'Mengen und Prüfungen', 'Karte und Export', 'Tastatur', 'Wo ist deine Baustelle?', 'ersetzt keine Statik'].forEach(function (k) {
+  ['1. Ort wählen', '2. Dateien laden', '3. Ansicht steuern', '4. Bauwerk (IFC)', '5. Bausteine setzen und bearbeiten', '6. Mengen und Prüfungen', '7. Karte und Export', 'Tastatur', 'Wo ist deine Baustelle?', 'ersetzt keine Statik'].forEach(function (k) {
     assert.ok(txt.indexOf(k) >= 0, k + ' fehlt');
   });
+  const heads = g('help-body').children.filter(function (c) { return c.tagName === 'H3' || /^(\d\.|Tastatur)/.test(c.textContent || ''); }).map(function (c) { return c.textContent; });
+  assert.deepStrictEqual(heads.filter(function (h) { return /^\d\./.test(h); }).map(function (h) { return h.slice(0, 2); }).join(' '), '1. 2. 3. 4. 5. 6. 7.', 'in der Reihenfolge der Arbeit');
   const link = [].concat.apply([], g('help-body').children.map(function (c) { return c.children || []; })).filter(function (c) { return c.href; })[0];
   assert.ok(link && link.href.indexOf('BENUTZERANLEITUNG.md') > 0, 'Link zur Anleitung fehlt');
   s.__bridge.SETTINGS.language = 'en';
   s.buildHelpPanel();
-  assert.ok(g('help-body').textContent.indexOf('Getting started') >= 0);
+  assert.ok(g('help-body').textContent.indexOf('1. Choose the place') >= 0);
   s.toggleHelp(false);
   assert.strictEqual(g('help-panel').style.display, 'none');
   assert.strictEqual(s.T('helpBtn'), 'Help');

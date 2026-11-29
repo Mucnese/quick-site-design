@@ -91,20 +91,22 @@ const STRINGS = {
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/BENUTZERANLEITUNG.md',
     helpChangelog: 'Änderungsprotokoll ↗', helpChangelogUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/CHANGELOG.md',
     helpNote: 'Die Anwendung ersetzt keine Statik- oder Traglastprüfung. Für Krane gilt allein die Traglasttabelle des Herstellers. Alle Ergebnisse sind überschlägig und ohne Gewähr; die Haftung ist ausgeschlossen, soweit gesetzlich zulässig (siehe Impressum).',
-    helpS1T: 'Loslegen',
-    helpS1B: '- IFC-Bauteil anklicken: rechts Filter, Isolieren/Ausblenden (Bauteil oder Datei), Mengen und Angaben; „Alles anzeigen“ hebt es auf.\n- Passt das Bezugssystem nicht (zum Beispiel IFC in Gauß-Krüger, Gelände in UTM), wähle oben im Fenster „Daten“ das Bezugssystem (KBS): Gelände und Gebäude werden umgerechnet.\n- Am Start zeigt die Seite eine Karte („Karte laden“ lädt erst dann Kacheln von OpenStreetMap): Ort anklicken (Pin).\n- Oder oben links die Adresse oder Koordinaten eingeben („Wo ist deine Baustelle?“): Du bekommst die Links zum Geländemodell (DGM) und zum Gebäudemodell deines Bundeslandes bzw. Landes (EU), in Großstädten zusätzlich die Stadtgeoportale.\n- Datei herunterladen und im Fenster „Daten“ laden: Gelände als GeoTIFF, XYZ oder Punktwolke LAS/LAZ (bei XYZ das Bezugssystem wählen), Gebäude als CityGML, CityJSON oder als 2D-Datei (GeoPackage, Shapefile, GeoJSON, INSPIRE-GML): Bei 2D wählst du danach Gelände- und Gebäudehöhe aus den Attributen. Mehrere Kacheln gehen zugleich.\n- Ohne Gelände bleiben die Bausteine gesperrt. Zum Ausprobieren gibt es den Demo-Link mit ?demo=1.',
-    helpS2T: 'Ansicht steuern',
-    helpS2B: '- Linke Maustaste ziehen: drehen. Rechte oder mittlere Taste ziehen: verschieben. Mausrad: zoomen.\n- Linksklick aufs Gelände setzt einen Messpunkt mit Rechtswert, Hochwert und Höhe.\n- 2D: Draufsicht. Kompass: nach Norden ausrichten. „Zurücksetzen“ in der Übersicht passt die Ansicht neu ein.\n- Darstellung: Schrift, Schriftgröße, Akzentfarbe, Fensterbreite. DE und EN wechseln die Sprache.',
-    helpS3T: 'Bausteine setzen',
-    helpS3B: '- Unten einen Baustein wählen und ins Gelände klicken: Container, Turmdrehkran, Mobilkran.\n- Baustraße und Baugrube: Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.',
-    helpS4T: 'Bearbeiten',
-    helpS4B: '- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe.',
-    helpS5T: 'Mengen und Prüfungen',
-    helpS5B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
-    helpS6T: 'Karte und Export',
-    helpS6B: '- Bauwerk (IFC, Fenster „Daten“) von Hand setzen: „4 Punkte ausrichten“ oder „Schieben & Drehen“ (Pfeile X Ost, Y Nord, Z Höhe und Drehring um Z ziehen).\n- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- IFC Export: In der 2D-Ansicht ein Rechteck aufziehen, dann werden Gelände, Gebäude und auf Wunsch die Bausteine als IFC-Datei heruntergeladen, auch in einem anderen Koordinatensystem.\n- IFC Import („Bauwerk · IFC“ im Fenster „Daten“): georeferenziert im gleichen Bezugssystem wie das Gelände = automatisch platziert, sonst je zwei Punkte am Bauwerk und im Gelände anklicken.',
-    helpS7T: 'Tastatur',
-    helpS7B: '- Esc: abbrechen und Auswahl aufheben.\n- Leertaste: Straße oder Baugrube abschließen.\n- Entf oder Rücktaste: ausgewählte Objekte löschen (nicht beim Tippen in Feldern).',
+    helpS1T: '1. Ort wählen',
+    helpS1B: '- Am Start zeigt die Seite eine Karte („Karte laden“ lädt erst dann Kacheln von OpenStreetMap): Ort anklicken (Pin).\n- Oder oben links die Adresse oder Koordinaten eingeben („Wo ist deine Baustelle?“).\n- Du bekommst die Links zum Geländemodell (DGM) und zum Gebäudemodell deines Bundeslandes bzw. Landes (EU), in Großstädten zusätzlich die Stadtgeoportale.',
+    helpS2T: '2. Dateien laden',
+    helpS2B: '- Datei herunterladen und im Fenster „Daten“ laden. Zuerst das Gelände: GeoTIFF, XYZ oder Punktwolke LAS/LAZ (bei XYZ das Bezugssystem wählen). Mehrere Kacheln gehen zugleich.\n- Dann wahlweise Gebäude: CityGML, CityJSON oder eine 2D-Datei (GeoPackage, Shapefile, GeoJSON, INSPIRE-GML). Bei 2D wählst du danach Gelände- und Gebäudehöhe aus den Attributen.\n- Passt das Bezugssystem nicht (zum Beispiel IFC in Gauß-Krüger, Gelände in UTM), wähle oben im Fenster „Daten“ das Bezugssystem (KBS): Gelände und Gebäude werden umgerechnet.\n- Ohne Gelände bleiben die Bausteine gesperrt. Zum Ausprobieren gibt es den Demo-Link mit ?demo=1.',
+    helpS3T: '3. Ansicht steuern',
+    helpS3B: '- Linke Maustaste ziehen: drehen. Rechte oder mittlere Taste ziehen: verschieben. Mausrad: zoomen.\n- Linksklick aufs Gelände setzt einen Messpunkt mit Rechtswert, Hochwert und Höhe.\n- 2D: Draufsicht. Kompass: nach Norden ausrichten. „Zurücksetzen“ in der Übersicht passt die Ansicht neu ein.\n- Darstellung: Schrift, Schriftgröße, Akzentfarbe, Fensterbreite. DE und EN wechseln die Sprache.',
+    helpS4T: '4. Bauwerk (IFC)',
+    helpS4B: '- Fenster „Daten“, Zeile „Bauwerk · IFC“: eine oder mehrere Dateien wählen; weitere kommen später dazu. „Entfernen“ nimmt alles weg.\n- Georeferenziert im Bezugssystem des Geländes (oder mit passenden Landeskoordinaten) steht das Bauwerk automatisch richtig.\n- Sonst von Hand: „4 Punkte ausrichten“ (je zwei Punkte am Bauwerk und im Gelände) oder „Schieben & Drehen“ (Pfeile X Ost, Y Nord, Z Höhe und Drehring um Z).\n- Bauteil anklicken: rechts Filter („+“ für weitere Bedingungen, UND oder ODER), Isolieren und Ausblenden (Bauteil oder Datei), Mengen und alle Angaben; „Alles anzeigen“ hebt es auf.\n- Mit geladenem Bauwerk lässt sich die Ansicht auch von unten drehen.',
+    helpS5T: '5. Bausteine setzen und bearbeiten',
+    helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container, Turmdrehkran, Mobilkran.\n- Baustraße und Baugrube: Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
+    helpS6T: '6. Mengen und Prüfungen',
+    helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
+    helpS7T: '7. Karte und Export',
+    helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- IFC Export: In der Draufsicht ein Rechteck aufziehen, dann werden Gelände, Gebäude und auf Wunsch die Bausteine als IFC-Datei heruntergeladen, auch in einem anderen Koordinatensystem. Ein geladenes IFC-Bauwerk ist nicht dabei.',
+    helpS8T: 'Tastatur',
+    helpS8B: '- Esc: abbrechen und Auswahl aufheben.\n- Leertaste: Straße oder Baugrube abschließen.\n- Entf oder Rücktaste: ausgewählte Objekte löschen (nicht beim Tippen in Feldern).',
     addrPlaceholder: 'Wo ist deine Baustelle?',
     addrNote: 'Vorschläge von photon.komoot.io; Eingabe und IP-Adresse werden übertragen.',
     addrSimilar: 'Nichts zu „{q}“ gefunden. Ähnlich:', addrCoordSub: 'Ort und Bundesland werden beim Wählen ermittelt',
@@ -298,20 +300,22 @@ const STRINGS = {
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/USER-GUIDE.en.md',
     helpChangelog: 'Changelog ↗', helpChangelogUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/CHANGELOG.en.md',
     helpNote: 'The application does not replace a structural or load-capacity check. For cranes only the manufacturer’s load chart counts. All results are rough and without warranty; liability is excluded to the extent permitted by law (see legal notice).',
-    helpS1T: 'Getting started',
-    helpS1B: '- Click an IFC element: on the right a filter, isolate/hide (element or file), quantities and data; “Show all” undoes it.\n- If the coordinate systems differ (for example IFC in Gauss-Krüger, terrain in UTM), choose the coordinate system (CRS) at the top of the “Data” window: terrain and buildings are converted.\n- At the start the page shows a map (“Load map” loads OpenStreetMap tiles only then): click a place (pin).\n- Or type the address or coordinates at the top left (“Where is your construction site?”): you get the links to the terrain model (DGM) and the building model of your state or country (EU), in large cities also the city geoportals.\n- Download the file and load it in the “Data” window: terrain as GeoTIFF, XYZ or LAS/LAZ point cloud (for XYZ choose the coordinate system), buildings as CityGML, CityJSON or as a 2D file (GeoPackage, shapefile, GeoJSON, INSPIRE GML): for 2D you then choose ground and building height from the attributes. Several tiles work at once.\n- Without terrain the building blocks stay locked. To try it out, use the demo link with ?demo=1.',
-    helpS2T: 'Controlling the view',
-    helpS2B: '- Drag with the left mouse button: rotate. Drag with the right or middle button: pan. Mouse wheel: zoom.\n- A left click on the terrain sets a measuring point with easting, northing and height.\n- 2D: top view. Compass: align north. “Reset” in the overview fits the view again.\n- Appearance: font, text size, accent colour, panel width. DE and EN switch the language.',
-    helpS3T: 'Placing building blocks',
-    helpS3B: '- Choose a block at the bottom and click into the terrain: container, tower crane, mobile crane.\n- Haul road and excavation: set point after point, then right-click or space. Esc cancels.\n- Set sizes, angles and type in the properties window on the right. Every slider has a number field for typing.',
-    helpS4T: 'Editing',
-    helpS4B: '- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add node”, “Delete node”.\n- An entry in the overview selects the whole group.',
-    helpS5T: 'Quantities and checks',
-    helpS5B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above and the length below the centre line for every section; both can be typed in (Enter).\n- Excavation: depth, bottom level, slope angle, excavation and fill in m³.\n- The overview shows the quantities per group.\n- “Check swept path (semi-trailer)” (haul road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, every segment shows horizontal length and height difference (2 decimals); right-click or space finishes, backspace removes the last point, Esc ends.',
-    helpS6T: 'Map and export',
-    helpS6B: '- Set a structure (IFC, “Data” window) by hand: “Align 4 points” or “Move & rotate” (drag the arrows X east, Y north, Z height and the ring about Z).\n- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap for this.\n- IFC export: drag a rectangle in the 2D view; terrain, buildings and, optionally, the blocks are downloaded as an IFC file, also in another coordinate system.\n- IFC import (“Structure · IFC” in the “Data” window): georeferenced in the same coordinate system as the terrain = placed automatically, otherwise click two points on the structure and two on the terrain.',
-    helpS7T: 'Keyboard',
-    helpS7B: '- Esc: cancel and clear the selection.\n- Space: finish a road or excavation.\n- Delete or Backspace: delete the selected objects (not while typing in fields).',
+    helpS1T: '1. Choose the place',
+    helpS1B: '- At the start the page shows a map (“Load map” loads OpenStreetMap tiles only then): click a place (pin).\n- Or type the address or coordinates at the top left (“Where is your construction site?”).\n- You get the links to the terrain model (DGM) and the building model of your state or country (EU), in large cities also the city geoportals.',
+    helpS2T: '2. Load files',
+    helpS2B: '- Download the file and load it in the “Data” window. Terrain first: GeoTIFF, XYZ or LAS/LAZ point cloud (for XYZ choose the coordinate system). Several tiles work at once.\n- Then optionally buildings: CityGML, CityJSON or a 2D file (GeoPackage, shapefile, GeoJSON, INSPIRE GML). For 2D you then choose ground and building height from the attributes.\n- If the coordinate systems differ (for example IFC in Gauss-Krüger, terrain in UTM), choose the coordinate system (CRS) at the top of the “Data” window: terrain and buildings are converted.\n- Without terrain the building blocks stay locked. To try it out, use the demo link with ?demo=1.',
+    helpS3T: '3. Controlling the view',
+    helpS3B: '- Drag with the left mouse button: rotate. Drag with the right or middle button: pan. Mouse wheel: zoom.\n- A left click on the terrain sets a measuring point with easting, northing and height.\n- 2D: top view. Compass: turn north up. “Reset” in the overview frames the view again.\n- Display: font, font size, accent colour, panel width. DE and EN switch the language.',
+    helpS4T: '4. Structure (IFC)',
+    helpS4B: '- “Data” window, row “Structure · IFC”: choose one or several files; further ones are added later. “Remove” takes everything away.\n- Georeferenced in the coordinate system of the terrain (or with matching national coordinates), the structure appears in the right place automatically.\n- Otherwise by hand: “Align 4 points” (two points each on the structure and in the terrain) or “Move & rotate” (arrows X east, Y north, Z height and a ring about Z).\n- Click an element: on the right a filter (“+” for further conditions, AND or OR), isolate and hide (element or file), quantities and all data; “Show all” undoes it.\n- With a structure loaded, the view can also be turned from below.',
+    helpS5T: '5. Placing and editing blocks',
+    helpS5B: '- Choose a block at the bottom and click into the terrain: container, tower crane, mobile crane.\n- Haul road and excavation: set point by point, then right click or space. Esc cancels.\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
+    helpS6T: '6. Quantities and checks',
+    helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
+    helpS7T: '7. Map and export',
+    helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- IFC export: drag a rectangle in the top view, then terrain, buildings and optionally the blocks are downloaded as an IFC file, also in another coordinate system. A loaded IFC structure is not included.',
+    helpS8T: 'Keyboard',
+    helpS8B: '- Esc: cancel and clear the selection.\n- Space: finish a road or excavation.\n- Delete or Backspace: delete selected objects (not while typing in fields).',
     addrPlaceholder: 'Where is your construction site?',
     addrNote: 'Suggestions from photon.komoot.io; input and IP address are transmitted.',
     addrSimilar: 'Nothing found for “{q}”. Similar:', addrCoordSub: 'Place and state are looked up when you choose it',
@@ -768,7 +772,13 @@ function refreshTexts() {
 function buildHelpPanel() {
   const body = document.getElementById('help-body');
   body.innerHTML = '';
-  for (let i = 1; i <= 7; i++) {
+  // zuerst der Weg zur Anleitung vom Start, dann die Abschnitte in der Reihenfolge der Arbeit
+  const again = document.createElement('button');
+  again.className = 'btn-block';
+  again.textContent = T('tutAgain');
+  again.addEventListener('click', function () { toggleHelp(false); openTutorial(); });
+  body.appendChild(again);
+  for (let i = 1; i <= 8; i++) {
     const h = document.createElement('h3');
     h.textContent = T('helpS' + i + 'T');
     body.appendChild(h);
@@ -780,11 +790,6 @@ function buildHelpPanel() {
     });
     body.appendChild(ul);
   }
-  const again = document.createElement('button');
-  again.className = 'btn-block';
-  again.textContent = T('tutAgain');
-  again.addEventListener('click', function () { toggleHelp(false); openTutorial(); });
-  body.appendChild(again);
   const note = document.createElement('p');
   note.className = 'help-note';
   note.textContent = T('helpNote');
