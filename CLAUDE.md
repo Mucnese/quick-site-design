@@ -135,6 +135,8 @@ beschrieben ist, passt Anleitung (beide Sprachen) und Kurzhilfe mit an.
 Die Bibliotheken in `lib/` haben Prüfsummen in `lib/SHA256SUMS` (Test); bei einem Austausch Datei, Prüfsumme, `lib/LIESMICH.txt` und
 `THIRD-PARTY-NOTICES.md` zusammen ändern.
 
+**PDF-Dateien.** `docs/Quick-Site-Design_*.pdf` erzeugt `python3 docs/make_pdfs.py` (nur Python und Google Chrome): Projektvorstellung aus `docs/projektvorstellung.html` (Bilder in `docs/img/`, Demodaten mit Quellenangabe), Anleitungen aus den Markdown-Dateien. Nach Änderungen daran neu erzeugen.
+
 **Open-Source-Dateien.** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `THIRD-PARTY-NOTICES.md`, `CHANGELOG.md`/`CHANGELOG.en.md`,
 `.github/` (Vorlagen). Eine Datei `.github/workflows/ci.yml` darf lokal liegen, wird aber nicht hochgeladen (`.gitignore`). Neue sichtbare Änderung: Eintrag im Änderungsprotokoll (beide Sprachen).
 

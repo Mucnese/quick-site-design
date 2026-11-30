@@ -9,6 +9,9 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 
 ## 2026-11-30
 
+### Neu
+- **Projektvorstellung und Benutzeranleitung als PDF** im Ordner `docs` (Anleitung deutsch und englisch).
+
 ### Geändert
 - **Größe nach Bildschirm:** Auf Full HD jetzt 14 px Text und 350 px breite Fenster (bisher 12 und 220), auf Laptops stufenlos kleiner. Unter „Darstellung“ änderbar, mit „An Bildschirm anpassen“.
 

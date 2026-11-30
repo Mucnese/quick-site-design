@@ -309,15 +309,6 @@ nachgeladen; die Datei bleibt dabei im Browser und wird nicht übertragen. Grö�
 **Mehrere Dateien:** Liegt ein Bauwerk in Teilen vor (Überbau, Unterbau, Behelfe), wähle **alle zugleich**. Sie werden zu einem Bauwerk zusammengefasst, jede an ihrem Platz; Platzieren, Schieben, Drehen und Entfernen wirken auf alles.
 Dateien ohne Georeferenz gelten im System der anderen. Dateien in einem anderen Bezugssystem, weit entfernte (über 20 km) oder nicht lesbare werden weggelassen und genannt. Ist schon ein Bauwerk geladen, **kommt eine neue Auswahl dazu**; das Vorhandene bleibt genau an seiner Stelle, auch nach dem Ausrichten von Hand. Eine schon geladene Datei wird übergangen. Für ein anderes Bauwerk zuerst **Entfernen**.
 
-**Bauteil anklicken:** Ein Klick auf das Bauwerk hebt das Bauteil hervor und öffnet rechts das Fenster **Bauteil**. Von oben nach unten:
-
-- **Filter:** Attribut wählen (von A bis Z sortiert), **ist** oder **enthält**, Wert eintippen (mit Vorschlägen) und **Filtern** (oder Eingabetaste). Ein Klick auf eine **Zeile** weiter unten setzt den Filter und wendet ihn sofort an. Mit **+** kommen weitere Bedingungen dazu (**×** entfernt eine); oben wählst du, ob **alle** zutreffen müssen (**UND**) oder **mindestens eine** (**ODER**). Ein Zeilenklick direkt nach **+** füllt die neue Bedingung. **Filter zurücksetzen** zeigt wieder, was der Filter verborgen hat, und belegt die Felder neu; Ausgeblendetes bleibt ausgeblendet.
-- **Isolieren** oder **Ausblenden**, jeweils das **Bauteil** oder die ganze **Datei**. Ausgeblendetes summiert sich; Ausgeblendetes lässt sich nicht anklicken, man klickt hindurch.
-- **Mengen der angezeigten Bauteile** (nach Filtern oder Isolieren): Anzahl, **Volumen** und **Oberfläche**, aus der Geometrie berechnet (überschlägig; ein Volumen gibt es nur für geschlossene Körper, die Zahl der übrigen wird genannt), dazu **Summen aus der IFC** mit der Zahl der Bauteile, die sie haben (Einheit wie in der Datei).
-- Alle Angaben zum Bauteil: IFC-Klasse, Name, Objekttyp, Typ, Material, Lage im Bauwerk, Datei, Eigenschaften und Mengen.
-
-**Alles anzeigen** (im Fenster **Bauteil** und in der Zeile **Bauwerk · IFC**) zeigt wieder alles. **Schließen** lässt den Zustand stehen; **Esc** zeigt erst alles und schließt beim zweiten Mal das Fenster.
-
 - **Automatisch:** Ist die Datei georeferenziert (`IfcMapConversion`) und hat **dasselbe
   Bezugssystem (EPSG)** wie das Gelände, steht das Bauwerk sofort an der richtigen Stelle,
   gedreht und in der richtigen Höhe. Maßstab und Längeneinheit der Datei werden berücksichtigt.
@@ -337,6 +328,15 @@ Dateien ohne Georeferenz gelten im System der anderen. Dateien in einem anderen 
 - Liegt das Bauwerk außerhalb des Geländes, erscheint ein Hinweis. Wird ein anderes Gelände geladen,
   wird ein automatisch platziertes Bauwerk neu gesetzt, ein manuell platziertes entfernt.
 - Nicht unterstützt: Längeneinheiten wie Fuß und Zoll (IfcConversionBasedUnit).
+
+**Bauteil anklicken:** Ein Klick auf das Bauwerk hebt das Bauteil hervor und öffnet rechts das Fenster **Bauteil**. Von oben nach unten:
+
+- **Filter:** Attribut wählen (von A bis Z sortiert), **ist** oder **enthält**, Wert eintippen (mit Vorschlägen) und **Filtern** (oder Eingabetaste). Ein Klick auf eine **Zeile** weiter unten setzt den Filter und wendet ihn sofort an. Mit **+** kommen weitere Bedingungen dazu (**×** entfernt eine); oben wählst du, ob **alle** zutreffen müssen (**UND**) oder **mindestens eine** (**ODER**). Ein Zeilenklick direkt nach **+** füllt die neue Bedingung. **Filter zurücksetzen** zeigt wieder, was der Filter verborgen hat, und belegt die Felder neu; Ausgeblendetes bleibt ausgeblendet.
+- **Isolieren** oder **Ausblenden**, jeweils das **Bauteil** oder die ganze **Datei**. Ausgeblendetes summiert sich; Ausgeblendetes lässt sich nicht anklicken, man klickt hindurch.
+- **Mengen der angezeigten Bauteile** (nach Filtern oder Isolieren): Anzahl, **Volumen** und **Oberfläche**, aus der Geometrie berechnet (überschlägig; ein Volumen gibt es nur für geschlossene Körper, die Zahl der übrigen wird genannt), dazu **Summen aus der IFC** mit der Zahl der Bauteile, die sie haben (Einheit wie in der Datei).
+- Alle Angaben zum Bauteil: IFC-Klasse, Name, Objekttyp, Typ, Material, Lage im Bauwerk, Datei, Eigenschaften und Mengen.
+
+**Alles anzeigen** (im Fenster **Bauteil** und in der Zeile **Bauwerk · IFC**) zeigt wieder alles. **Schließen** lässt den Zustand stehen; **Esc** zeigt erst alles und schließt beim zweiten Mal das Fenster.
 
 ### IFC-Export
 

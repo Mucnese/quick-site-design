@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Quick-Site-Design – Projektvorstellung</title>
+<!-- Quelle der PDF-Projektvorstellung. Erzeugen: python3 docs/make_pdfs.py -->
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1c2430; }
+  h1 { margin: 0; font-size: 27pt; font-weight: 600; letter-spacing: -0.01em; }
+  h2 { margin: 18px 0 8px; font-size: 14pt; font-weight: 600; color: #14557f; border-bottom: 1.5px solid #4aa3df; padding-bottom: 3px; break-after: avoid; }
+  h3 { margin: 12px 0 3px; font-size: 11pt; font-weight: 600; break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul { margin: 0 0 8px; padding-left: 17px; }
+  li { margin-bottom: 3px; }
+  a { color: #14557f; text-decoration: none; }
+  .sub { margin: 2px 0 12px; font-size: 12.5pt; color: #51606f; }
+  .meta { font-size: 9pt; color: #6b7785; margin-bottom: 12px; }
+  figure { margin: 8px 0 10px; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid #cfd6de; border-radius: 3px; }
+  figure.klein { width: 84%; margin-left: auto; margin-right: auto; }
+  figcaption { font-size: 8.5pt; color: #6b7785; margin-top: 4px; }
+  .steps { display: flex; gap: 8px; margin: 6px 0 6px; padding: 0; list-style: none; }
+  .steps li { flex: 1; border: 1px solid #cfd6de; border-radius: 4px; padding: 8px 9px; font-size: 9.5pt; line-height: 1.4; }
+  .steps b { display: block; font-size: 10.5pt; margin-bottom: 2px; color: #14557f; }
+  .cols { display: flex; gap: 18px; }
+  .cols > div { flex: 1; }
+  .box { background: #f2f6f9; border-left: 3px solid #4aa3df; padding: 9px 12px; margin: 10px 0; break-inside: avoid; }
+  .box p:last-child { margin-bottom: 0; }
+  .page { break-before: page; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 4px 0 8px; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid #dde3e9; }
+  th { width: 25%; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Quick-Site-Design</h1>
+<div class="sub">Baustelleneinrichtung im Browser planen, auf dem amtlichen Gelände des Bauplatzes</div>
+<div class="meta">Projektvorstellung · Stand 30. November 2026 · <a href="https://quick-site-design.com/">quick-site-design.com</a> · Haoran Li · Open Source (GPLv3)</div>
+
+<figure>
+  <img src="img/baustelle.jpg" alt="Demoplanung mit Containern, Mobilkran, Turmdrehkran, Baugrube und Baustraße">
+  <figcaption>Beispielplanung mit den mitgelieferten Demodaten. Gelände und Gebäude: Bayerische Vermessungsverwaltung (www.geodaten.bayern.de), CC BY 4.0.</figcaption>
+</figure>
+
+<h2>Worum es geht</h2>
+<p>In der frühen Phase einer Baustelle stellen sich einfache, aber folgenreiche Fragen: Reicht die Ausladung des Krans? Überschneiden sich zwei Kranradien? Passt die Containeranlage auf die Fläche? Wie liegt die Baustraße im Gelände, und wie viel Erde ist zu bewegen? Quick-Site-Design beantwortet sie überschlägig und maßstäblich, direkt auf dem amtlichen Geländemodell und zwischen den vorhandenen Gebäuden.</p>
+<p>Es ist eine Webseite ohne Anmeldung und ohne Installation. Die geladenen Dateien werden im Browser verarbeitet und nicht hochgeladen.</p>
+
+<h2>In vier Schritten</h2>
+<ol class="steps">
+  <li><b>1 · Ort wählen</b>Auf der Karte klicken oder Adresse eingeben. Die Seite nennt die Geoportale für Gelände und Gebäude.</li>
+  <li><b>2 · Dateien laden</b>Geländemodell, wahlweise Gebäude und ein Bauwerk als IFC.</li>
+  <li><b>3 · Planen</b>Bausteine ins Gelände klicken und ihre Maße einstellen.</li>
+  <li><b>4 · Auswerten</b>Mengen ablesen, prüfen und als IFC-Datei ausgeben.</li>
+</ol>
+
+<div class="page"></div>
+
+<h2>Daten</h2>
+<table>
+  <tr><th>Gelände</th><td>GeoTIFF, XYZ-Text, Punktwolken LAS und LAZ; mehrere Kacheln zugleich</td></tr>
+  <tr><th>Gebäude</th><td>CityGML (LoD2), CityJSON; 2D-Daten mit Höhenangaben aus GeoPackage, Shapefile, GeoJSON und INSPIRE-GML</td></tr>
+  <tr><th>Bauwerk</th><td>eine oder mehrere IFC-Dateien</td></tr>
+  <tr><th>Wo es die Daten gibt</th><td>Verweise auf die Geoportale der deutschen Länder, Österreichs und weiterer EU-Länder, dazu Stadtgeoportale vieler Großstädte</td></tr>
+  <tr><th>Bezugssysteme</th><td>Gelände und Gebäude lassen sich umrechnen, zum Beispiel von UTM nach Gauß-Krüger. Für Gauß-Krüger in Deutschland mit dem BeTA2007-Gitter, Lage etwa 1 m genau. Höhen werden nicht umgerechnet.</td></tr>
+</table>
+
+<h2>Bausteine und Prüfungen</h2>
+<div class="cols">
+  <div>
+    <h3>Container und Krane</h3>
+    <ul>
+      <li>Containeranlagen bis 25 nebeneinander, zwei Reihen, fünf Geschosse</li>
+      <li>Turmdrehkran mit frei einstellbarer Hakenhöhe und Ausladung</li>
+      <li>24 Liebherr-Mobilkrane von 35 t bis 750 t mit Kennwerten aus den Datenblättern</li>
+      <li>Warnung bei überschneidenden Kranradien</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Erdbau und Verkehr</h3>
+    <ul>
+      <li>Baustraße als Linienzug mit Längsneigung und Böschung; Auftrag und Abtrag in m³</li>
+      <li>Schleppkurve eines Sattelzugs: Passt die Straße?</li>
+      <li>Baugrube als Polygon mit Tiefe und Böschungswinkel; Aushub in m³</li>
+      <li>Messen von Strecken und Höhenunterschieden</li>
+    </ul>
+  </div>
+</div>
+
+<figure class="klein">
+  <img src="img/baugrube.jpg" alt="Ausgewählte Baugrube mit Mengen und Einstellungen">
+  <figcaption>Baugrube mit Einstellungen und Mengen. Gelände und Gebäude: Bayerische Vermessungsverwaltung (www.geodaten.bayern.de), CC BY 4.0.</figcaption>
+</figure>
+
+<div class="page"></div>
+
+<h2>Bauwerk als IFC</h2>
+<ul>
+  <li>Georeferenzierte Dateien stehen automatisch am richtigen Ort. Sonst richtet man sie mit vier Punkten aus oder verschiebt und dreht sie an Pfeilen.</li>
+  <li>Ein Klick auf ein Bauteil zeigt alle Angaben aus der Datei.</li>
+  <li>Filter über beliebige Eigenschaften, mehrere Bedingungen mit UND oder ODER.</li>
+  <li>Bauteile oder ganze Dateien isolieren und ausblenden.</li>
+  <li>Mengen der angezeigten Bauteile: Anzahl, Volumen und Oberfläche aus der Geometrie, dazu die Summen der Mengen aus der IFC.</li>
+</ul>
+
+<h2>Ausgabe</h2>
+<p>Gelände, Gebäude und auf Wunsch die Bausteine eines Ausschnitts als IFC-Datei, auch in einem anderen Koordinatensystem. Ein geladenes IFC-Bauwerk ist darin nicht enthalten; es bleibt in seinen Originaldateien.</p>
+
+<h2>Datenschutz und Technik</h2>
+<ul>
+  <li>Kein Konto, kein eigener Server, keine Speicherung im Browser. Wird die Seite geschlossen, ist die Planung weg.</li>
+  <li>Dateien bleiben auf dem Rechner.</li>
+  <li>Verbindungen zu Dritten: die Seite liegt bei GitHub Pages; Kartenkacheln von OpenStreetMap werden erst nach einem Klick geladen; die Adresssuche (Photon) wird beim Eintippen gefragt. Näheres in der Datenschutzerklärung.</li>
+  <li>Reines HTML und JavaScript; die Bibliotheken liegen der Seite bei (kein CDN). Automatische Tests prüfen Rechnungen und Bedienung.</li>
+</ul>
+
+<div class="box">
+  <p><b>Grenzen.</b> Quick-Site-Design ist ein Werkzeug für die frühe Planung. Es ersetzt keine Ausführungsplanung, keine Statik und keine Traglastprüfung; für Krane gilt allein die Traglasttabelle des Herstellers. Alle Ergebnisse sind überschlägig und ohne Gewähr.</p>
+</div>
+
+<h2>Mehr erfahren</h2>
+<table>
+  <tr><th>Ausprobieren</th><td><a href="https://quick-site-design.com/?demo=1">quick-site-design.com/?demo=1</a> (mit Beispieldaten)</td></tr>
+  <tr><th>Quelltext</th><td><a href="https://github.com/Mucnese/quick-site-design">github.com/Mucnese/quick-site-design</a></td></tr>
+  <tr><th>Anleitung</th><td>Benutzeranleitung auf Deutsch und Englisch im Ordner <code>docs</code> des Projekts</td></tr>
+  <tr><th>Lizenz</th><td>GNU General Public License, Version 3 oder später · © 2026 Haoran Li</td></tr>
+</table>
+
+</body>
+</html>
