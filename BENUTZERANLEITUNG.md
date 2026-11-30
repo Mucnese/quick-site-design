@@ -124,7 +124,7 @@ lieber selbst vorher einen Ausschnitt schneidet, kann `gdal_translate -projwin <
 | **Infoleiste** | unten links | Bezugssystem (KBS), DGM-Rasterung, Einheit |
 
 **Darstellung** stellt Schriftart, Schriftgröße, Akzentfarbe und Fensterbreite
-(220 bis 400 px) ein. **Hilfe** öffnet eine Kurzübersicht mit einem Link auf diese Anleitung.
+(220 bis 400 px, voreingestellt 350 px bei 14 px Schrift) ein. **Hilfe** öffnet eine Kurzübersicht mit einem Link auf diese Anleitung.
 
 ---
 

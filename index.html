@@ -27,13 +27,13 @@
 <!-- Content Security Policy: nur eigene Dateien, das eine Programm-Skript über seine Prüfsumme (build.py setzt sie ein),
      keine Inline-Ereignisse. Erlaubte Fremdverbindungen: Kartenkacheln (nur auf Wunsch) und Photon (nur auf Eingabe).
      'wasm-unsafe-eval' braucht web-ifc für das WebAssembly. frame-ancestors lässt sich in einem meta-Element nicht setzen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HfeYweBQOZy34gfQJrZdt+3f+GUtFfeMuBQj4486V6M=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-14KTnJl/qXOCPlUCqirmehrOUrnU1n/qa7GXvxfryeU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Quick-Site-Design</title>
 <style>
   :root {
     --ui-font: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-    --ui-size: 12px;
-    --panel-w: 220px;
+    --ui-size: 14px;
+    --panel-w: 350px;
     --radius: 0px;
     --bg: #1e1e1e;
     --scene: #22262b;
@@ -85,7 +85,7 @@
 
   /* ---------- Spalten ---------- */
   #col-left, #col-right {
-    position: fixed; top: 14px; bottom: 112px; width: var(--panel-w);
+    position: fixed; top: 14px; bottom: 112px; width: min(var(--panel-w), calc(100vw - 28px));
     display: flex; flex-direction: column; gap: 9px;
     pointer-events: none; z-index: 5;
   }
@@ -9509,9 +9509,9 @@ const ACCENTS = ['#4aa3df', '#0696d7', '#1858ff', '#e8890c', '#37a06a'];
 const SETTINGS = {
   theme: 'dunkel',
   font: 'system',
-  size: 12,
+  size: 14,
   accent: null,
-  width: 220,
+  width: 350,
   language: 'de'
 };
 
@@ -11464,7 +11464,7 @@ function smRenderPop() {
   const w = pop.offsetWidth || 300, h = Math.min(pop.offsetHeight || 170, bottomLimit - 10);
   const gap = 36;                                       // der Pin ist 27 px hoch
   const belowGap = 14;
-  const minLeft = s.w > 900 ? 350 : 14;                 // nicht unter das linke Fenster schieben
+  const minLeft = s.w > 900 ? SETTINGS.width + 28 : 14;   // nicht unter das linke Fenster schieben
   const above = p.y - gap - h > 10;
   const below = !above && p.y + belowGap + h < bottomLimit;
   let left, top, mode;

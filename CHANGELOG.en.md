@@ -6,6 +6,11 @@ because there are no fixed version numbers. German version: [CHANGELOG.md](CHANG
 
 Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy**.
 
+## 2026-11-30
+
+### Changed
+- **Larger defaults:** text 14 px (was 12) and panel width 350 px (was 220); both can be changed under “Display”.
+
 ## 2026-11-29
 
 ### Changed

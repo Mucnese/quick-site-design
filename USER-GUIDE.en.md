@@ -120,7 +120,7 @@ to cut out an area yourself first, you can use
 | **Compass** | bottom | north direction, a click aligns north |
 | **Info bar** | bottom left | coordinate system (CRS), DTM grid, unit |
 
-**Appearance** sets font, font size, accent colour and panel width (220 to 400 px).
+**Appearance** sets font, font size, accent colour and panel width (220 to 400 px, preset 350 px with 14 px text).
 **Help** opens a short overview with a link to this guide.
 
 ---

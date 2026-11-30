@@ -7,6 +7,11 @@ Alle nennenswerten Änderungen an Quick-Site-Design, neueste zuerst. Das Format 
 
 Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und Datenschutz**.
 
+## 2026-11-30
+
+### Geändert
+- **Größere Voreinstellung:** Text 14 px (bisher 12) und Fensterbreite 350 px (bisher 220); beides unter „Darstellung“ änderbar.
+
 ## 2026-11-29
 
 ### Geändert

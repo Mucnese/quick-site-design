@@ -32,8 +32,8 @@
 <style>
   :root {
     --ui-font: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-    --ui-size: 12px;
-    --panel-w: 220px;
+    --ui-size: 14px;
+    --panel-w: 350px;
     --radius: 0px;
     --bg: #1e1e1e;
     --scene: #22262b;
@@ -85,7 +85,7 @@
 
   /* ---------- Spalten ---------- */
   #col-left, #col-right {
-    position: fixed; top: 14px; bottom: 112px; width: var(--panel-w);
+    position: fixed; top: 14px; bottom: 112px; width: min(var(--panel-w), calc(100vw - 28px));
     display: flex; flex-direction: column; gap: 9px;
     pointer-events: none; z-index: 5;
   }

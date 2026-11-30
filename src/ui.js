@@ -560,9 +560,9 @@ const ACCENTS = ['#4aa3df', '#0696d7', '#1858ff', '#e8890c', '#37a06a'];
 const SETTINGS = {
   theme: 'dunkel',
   font: 'system',
-  size: 12,
+  size: 14,
   accent: null,
-  width: 220,
+  width: 350,
   language: 'de'
 };
 
@@ -2515,7 +2515,7 @@ function smRenderPop() {
   const w = pop.offsetWidth || 300, h = Math.min(pop.offsetHeight || 170, bottomLimit - 10);
   const gap = 36;                                       // der Pin ist 27 px hoch
   const belowGap = 14;
-  const minLeft = s.w > 900 ? 350 : 14;                 // nicht unter das linke Fenster schieben
+  const minLeft = s.w > 900 ? SETTINGS.width + 28 : 14;   // nicht unter das linke Fenster schieben
   const above = p.y - gap - h > 10;
   const below = !above && p.y + belowGap + h < bottomLimit;
   let left, top, mode;
