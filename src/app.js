@@ -7574,6 +7574,7 @@ function buildDxf(rect, opts) {
    ========================================================= */
 const STL_GRID = 400;                     // höchstens so viele Geländezellen je Seite
 const STL_SINK_MM = 0.2;                  // so tief tauchen Gebäude ins Gelände ein (im Modell)
+const STL_REPAIR = 0.05;                  // m: so große Lücken in den Gebäudedaten werden beim zweiten Durchgang geschlossen
 const STL_MAX_GAP = 3;                    // m: bis zu diesem Abstand wird ein Gebäude auf das Gelände verlängert, darüber gilt es als schwebend
 
 /* Rechteck im Gelände; ein achsenparalleles wird auf das Gelände begrenzt, ein gedrehtes muss ganz darin liegen */
@@ -7632,12 +7633,39 @@ function stlBodies(triangles) {
 function stlKey(p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000) + ',' + Math.round(p[2] * 1000); }
 
 /* Einen Gebäudekörper druckbar machen: Eckpunkte verschweißen, fehlenden Boden schließen, alle Flächen nach außen wenden.
-   Liefert { verts: [[x, y, z]], faces: [[i, j, k]], closed } */
+   Liefert { verts: [[x, y, z]], faces: [[i, j, k]], closed }. Amtliche LOD2-Daten sind nicht immer dicht (Ecken wenige
+   Zentimeter versetzt oder mitten auf einer Nachbarkante): bleibt ein Körper offen, folgt ein zweiter Durchgang mit Reparatur. */
 function stlSolid(triangles) {
-  const ids = new Map(), verts = [], faces = [];
+  const plain = stlShell(triangles, 0);
+  if (plain.closed) return plain;
+  const repaired = stlShell(triangles, STL_REPAIR);
+  return repaired.closed || repaired.openEdges < plain.openEdges ? repaired : plain;
+}
+
+function stlShell(triangles, tolerance) {
+  const ids = new Map(), verts = [], faces = [], cells = new Map();
+  const cellOf = function (p, dx, dy, dz) {
+    return (Math.floor(p[0] / tolerance) + dx) + ',' + (Math.floor(p[1] / tolerance) + dy) + ',' + (Math.floor(p[2] / tolerance) + dz);
+  };
+  // Ein vorhandener Eckpunkt höchstens tolerance entfernt (Raster mit Zellen dieser Größe)
+  const near = function (p) {
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const found = (cells.get(cellOf(p, dx, dy, dz)) || []).find(function (i) { return Math.hypot(verts[i][0] - p[0], verts[i][1] - p[1], verts[i][2] - p[2]) <= tolerance; });
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
   const id = function (p) {
     const k = stlKey(p);
-    if (!ids.has(k)) { ids.set(k, verts.length); verts.push([p[0], p[1], p[2]]); }
+    if (!ids.has(k)) {
+      let i = tolerance ? near(p) : undefined;
+      if (i === undefined) {
+        i = verts.length;
+        verts.push([p[0], p[1], p[2]]);
+        if (tolerance) { const c = cellOf(p, 0, 0, 0); if (!cells.has(c)) cells.set(c, []); cells.get(c).push(i); }
+      }
+      ids.set(k, i);
+    }
     return ids.get(k);
   };
   triangles.forEach(function (tri) {
@@ -7656,6 +7684,36 @@ function stlSolid(triangles) {
     });
     return m;
   };
+
+  // Reparatur: liegt eine Ecke mitten auf einer offenen Kante, wird das Dreieck dort geteilt
+  for (let round = 0; tolerance && round < 8; round++) {
+    const open = [];
+    edgeMap().forEach(function (list, key) { if (list.length === 1) open.push({ face: list[0], ends: key.split(';').map(Number) }); });
+    const loose = new Set();
+    open.forEach(function (e) { loose.add(e.ends[0]); loose.add(e.ends[1]); });
+    const touched = new Set();
+    let split = 0;
+    open.forEach(function (e) {
+      if (touched.has(e.face)) return;
+      const f = faces[e.face];
+      let k = 0;
+      while (k < 3 && !(e.ends.indexOf(f[k]) >= 0 && e.ends.indexOf(f[(k + 1) % 3]) >= 0)) k++;
+      if (k === 3) return;
+      const a = f[k], b = f[(k + 1) % 3], c = f[(k + 2) % 3], A = verts[a], B = verts[b];
+      const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], len = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+      const on = Array.from(loose).find(function (v) {
+        if (v === a || v === b || v === c) return false;
+        const p = verts[v], u = ((p[0] - A[0]) * d[0] + (p[1] - A[1]) * d[1] + (p[2] - A[2]) * d[2]) / len;
+        return u > 0.001 && u < 0.999 && Math.hypot(A[0] + d[0] * u - p[0], A[1] + d[1] * u - p[1], A[2] + d[2] * u - p[2]) <= tolerance;
+      });
+      if (on === undefined) return;
+      faces[e.face] = [a, on, c];
+      faces.push([on, b, c]);
+      touched.add(e.face);
+      split++;
+    });
+    if (!split) break;
+  }
 
   // Offene Kanten zu waagerechten Schleifen verbinden und zudecken (2D-Gebäude haben keinen Boden)
   const next = new Map();
@@ -7714,9 +7772,9 @@ function stlSolid(triangles) {
     });
     if (volume < 0) part.forEach(function (i) { faces[i] = [faces[i][0], faces[i][2], faces[i][1]]; });
   }
-  let closed = true;
-  edges.forEach(function (list) { if (list.length < 2 || list.length % 2) closed = false; });
-  return { verts: verts, faces: faces, closed: closed };
+  let openEdges = 0;
+  edges.forEach(function (list) { if (list.length < 2 || list.length % 2) openEdges++; });
+  return { verts: verts, faces: faces, closed: !openEdges, openEdges: openEdges };
 }
 
 /* opts: { scale: { by, value }, base: Sockeldicke in mm unter dem tiefsten Geländepunkt, rings }

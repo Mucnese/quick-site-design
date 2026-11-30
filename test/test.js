@@ -557,6 +557,25 @@ test('STL: Gebäude werden geschlossene Körper (Boden ergänzt, Flächen nach a
   assert.strictEqual(app.buildStl(rect, { scale: { by: 'scale', value: 1000 }, base: 3, rings: house }).buildings, 1);
 });
 
+test('STL: kleine Lücken der Gebäudedaten (versetzte Ecke, Ecke mitten auf einer Kante) werden geschlossen', function () {
+  terrainForExportTests();
+  const base = boxRings(0, 0, 10, 505, 510);
+  base.push(flatRing([[0, 0], [10, 0], [10, 10], [0, 10]], 505));
+  base.forEach(function (r) { r.body = base[0].body; });
+  const tri = function () { return app.triangulateBuildingRings(base).triangles; };
+  assert.ok(app.stlSolid(tri()).closed);
+  // Dach mit zusätzlicher Ecke mitten auf einer Kante (die Wand darunter hat sie nicht) und 2 cm versetzter Ecke
+  const roof = flatRing([[0, 0], [5, 0], [10, 0], [10, 10], [0, 10]], 510);
+  roof[12] += 0.02;
+  roof.body = base[0].body;
+  base[4] = roof;
+  const solid = app.stlSolid(tri());
+  assert.ok(solid.closed, 'offene Kanten: ' + solid.openEdges);
+  // eine große Lücke bleibt offen
+  base.splice(1, 1);
+  assert.ok(!app.stlSolid(tri()).closed);
+});
+
 test('collectExportGeometry: Gelände immer dabei, Gebäude nur innerhalb des Rechtecks', function () {
   terrainForExportTests();
   const e0 = 692000, n0 = 5336000;
