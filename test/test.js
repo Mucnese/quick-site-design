@@ -576,6 +576,29 @@ test('STL: kleine Lücken der Gebäudedaten (versetzte Ecke, Ecke mitten auf ein
   assert.ok(!app.stlSolid(tri()).closed);
 });
 
+test('STL: Brücken aus den Gebäudedaten (Funktion 53001_1800, brid:, CityJSON) bleiben weg', function () {
+  terrainForExportTests();
+  const gml = function (tag, fn) {
+    return '<core:cityObjectMember><' + tag + '>' + (fn ? '<bldg:function>' + fn + '</bldg:function>' : '') +
+      '<gml:Polygon><gml:exterior><gml:LinearRing><gml:posList>692000 5336000 515 692005 5336000 515 692005 5336005 515 692000 5336000 515</gml:posList></gml:LinearRing></gml:exterior></gml:Polygon></' + tag + '></core:cityObjectMember>';
+  };
+  const rings = app.parseCityGML('<core:CityModel xmlns:core="c" xmlns:bldg="b" xmlns:brid="r" xmlns:gml="g">' +
+    gml('bldg:Building', '31001_1000') + gml('bldg:Building', '53001_1800') + gml('brid:Bridge') + '</core:CityModel>');
+  assert.deepStrictEqual(rings.map(function (r) { return !!r.bridge; }), [false, true, true]);
+  const mid = app.crsTransformer(25832, 31468)(692005, 5336005);
+  assert.strictEqual(app.reprojectRings(rings, 25832, 31468, mid.e, mid.n)[1].bridge, true);
+  const d = cityJsonBox(); d.CityObjects['b1-0'].type = 'BridgePart';
+  assert.ok(app.parseCityJSON(JSON.stringify(d)).every(function (r) { return r.bridge; }));
+  // im Export: Häuser bleiben, die Brücke fällt weg und wird gezählt
+  const house = boxRings(0, 0, 10, 505, 510), deck = boxRings(-30, 0, 10, 515, 517);
+  deck.forEach(function (r) { r.bridge = true; });
+  const rect = { ux: 1, uz: 0, u0: -50, u1: 50, v0: -50, v1: 50 };
+  const opts = { scale: { by: 'scale', value: 1000 }, base: 3, rings: house.concat(deck) };
+  const res = app.buildStl(rect, opts);
+  assert.deepStrictEqual([res.buildings, res.bridges], [1, 1]);
+  assert.strictEqual(res.triangles, app.buildStl(rect, Object.assign({}, opts, { rings: house })).triangles);
+});
+
 test('collectExportGeometry: Gelände immer dabei, Gebäude nur innerhalb des Rechtecks', function () {
   terrainForExportTests();
   const e0 = 692000, n0 = 5336000;

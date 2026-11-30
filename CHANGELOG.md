@@ -10,7 +10,7 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 ## 2026-11-30
 
 ### Neu
-- **Export als STL für den 3D-Druck:** Gelände mit Sockel und Gebäude als geschlossene Körper in Millimetern, Maßstab oder längste Seite wählbar.
+- **Export als STL für den 3D-Druck:** Gelände mit Sockel und Gebäude als geschlossene Körper in Millimetern, Maßstab oder längste Seite wählbar; ohne Brücken, Bausteine und IFC.
 - **Export als DXF:** zusätzlich zu IFC ein 2D-Lageplan (Höhenlinien mit Höhenzahlen, Gebäudeumrisse, Straße, Baugrube, Kranradien, Container) oder ein 3D-Modell; je Art ein Layer. Die Karte heißt jetzt „Export“.
 - **Benutzeranleitung als PDF** im Ordner `docs`, deutsch und englisch.
 

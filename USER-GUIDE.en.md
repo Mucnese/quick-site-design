@@ -365,7 +365,7 @@ The building outlines in the site plan come from the vertical walls of the build
 
 #### STL for 3D printing
 
-**STL for 3D printing** contains **terrain and buildings only**, no blocks. The file is in millimetres, to scale and without vertical exaggeration.
+**STL for 3D printing** contains **terrain and buildings only** from the geodata: no blocks, no IFC structure and **no bridges**. The file is in millimetres, to scale and without vertical exaggeration.
 
 - Enter the **Scale 1:** or the **Longest side (mm)**; the other field follows. The model size is shown below. The longest side may measure 10 to 5000 mm.
 - **Base (mm):** thickness below the lowest terrain point (default 3 mm).
@@ -373,7 +373,7 @@ The building outlines in the site plan come from the vertical walls of the build
 - Buildings reaching beyond the rectangle are **left out**; the message gives their number, as well as parts that do not rest on the terrain or are not closed.
 - A rotated rectangle must lie completely on the terrain.
 - At small scales some parts get thinner than the printer nozzle (at 1:1000, 1 m is only 1 mm). Check in the slicer before printing.
-- **Bridges** are included only if the building data contains them (often as a flat deck slab). Up to 3 m above the terrain, the underside is pulled down to the ground level at its corners. Higher or long-span bridges stay free and need supports in the slicer. An IFC structure is not exported.
+- Bridges are often stored in building data as a thin deck slab without piers, which cannot be printed like that; the message says how many were left out. They are recognised by the function “bridge” (53001_1800) or the bridge object in CityGML and CityJSON.
 
 ---
 

@@ -2786,6 +2786,8 @@ function fillGaps(arr, nx, nz, fallback) {
   return filled;
 }
 
+const BRIDGE_FUNCTION = '53001_1800';
+
 /* =========================================================
    CityGML LOD2 einlesen
    ========================================================= */
@@ -2818,6 +2820,23 @@ function parseCityGML(text) {
         for (let k = 0; k < inner.length; k++) bodyOf.set(inner[k], body);
       }
     });
+    // Brücken: Modul brid: oder in der LOD2-Datei ein „Gebäude“ mit der Funktion Brücke (ALKIS 53001_1800)
+    const bridges = new Set();
+    const markBridge = function (el) {
+      const inner = el.getElementsByTagNameNS('*', 'Polygon');
+      for (let k = 0; k < inner.length; k++) bridges.add(inner[k]);
+    };
+    ['Bridge', 'BridgePart'].forEach(function (name) {
+      const list = doc.getElementsByTagNameNS('*', name);
+      for (let i = 0; i < list.length; i++) markBridge(list[i]);
+    });
+    ['Building', 'BuildingPart'].forEach(function (name) {
+      const list = doc.getElementsByTagNameNS('*', name);
+      for (let i = 0; i < list.length; i++) {
+        const fns = list[i].getElementsByTagNameNS('*', 'function');
+        for (let k = 0; k < fns.length; k++) if (String(fns[k].textContent).trim() === BRIDGE_FUNCTION) { markBridge(list[i]); break; }
+      }
+    });
     for (let i = 0; i < polygons.length; i++) {
       const ext = polygons[i].getElementsByTagNameNS('*', 'exterior')[0];
       const ring = readRing(ext || polygons[i]);
@@ -2831,6 +2850,7 @@ function parseCityGML(text) {
       if (holes.length) ring.holes = holes;
       if (roofOf.has(polygons[i])) ring.roof = roofOf.get(polygons[i]);
       if (bodyOf.has(polygons[i])) ring.body = bodyOf.get(polygons[i]);
+      if (bridges.has(polygons[i])) ring.bridge = true;
       rings.push(ring);
     }
   } else {
@@ -2938,6 +2958,7 @@ function parseCityJSON(text) {
         return flat;
       };
       const body = {};
+      const bridge = /^Bridge/.test(o.type) || String(o.attributes && o.attributes.function) === BRIDGE_FUNCTION;
       surfaces.forEach(function (surf) {
         const flat = coords(surf.rings[0]);
         if (!flat) return;
@@ -2946,6 +2967,7 @@ function parseCityJSON(text) {
         const kind = sem.surfaces && sem.surfaces[surf.sem];
         if (kind && (kind.type === 'RoofSurface' || kind.type === 'WallSurface')) flat.roof = kind.type === 'RoofSurface';
         flat.body = body;
+        if (bridge) flat.bridge = true;
         rings.push(flat);
       });
     });
@@ -3020,6 +3042,7 @@ function reprojectRings(rings, src, dst, originE, originN) {
     if (ring.holes) out.holes = ring.holes.map(move);
     if (ring.roof !== undefined) out.roof = ring.roof;
     if (ring.body) out.body = ring.body;
+    if (ring.bridge) out.bridge = true;
     return out;
   });
 }
@@ -3103,7 +3126,7 @@ function triangulateBuildingRings(rings) {
     const holes = ring.holes ? ring.holes.map(local).filter(function (h) { return h.length >= 3; }) : [];
     triangulateFace(pts, holes).forEach(function (f) {
       const isRoof = ring.roof !== undefined ? ring.roof : Math.abs(triNormal(f[0], f[1], f[2])[1]) > 0.55;
-      triangles.push({ a: f[0], b: f[1], c: f[2], isRoof: isRoof, body: ring.body });
+      triangles.push({ a: f[0], b: f[1], c: f[2], isRoof: isRoof, body: ring.body, bridge: ring.bridge });
     });
     used++;
   }
@@ -7568,7 +7591,8 @@ function buildDxf(rect, opts) {
 
 /* =========================================================
    STL-Export für den 3D-Druck (binär, Einheit mm, Z nach oben)
-   Nur Gelände und Gebäude. Das Gelände wird ein geschlossener Körper mit Sockel; jedes Gebäude ist ein eigener
+   Nur Gelände und Gebäude aus den Geodaten: keine Bausteine, kein IFC und keine Brücken (dünne Platten ohne Pfeiler,
+   nicht druckbar). Das Gelände wird ein geschlossener Körper mit Sockel; jedes Gebäude ist ein eigener
    geschlossener Körper, der etwas in das Gelände eintaucht (Slicer vereinigen überlappende Körper).
    Maßstäblich ohne Überhöhung.
    ========================================================= */
@@ -7778,7 +7802,7 @@ function stlShell(triangles, tolerance) {
 }
 
 /* opts: { scale: { by, value }, base: Sockeldicke in mm unter dem tiefsten Geländepunkt, rings }
-   Liefert { data: ArrayBuffer, scale: N, size: [X, Y, Z] in mm, buildings, cut, floating, open, triangles } */
+   Liefert { data: ArrayBuffer, scale: N, size: [X, Y, Z] in mm, buildings, cut, floating, open, bridges (weggelassen), triangles } */
 function buildStl(rect, opts) {
   const r = stlRect(rect);
   const n = stlScale(r, opts.scale);
@@ -7831,7 +7855,7 @@ function buildStl(rect, opts) {
                   : h(0, 0) + (h(0, 1) - h(0, 0)) * b + (h(1, 1) - h(0, 1)) * a;
   };
 
-  let buildings = 0, cut = 0, floating = 0, open = 0;
+  let buildings = 0, cut = 0, floating = 0, open = 0, bridges = 0;
   const all = opts.rings && opts.rings.length ? triangulateBuildingRings(opts.rings).triangles : [];
   const toU = function (p) { return p[0] * r.ux + p[2] * r.uz; };
   const toV = function (p) { return -p[0] * r.uz + p[2] * r.ux; };
@@ -7839,6 +7863,7 @@ function buildStl(rect, opts) {
   stlBodies(all).forEach(function (list) {
     let some = false, every = true;
     list.forEach(function (tri) { [tri.a, tri.b, tri.c].forEach(function (p) { if (insideRect(p)) some = true; else every = false; }); });
+    if (list[0].bridge) { if (some) bridges++; return; }
     if (!every) { if (some) cut++; return; }                       // angeschnittene Gebäude wären offene Körper
     const solid = stlSolid(list);
     if (!solid.faces.length) return;
@@ -7870,7 +7895,7 @@ function buildStl(rect, opts) {
     });
     zmax = Math.max(zmax, t[0][2], t[1][2], t[2][2]);
   });
-  return { data: data, scale: n, size: [w * mm, d * mm, zmax], buildings: buildings, cut: cut, floating: floating, open: open, triangles: tris.length };
+  return { data: data, scale: n, size: [w * mm, d * mm, zmax], buildings: buildings, cut: cut, floating: floating, open: open, bridges: bridges, triangles: tris.length };
 }
 
 /* =========================================================

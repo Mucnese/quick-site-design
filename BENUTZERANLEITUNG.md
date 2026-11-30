@@ -371,7 +371,7 @@ Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäu
 
 #### STL für den 3D-Druck
 
-**STL für 3D-Druck** enthält **nur Gelände und Gebäude**, keine Bausteine. Die Datei ist in Millimetern, maßstäblich und ohne Überhöhung.
+**STL für 3D-Druck** enthält **nur Gelände und Gebäude** aus den Geodaten: keine Bausteine, kein IFC-Bauwerk und **keine Brücken**. Die Datei ist in Millimetern, maßstäblich und ohne Überhöhung.
 
 - **Maßstab 1:** oder **Längste Seite (mm)** eingeben; das jeweils andere Feld rechnet mit. Darunter steht die Modellgröße. Die längste Seite darf 10 bis 5000 mm messen.
 - **Sockel (mm):** Dicke unter dem tiefsten Geländepunkt (Voreinstellung 3 mm).
@@ -379,7 +379,7 @@ Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäu
 - Gebäude, die über den Rand des Rechtecks ragen, werden **weggelassen**; die Meldung nennt die Anzahl, ebenso Teile, die nicht auf dem Gelände aufliegen oder nicht geschlossen sind.
 - Ein gedrehtes Rechteck muss vollständig im Gelände liegen.
 - Sehr kleine Teile werden beim Maßstab dünner als die Druckdüse (bei 1:1000 ist 1 m nur 1 mm). Vor dem Drucken im Slicer ansehen.
-- **Brücken** kommen nur mit, wenn sie in den Gebäudedaten stehen (oft als flache Fahrbahnplatte). Liegen sie bis 3 m über dem Gelände, wird die Unterseite bis auf dessen Höhe an den Ecken gezogen. Höhere oder weit gespannte Brücken bleiben frei und brauchen im Slicer Stützen. Ein IFC-Bauwerk wird nicht exportiert.
+- Brücken stehen in den Gebäudedaten oft als dünne Fahrbahnplatte ohne Pfeiler und lassen sich so nicht drucken; die Meldung nennt, wie viele weggelassen wurden. Erkannt werden sie an der Funktion „Brücke“ (53001_1800) oder am Brückenobjekt in CityGML und CityJSON.
 
 ---
 
