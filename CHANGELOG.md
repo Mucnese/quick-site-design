@@ -13,6 +13,10 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 - **Export als DXF:** zusätzlich zu IFC ein 2D-Lageplan (Höhenlinien mit Höhenzahlen, Gebäudeumrisse, Straße, Baugrube, Kranradien, Container) oder ein 3D-Modell; je Art ein Layer. Die Karte heißt jetzt „Export“.
 - **Benutzeranleitung als PDF** im Ordner `docs`, deutsch und englisch.
 
+### Behoben
+- **Gebäude richtig gezeichnet:** L- und U-förmige Dächer und Wände spannten Flächen über ihren Umriss hinaus (in den Beispieldaten rund jede zehnte Fläche), Innenhöfe waren zugedeckt. Betraf auch den IFC- und den 3D-DXF-Export.
+- **Dachfarbe:** Steile Dachflächen (Mansarden) sind jetzt als Dach gefärbt, wenn die Datei Dach und Wand unterscheidet.
+
 ### Geändert
 - **Größe nach Bildschirm:** Auf Full HD jetzt 14 px Text und 350 px breite Fenster (bisher 12 und 220), auf Laptops stufenlos kleiner. Unter „Darstellung“ änderbar, mit „An Bildschirm anpassen“.
 

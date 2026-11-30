@@ -12,6 +12,10 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 - **DXF export:** besides IFC a 2D site plan (contour lines with heights, building outlines, road, excavation, crane radii, containers) or a 3D model; one layer per kind. The card is now called “Export”.
 - **User guide as PDF** in the `docs` folder, German and English.
 
+### Fixed
+- **Buildings drawn correctly:** L- and U-shaped roofs and walls stretched surfaces beyond their outline (about one in ten faces in the sample data), and courtyards were covered. This also affected the IFC and 3D DXF export.
+- **Roof colour:** steep roof faces (mansards) are now coloured as roof when the file distinguishes roof and wall.
+
 ### Changed
 - **Size follows the screen:** on Full HD now 14 px text and 350 px panels (was 12 and 220), smoothly smaller on laptops. Can be changed under “Display”, with “Fit to screen”.
 

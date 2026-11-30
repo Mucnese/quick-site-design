@@ -389,6 +389,84 @@ test('triangulateBuildingRings: erkennt Dach (annähernd waagerecht) und Wand', 
   assert.strictEqual(res.triangles[1].isRoof, true);
 });
 
+/* Fläche der Dreiecke in der Draufsicht */
+function planArea(tris) {
+  return tris.reduce(function (sum, t) { return sum + Math.abs((t.b[0] - t.a[0]) * (t.c[2] - t.a[2]) - (t.c[0] - t.a[0]) * (t.b[2] - t.a[2])) / 2; }, 0);
+}
+
+/* Ring aus Grundrisspunkten (Meter ab 692000/5336000) in gleicher Höhe */
+function flatRing(points, z) {
+  const out = [];
+  points.forEach(function (p) { out.push(692000 + p[0], 5336000 + p[1], z); });
+  return out;
+}
+
+test('triangulateBuildingRings: ein U-förmiges Dach bleibt in seinem Umriss, egal an welcher Ecke der Ring beginnt', function () {
+  terrainForExportTests();
+  const u = [[0, 0], [9, 0], [9, 9], [6, 9], [6, 3], [3, 3], [3, 9], [0, 9]];          // 81 - 18 = 63 m²
+  for (let start = 0; start < u.length; start++) {
+    [u, u.slice().reverse()].forEach(function (shape) {
+      const pts = shape.slice(start).concat(shape.slice(0, start));
+      const res = app.triangulateBuildingRings([flatRing(pts.concat([pts[0]]), 515)]);
+      assert.ok(Math.abs(planArea(res.triangles) - 63) < 1e-6, 'Start ' + start + ': ' + planArea(res.triangles));
+    });
+  }
+});
+
+test('triangulateBuildingRings: Innenhof bleibt offen, der Umlaufsinn des Außenrings bleibt erhalten', function () {
+  terrainForExportTests();
+  const up = function (t) { return Math.sign((t.b[2] - t.a[2]) * (t.c[0] - t.a[0]) - (t.b[0] - t.a[0]) * (t.c[2] - t.a[2])); };
+  [false, true].forEach(function (reverse) {
+    const outer = [[0, 0], [10, 0], [10, 10], [0, 10]], court = [[3, 3], [7, 3], [7, 7], [3, 7]];
+    if (reverse) outer.reverse();
+    const ring = flatRing(outer, 515);
+    ring.holes = [flatRing(court, 515)];
+    const res = app.triangulateBuildingRings([ring]);
+    assert.ok(Math.abs(planArea(res.triangles) - 84) < 1e-6, planArea(res.triangles));
+    res.triangles.forEach(function (t) {
+      if (planArea([t]) > 1e-9) assert.strictEqual(up(t), reverse ? -1 : 1);
+      assert.strictEqual(t.isRoof, true);
+    });
+  });
+});
+
+test('triangulateBuildingRings: konkave senkrechte Wand (Giebel mit Rücksprung); die Angabe der Datei geht der Neigung vor', function () {
+  terrainForExportTests();
+  // Wand in der Ost-Höhen-Ebene: Rechteck 10 x 6 mit Einschnitt 2 x 4 von oben = 52 m²
+  const profile = [[0, 0], [10, 0], [10, 6], [6, 6], [6, 2], [4, 2], [4, 6], [0, 6]];
+  const wall = [];
+  profile.forEach(function (p) { wall.push(692000 + p[0], 5336000, 505 + p[1]); });
+  const res = app.triangulateBuildingRings([wall]);
+  const area = res.triangles.reduce(function (sum, t) {
+    return sum + Math.abs((t.b[0] - t.a[0]) * (t.c[1] - t.a[1]) - (t.c[0] - t.a[0]) * (t.b[1] - t.a[1])) / 2;
+  }, 0);
+  assert.ok(Math.abs(area - 52) < 1e-6, area);
+  // steiles Dach (Mansarde) laut Datei: Dachfarbe, obwohl es fast senkrecht steht
+  wall.roof = true;
+  assert.ok(app.triangulateBuildingRings([wall]).triangles.every(function (t) { return t.isRoof; }));
+});
+
+test('parseCityGML: Innenhof (gml:interior) und Dach/Wand werden gelesen und beim Umrechnen mitgenommen', function () {
+  const poly = function (kind, extra) {
+    return '<bldg:boundedBy><bldg:' + kind + '><bldg:lod2MultiSurface><gml:MultiSurface><gml:surfaceMember><gml:Polygon>' +
+      '<gml:exterior><gml:LinearRing><gml:posList>692000 5336000 515 692010 5336000 515 692010 5336010 515 692000 5336010 515 692000 5336000 515</gml:posList></gml:LinearRing></gml:exterior>' +
+      extra + '</gml:Polygon></gml:surfaceMember></gml:MultiSurface></bldg:lod2MultiSurface></bldg:' + kind + '></bldg:boundedBy>';
+  };
+  const hole = '<gml:interior><gml:LinearRing><gml:posList>692003 5336003 515 692003 5336007 515 692007 5336007 515 692007 5336003 515 692003 5336003 515</gml:posList></gml:LinearRing></gml:interior>';
+  const rings = app.parseCityGML('<core:CityModel xmlns:core="c" xmlns:bldg="b" xmlns:gml="g"><core:cityObjectMember><bldg:Building>' +
+    poly('RoofSurface', hole) + poly('WallSurface', '') + '</bldg:Building></core:cityObjectMember></core:CityModel>');
+  assert.strictEqual(rings.length, 2);
+  assert.strictEqual(rings[0].holes.length, 1);
+  assert.strictEqual(rings[0].holes[0].length, 15);
+  assert.deepStrictEqual([rings[0].roof, rings[1].roof], [true, false]);
+  assert.strictEqual(rings[1].holes, undefined);
+  const mid = app.crsTransformer(25832, 31468)(692005, 5336005);
+  const moved = app.reprojectRings(rings, 25832, 31468, mid.e, mid.n);
+  assert.strictEqual(moved[0].holes[0].length, 15);
+  assert.ok(Math.abs(moved[0].holes[0][0] - app.crsTransformer(25832, 31468)(692003, 5336003).e) < 1e-6);
+  assert.deepStrictEqual([moved[0].roof, moved[1].roof], [true, false]);
+});
+
 test('collectExportGeometry: Gelände immer dabei, Gebäude nur innerhalb des Rechtecks', function () {
   terrainForExportTests();
   const e0 = 692000, n0 = 5336000;
@@ -2353,13 +2431,19 @@ test('CityJSON: höchste Detailstufe je Bauteil, Grundriss (LoD 0) und Gelände 
   assert.strictEqual(app.parseCityJSON(JSON.stringify(d)).length, 6);
 });
 
-test('CityJSON: Löcher in einer Fläche zählen nicht, MultiSolid und MultiSurface werden gelesen', function () {
+test('CityJSON: Löcher und Flächenart hängen am Ring, MultiSolid und MultiSurface werden gelesen', function () {
   const d = cityJsonBox();
   d.vertices.push([2000, 2000, 0], [3000, 2000, 0], [3000, 3000, 0]);
   d.CityObjects['b1-0'].geometry = [{ type: 'MultiSurface', lod: '2', boundaries: [[[0, 3, 2, 1], [10, 11, 12]]] }];
   let rings = app.parseCityJSON(JSON.stringify(d));
-  assert.strictEqual(rings.length, 1, 'nur der äußere Ring');
+  assert.strictEqual(rings.length, 1, 'ein Ring, das Loch hängt daran');
   assert.strictEqual(rings[0].length, 12);
+  assert.strictEqual(rings[0].holes.length, 1);
+  assert.strictEqual(rings[0].holes[0].length, 9);
+  assert.strictEqual(rings[0].roof, undefined, 'ohne semantics keine Angabe');
+  d.CityObjects['b1-0'].geometry = [{ type: 'Solid', lod: '2', boundaries: [[[[0, 3, 2, 1]], [[4, 5, 6, 7]], [[0, 1, 5, 4]]]],
+    semantics: { surfaces: [{ type: 'GroundSurface' }, { type: 'RoofSurface' }, { type: 'WallSurface' }], values: [[0, 1, 2]] } }];
+  assert.deepStrictEqual(app.parseCityJSON(JSON.stringify(d)).map(function (r) { return r.roof; }), [undefined, true, false]);
   d.CityObjects['b1-0'].geometry = [{ type: 'MultiSolid', lod: 2, boundaries: [[[[[0, 3, 2, 1]], [[4, 5, 6, 7]]]], [[[[0, 1, 5, 4]]]]] }];
   rings = app.parseCityJSON(JSON.stringify(d));
   assert.strictEqual(rings.length, 3, 'zwei Solids mit 2 und 1 Flächen');

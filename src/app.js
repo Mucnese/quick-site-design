@@ -2800,10 +2800,28 @@ function parseCityGML(text) {
   const polygons = doc.getElementsByTagNameNS('*', 'Polygon');
 
   if (polygons.length) {
+    // Dach oder Wand laut Datei (LoD2); steile Mansarddächer lassen sich an der Neigung allein nicht erkennen
+    const roofOf = new Map();
+    [['RoofSurface', true], ['WallSurface', false]].forEach(function (kind) {
+      const surfaces = doc.getElementsByTagNameNS('*', kind[0]);
+      for (let i = 0; i < surfaces.length; i++) {
+        const inner = surfaces[i].getElementsByTagNameNS('*', 'Polygon');
+        for (let k = 0; k < inner.length; k++) roofOf.set(inner[k], kind[1]);
+      }
+    });
     for (let i = 0; i < polygons.length; i++) {
       const ext = polygons[i].getElementsByTagNameNS('*', 'exterior')[0];
       const ring = readRing(ext || polygons[i]);
-      if (ring && ring.length >= 9) rings.push(ring);
+      if (!ring || ring.length < 9) continue;
+      const interiors = polygons[i].getElementsByTagNameNS('*', 'interior');
+      const holes = [];
+      for (let k = 0; k < interiors.length; k++) {
+        const h = readRing(interiors[k]);
+        if (h && h.length >= 9) holes.push(h);
+      }
+      if (holes.length) ring.holes = holes;
+      if (roofOf.has(polygons[i])) ring.roof = roofOf.get(polygons[i]);
+      rings.push(ring);
     }
   } else {
     // Fallback für TriangulatedSurface o. Ä. ohne gml:Polygon
@@ -2824,8 +2842,8 @@ function parseCityGML(text) {
    CityJSON einlesen (CityJSON 1.x/2.0, CityJSONSeq, Merkmalslisten wie die der 3DBAG-Schnittstelle)
    Ergebnis wie bei parseCityGML: eine Liste von Ringen, jeder als [x, y, z, x, y, z, ...] im Bezugssystem der Datei
    (x = Rechtswert, y = Hochwert). Je Bauteil gilt nur die höchste Detailstufe (LoD), sonst lägen LoD 1.2, 1.3 und 2.2 von
-   3DBAG übereinander; Grundrisse (LoD unter 1) und Gelände, Pflanzen, Wasser, Landnutzung bleiben weg. Löcher in Flächen
-   werden wie bei CityGML ignoriert.
+   3DBAG übereinander; Grundrisse (LoD unter 1) und Gelände, Pflanzen, Wasser, Landnutzung bleiben weg. Wie bei CityGML
+   hängen Löcher einer Fläche an ihrem Ring (ring.holes) und die Angabe Dach/Wand, sofern vorhanden (ring.roof).
    ========================================================= */
 const CITYJSON_SKIP_TYPES = { TINRelief: 1, PlantCover: 1, SolitaryVegetationObject: 1, WaterBody: 1, LandUse: 1 };
 
@@ -2834,15 +2852,17 @@ function cityJsonLod(g) {
   return isFinite(v) ? v : 1;
 }
 
-/* Äußere Ringe (Indexlisten) einer Geometrie, je nach Typ verschieden tief verschachtelt */
-function cityJsonRings(type, b, out) {
+/* Flächen einer Geometrie (je Fläche: Ringe als Indexlisten, der erste außen), je nach Typ verschieden tief verschachtelt.
+   values läuft wie die Ränder mit und nennt je Fläche den Eintrag in semantics.surfaces. */
+function cityJsonSurfaces(type, b, values, out) {
   if (!Array.isArray(b)) return;
+  const at = function (i) { return Array.isArray(values) ? values[i] : null; };
   if (type === 'MultiSurface' || type === 'CompositeSurface') {
-    b.forEach(function (surf) { if (Array.isArray(surf) && Array.isArray(surf[0])) out.push(surf[0]); });
+    b.forEach(function (surf, i) { if (Array.isArray(surf) && Array.isArray(surf[0])) out.push({ rings: surf, sem: at(i) }); });
   } else if (type === 'Solid') {
-    b.forEach(function (shell) { cityJsonRings('MultiSurface', shell, out); });
+    b.forEach(function (shell, i) { cityJsonSurfaces('MultiSurface', shell, at(i), out); });
   } else if (type === 'MultiSolid' || type === 'CompositeSolid') {
-    b.forEach(function (solid) { cityJsonRings('Solid', solid, out); });
+    b.forEach(function (solid, i) { cityJsonSurfaces('Solid', solid, at(i), out); });
   }
 }
 
@@ -2894,17 +2914,27 @@ function parseCityJSON(text) {
         if (lod >= 1 && lod > bestLod) { best = g; bestLod = lod; }
       });
       if (!best) return;
-      const idx = [];
-      cityJsonRings(best.type, best.boundaries, idx);
-      idx.forEach(function (ring) {
-        if (ring.length < 3) return;
+      const surfaces = [];
+      const sem = best.semantics || {};
+      cityJsonSurfaces(best.type, best.boundaries, sem.values, surfaces);
+      const coords = function (ring) {
+        if (!Array.isArray(ring) || ring.length < 3) return null;
         const flat = [];
         for (let i = 0; i < ring.length; i++) {
           const v = u.verts[ring[i]];
-          if (!v) { flat.length = 0; break; }
+          if (!v) return null;
           flat.push(v[0] * sc[0] + tl[0], v[1] * sc[1] + tl[1], v[2] * sc[2] + tl[2]);
         }
-        if (flat.length >= 9) rings.push(flat);
+        return flat;
+      };
+      surfaces.forEach(function (surf) {
+        const flat = coords(surf.rings[0]);
+        if (!flat) return;
+        const holes = surf.rings.slice(1).map(coords).filter(Boolean);
+        if (holes.length) flat.holes = holes;
+        const kind = sem.surfaces && sem.surfaces[surf.sem];
+        if (kind && (kind.type === 'RoofSurface' || kind.type === 'WallSurface')) flat.roof = kind.type === 'RoofSurface';
+        rings.push(flat);
       });
     });
   });
@@ -2965,12 +2995,18 @@ function reprojectRings(rings, src, dst, originE, originN) {
   if (!tr || !back) return rings;
   const o = back(originE, originN);
   const swap = detectAxisOrder(rings, o.e, o.n).swap;
-  return rings.map(function (ring) {
+  const move = function (ring) {
     const out = [];
     for (let i = 0; i + 2 < ring.length; i += 3) {
       const p = tr(swap ? ring[i + 1] : ring[i], swap ? ring[i] : ring[i + 1]);
       out.push(p.e, p.n, ring[i + 2]);
     }
+    return out;
+  };
+  return rings.map(function (ring) {
+    const out = move(ring);
+    if (ring.holes) out.holes = ring.holes.map(move);
+    if (ring.roof !== undefined) out.roof = ring.roof;
     return out;
   });
 }
@@ -3026,20 +3062,23 @@ function triangulateBuildingRings(rings) {
   const triangles = [];
   let used = 0, skipped = 0;
 
-  for (let r = 0; r < rings.length; r++) {
-    const ring = rings[r];
+  // Ring in Lokalkoordinaten, ohne doppelte Punkte (auch den schließenden)
+  const local = function (ring) {
     const pts = [];
+    const same = function (p, q) { return Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6 && Math.abs(p[2] - q[2]) < 1e-6; };
     for (let i = 0; i + 2 < ring.length; i += 3) {
       const e  = order.swap ? ring[i + 1] : ring[i];
       const nn = order.swap ? ring[i] : ring[i + 1];
-      pts.push([e - t.originE, ring[i + 2] - t.zmin, t.originN - nn]);
+      const p = [e - t.originE, ring[i + 2] - t.zmin, t.originN - nn];
+      if (!pts.length || !same(pts[pts.length - 1], p)) pts.push(p);
     }
-    if (pts.length < 3) continue;
+    if (pts.length > 1 && same(pts[0], pts[pts.length - 1])) pts.pop();
+    return pts;
+  };
 
-    const f = pts[0], l = pts[pts.length - 1];
-    if (Math.abs(f[0] - l[0]) < 1e-6 && Math.abs(f[1] - l[1]) < 1e-6 && Math.abs(f[2] - l[2]) < 1e-6) {
-      pts.pop();
-    }
+  for (let r = 0; r < rings.length; r++) {
+    const ring = rings[r];
+    const pts = local(ring);
     if (pts.length < 3) continue;
 
     let inside = false;
@@ -3048,16 +3087,47 @@ function triangulateBuildingRings(rings) {
     }
     if (!inside) { skipped++; continue; }
 
-    // Fächertriangulierung – LOD2-Flächen sind eben und meist konvex
-    for (let i = 1; i + 1 < pts.length; i++) {
-      const a = pts[0], b = pts[i], c = pts[i + 1];
-      const nrm = triNormal(a, b, c);
-      triangles.push({ a: a, b: b, c: c, isRoof: Math.abs(nrm[1]) > 0.55 });
-    }
+    const holes = ring.holes ? ring.holes.map(local).filter(function (h) { return h.length >= 3; }) : [];
+    triangulateFace(pts, holes).forEach(function (f) {
+      const isRoof = ring.roof !== undefined ? ring.roof : Math.abs(triNormal(f[0], f[1], f[2])[1]) > 0.55;
+      triangles.push({ a: f[0], b: f[1], c: f[2], isRoof: isRoof });
+    });
     used++;
   }
 
   return { triangles: triangles, used: used, skipped: skipped };
+}
+
+/* Eine ebene Gebäudefläche (auch konkav, mit Löchern) in Dreiecke zerlegen; Punkte [x, y, z]. Ein Fächer von der ersten
+   Ecke aus spannt bei L- und U-förmigen Dächern Flächen weit über den Umriss. Gerechnet wird in der Ebene der Fläche: die
+   Achse mit der größten Normalenkomponente fällt weg. Die Dreiecke behalten den Umlaufsinn des Außenrings. */
+function triangulateFace(outer, holes) {
+  if (outer.length === 3 && !holes.length) return [[outer[0], outer[1], outer[2]]];
+  let nx = 0, ny = 0, nz = 0;                                   // Flächennormale (Newell)
+  for (let i = 0; i < outer.length; i++) {
+    const a = outer[i], b = outer[(i + 1) % outer.length];
+    nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
+  }
+  const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+  const drop = ay >= ax && ay >= az ? 1 : (ax >= az ? 0 : 2);
+  const iu = drop === 0 ? 2 : 0, iv = drop === 1 ? 2 : 1;
+  const flat = function (ring, positive) {
+    const out = ring.map(function (p) { return { x: p[iu], z: p[iv], p: p }; });
+    let sum = 0;
+    for (let i = 0; i < out.length; i++) {
+      const a = out[i], b = out[(i + 1) % out.length];
+      sum += (a.x - out[0].x) * (b.z - out[0].z) - (b.x - out[0].x) * (a.z - out[0].z);
+    }
+    if ((sum > 0) !== positive) out.reverse();
+    return out;
+  };
+  let ring = flat(outer, true);
+  if (holes.length) ring = fpBridgeHoles(ring, holes.map(function (h) { return flat(h, false); }));
+  return triangulatePolygon(ring).map(function (idx) {
+    const a = ring[idx[0]].p, b = ring[idx[1]].p, c = ring[idx[2]].p;
+    const m = triNormal(a, b, c);
+    return m[0] * nx + m[1] * ny + m[2] * nz < 0 ? [a, c, b] : [a, b, c];
+  });
 }
 
 function buildBuildingsMesh(rings) {

@@ -274,8 +274,11 @@ BEV-Kachel (ALS_DTM_CRS3035RES50000mN2800000E4750000.tif: BigTIFF, COG, 512er Bl
 **CityJSON.** `parseCityJSON` (app.js, neben `parseCityGML`) liefert dieselbe Ringliste wie CityGML (`[x, y, z, ...]`, Rechtswert, Hochwert,
 Höhe im Bezugssystem der Datei). `parseBuildingText` wählt nach dem ersten Zeichen (`{` oder `[` = JSON). Je CityObject nur die Geometrie mit
 der höchsten LoD (3DBAG liefert 0, 1.2, 1.3, 2.2 übereinander), LoD unter 1 (Grundriss) und TINRelief, Pflanzen, Wasser, Landnutzung fallen weg;
-Löcher werden ignoriert. Formen: CityJSON 1.x/2.0 (`transform` aus Maßstab und Verschiebung), CityJSONSeq (Kopfzeile mit `transform`, je Zeile ein
+Löcher und Dach/Wand (`semantics`) bleiben erhalten (siehe „Gebäudeflächen“). Formen: CityJSON 1.x/2.0 (`transform` aus Maßstab und Verschiebung), CityJSONSeq (Kopfzeile mit `transform`, je Zeile ein
 `CityJSONFeature`), Merkmalsliste (`features`, `metadata.transform`). Geprüft an einem echten 3DBAG-Merkmal (api.3dbag.nl, EPSG:7415).
+
+**Gebäudeflächen.** Ein Ring ist `[x, y, z, ...]` mit den Zusätzen `ring.holes` (Innenhöfe, gml:interior) und `ring.roof` (RoofSurface/WallSurface); wer Ringe kopiert oder umrechnet, nimmt beide mit (`reprojectRings`).
+`triangulateBuildingRings` zerlegt jede Fläche in ihrer Ebene mit `triangulateFace` (Ear-Clipping, Löcher über `fpBridgeHoles`). Nie als Fächer: LOD2-Flächen sind oft konkav.
 
 **2D-Gebäude (GPKG, SHP, GeoJSON).** Abschnitt „Gebäude aus 2D-Daten“ in `app.js`: eigene Leser `parseGeoJsonFootprints`, `parseShp`/`parseDbf`/`fpPrjEpsg`
 (`parseShapefileSet`) und ein minimaler SQLite-Leser (`sqliteOpen`, nur Lesen, UTF-8, Tabellen-B-Bäume, Überlaufseiten; `readGpkgFootprints`: Geometrie aus GP-Kopf plus WKB,
