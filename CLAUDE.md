@@ -369,6 +369,8 @@ Farben: `objectTriangles` gibt je Dreieck `col` (Materialfarbe mal Instanzfarbe)
 IfcTriangulatedFaceSet mit IfcStyledItem und gemeinsamem IfcSurfaceStyle (`IFC_COLOR_*` für gleichfarbiges Gelände/Gebäude).
 Neue Systeme nur mit nachgeprüften Parametern (der Test vergleicht über `crsToLonLat` mit PROJ-Referenzwerten).
 
+**DXF-Export.** `buildDxf` (app.js): R12-Textdatei ohne Bibliothek (`dxfWriter`, nur ASCII), Koordinaten über `exportPointMapper` wie beim IFC. '2d' Lageplan (`contourLines` Marching Squares auf `exportHeightGrid`, `buildingWallLines` aus den senkrechten Wänden, `clipPolyline` am Rechteck, alles auf Höhe 0 außer den Höhenlinien), '3d' 3DFACE. Prüfen mit `ogrinfo` oder einem CAD-Programm.
+
 **IFC-Gebäude am Rechteck.** `clipTrianglesToRect` schneidet die Gebäude-Dreiecke exakt an den vier Rechteckkanten ab (Höhen mit); früher entschied der Schwerpunkt, ganze lange Dreiecke blieben oder fehlten.
 
 **Klick ohne Drehen.** Ein Klick bleibt ruhig: `onOrbitPointerMove` dreht erst nach `DRAG_TOLERANCE` Pixeln Weg (Handzittern),

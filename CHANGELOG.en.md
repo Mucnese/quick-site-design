@@ -9,6 +9,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 ## 2026-11-30
 
 ### Added
+- **DXF export:** besides IFC a 2D site plan (contour lines with heights, building outlines, road, excavation, crane radii, containers) or a 3D model; one layer per kind. The card is now called “Export”.
 - **User guide as PDF** in the `docs` folder, German and English.
 
 ### Changed

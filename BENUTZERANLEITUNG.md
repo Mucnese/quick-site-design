@@ -17,7 +17,7 @@ Seite, ist die Planung weg.
 5. [Container, Krane, Baustraße, Baugrube im Einzelnen](#5-die-bausteine-im-einzelnen)
 6. [Mengen und Prüfungen](#6-mengen-und-prüfungen)
 7. [Karte (OpenStreetMap)](#7-karte-openstreetmap)
-8. [IFC-Import und IFC-Export](#8-ifc-import-und-ifc-export)
+8. [IFC-Import und Export (IFC, DXF)](#8-ifc-import-und-export-ifc-dxf)
 9. [Tastatur](#9-tastatur)
 10. [Grenzen und Hinweise](#10-grenzen-und-hinweise)
 11. [Wenn etwas nicht klappt](#11-wenn-etwas-nicht-klappt)
@@ -118,7 +118,7 @@ lieber selbst vorher einen Ausschnitt schneidet, kann `gdal_translate -projwin <
 | **Daten** | links | Bezugssystem (KBS), Gelände, Gebäude, Bauwerk (IFC) |
 | **Karte** | unten links | Knopf für die OpenStreetMap-Karte |
 | **Eigenschaften** | rechts | Maße und Werte des gewählten Bausteins |
-| **Bausteine** | unten | Container, Turmdrehkran, Mobilkran, Baustraße, Baugrube, IFC Export, Messen |
+| **Bausteine** | unten | Container, Turmdrehkran, Mobilkran, Baustraße, Baugrube, Export, Messen |
 | **DE / EN, 2D, Darstellung, Hilfe** | unten rechts | Sprache, Draufsicht, Aussehen, Kurzhilfe |
 | **Kompass** | unten | Nordrichtung, Klick richtet nach Norden aus |
 | **Infoleiste** | unten links | Bezugssystem (KBS), DGM-Rasterung, Einheit |
@@ -298,7 +298,7 @@ Gelände. Er ist **standardmäßig aus**. Beim Einschalten lädt dein Browser Ka
 
 ---
 
-## 8. IFC-Import und IFC-Export
+## 8. IFC-Import und Export (IFC, DXF)
 
 ### Bauwerk als IFC einlesen
 
@@ -338,16 +338,16 @@ Dateien ohne Georeferenz gelten im System der anderen. Dateien in einem anderen 
 
 **Alles anzeigen** (im Fenster **Bauteil** und in der Zeile **Bauwerk · IFC**) zeigt wieder alles. **Schließen** lässt den Zustand stehen; **Esc** zeigt erst alles und schließt beim zweiten Mal das Fenster.
 
-### IFC-Export
+### Export als IFC oder DXF
 
-Die Karte **IFC Export** (unten bei den Bausteinen) gibt **Gelände und Gebäude** als IFC-Datei aus,
+Die Karte **Export** (unten bei den Bausteinen) gibt **Gelände und Gebäude** als IFC- oder DXF-Datei aus,
 auf Wunsch mit **Straßen, Baugruben, Kranen und Containern** (Häkchen im Fenster, Voreinstellung an;
 jeder Baustein ist ein eigenes Bauteil). Die Teile tragen **Farben**: Bausteine wie in der Anwendung (gelber Kran, bunte Container, grauer Asphalt, braune Böschung), Gelände grün-braun, Gebäude hellgrau. Gebäude, die über den Rand des Rechtecks ragen, werden dort glatt und gerade abgeschnitten (offene Schnittfläche, kein Deckel). Das Gelände wird nicht ausgeschnitten: eine Baugrube liegt
 unter der Geländefläche.
 
-1. Auf **IFC Export** klicken. Die Ansicht wechselt in die Draufsicht.
+1. Auf **Export** klicken. Die Ansicht wechselt in die Draufsicht.
 2. Auf dem Gelände ein **Rechteck aufziehen**. Zoomen ist währenddessen möglich. Die Ansicht geht in die Draufsicht, **dreht sich aber nicht nach Norden**, und das Rechteck richtet sich nach dem Bildschirm: Ist die Ansicht gedreht, ist es gegen Norden gedreht, und der Export schneidet genau diese gedrehte Fläche aus (Gelände, Gebäude, Bausteine). Die Koordinaten in der Datei bleiben im Bezugssystem, nur der Ausschnitt ist gedreht; „Ausdehnung“ nennt die Kantenlängen des Rechtecks.
-3. Im Fenster **IFC-Export** erscheinen Ausdehnung und Koordinatenbezug. Unter **Koordinaten**
+3. Im Fenster **Export** erscheinen **Format** (IFC, DXF Lageplan oder DXF 3D), Ausdehnung und Koordinatenbezug. Unter **Koordinaten**
    wählst du, wie die Lage in die Datei kommt: **absolut im Bezugssystem** (Voreinstellung:
    Rechtswert, Hochwert und Höhe ü. NHN stehen direkt im Modell, sichtbar in jedem Programm)
    oder **lokal** (kleine Zahlen ab der Nordwestecke, die Lage steckt in der Georeferenz
@@ -359,6 +359,15 @@ unter der Geländefläche.
    MGI etwa 2 m. Die Datei nennt außerdem das Bezugssystem (EPSG-Code, Datum, Zone) und
    trägt Breite und Länge der Baustelle ein, wo sich das System umrechnen lässt.
    **Exportieren** lädt die Datei herunter, **Abbrechen** oder **Esc** bricht ab.
+
+#### DXF
+
+DXF (AutoCAD R12) in Metern, mit denselben Koordinaten wie beim IFC, je Art ein **Layer**:
+
+- **DXF Lageplan (2D):** **Höhenlinien** im wählbaren Abstand (Voreinstellung 0,5 m; jede fünfte als Hauptlinie mit Höhenzahl), Gebäudeumrisse, Baustraße mit Achse und Rändern, Baugrube mit Ober- und Sohlkante samt Sohlhöhe, Krane mit Standort und Schwenkradius, Container und Beschriftungen. Die Höhenlinien tragen ihre Höhe, alles andere liegt auf 0.
+- **DXF 3D-Modell:** Gelände, Gebäude und Bausteine als Dreiecksflächen. Große Ausschnitte werden beim Gelände ausgedünnt (höchstens rund 120 000 Dreiecke); die Datei kann trotzdem einige zehn MB groß sein.
+
+Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäudedaten. Ein geladenes IFC-Bauwerk ist in keinem Format enthalten.
 
 ---
 

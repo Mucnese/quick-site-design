@@ -2893,6 +2893,43 @@ test('UTM-Zone am Pin: nach dem Bundesland (BE, BB, MV, SN in 33, sonst 32), au�
   assert.strictEqual(app.placeUtmZone(null, 8.4), 32);
 });
 
+test('DXF: Höhenlinien einer schrägen Ebene liegen an der richtigen Stelle, als ein Zug je Höhe', function () {
+  const nx = 11, nz = 6, values = new Float64Array(nx * nz);
+  for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) values[iz * nx + ix] = 100 + ix * 0.3;     // 100 … 103
+  const lines = app.contourLines(values, nx, nz, 1, function (ix, iz) { return [ix * 10, iz * 10]; });
+  assert.deepStrictEqual(lines.map(function (l) { return l.level; }), [101, 102, 103], 'die tiefste Kante ist keine Linie');
+  const at101 = lines.filter(function (l) { return l.level === 101; });
+  assert.strictEqual(at101.length, 1, 'ein zusammenhängender Zug');
+  at101[0].points.forEach(function (p) { assert.ok(Math.abs(p[0] - 10 / 0.3) < 1e-6, String(p)); });
+  const zs = at101[0].points.map(function (p) { return p[1]; });
+  assert.ok(Math.min.apply(null, zs) === 0 && Math.max.apply(null, zs) === 50);
+  // Kuppe: geschlossene Linie
+  const hill = new Float64Array(9 * 9);
+  for (let iz = 0; iz < 9; iz++) for (let ix = 0; ix < 9; ix++) hill[iz * 9 + ix] = 10 - Math.hypot(ix - 4, iz - 4);
+  const ring = app.contourLines(hill, 9, 9, 8, function (ix, iz) { return [ix, iz]; });
+  assert.strictEqual(ring.length, 1);
+  const a = ring[0].points[0], b = ring[0].points[ring[0].points.length - 1];
+  assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9, 'geschlossen');
+});
+
+test('DXF: Polylinien am Rechteck abschneiden, konvexe Hülle, Datei mit Layern und Elementen', function () {
+  const planes = app.rectPlanes({ minX: 0, maxX: 10, minZ: 0, maxZ: 10 });
+  const parts = app.clipPolyline([[-5, 5], [5, 5], [15, 5], [15, 8], [5, 8]], planes);
+  assert.deepStrictEqual(parts, [[[0, 5], [5, 5], [10, 5]], [[10, 8], [5, 8]]]);
+  assert.strictEqual(app.convexHull2d([[0, 0], [4, 0], [4, 4], [0, 4], [2, 2], [1, 3]]).length, 4);
+  const w = app.dxfWriter();
+  w.polyline('HOEHENLINIEN', [[1, 2], [3, 4]], 505.5, false);
+  w.circle('KRAN_RADIUS', [10, 20, 0], 40);
+  w.text('BESCHRIFTUNG', [0, 0, 0], 2, 'Höhe · Süd', 0);
+  w.face('GELAENDE', [0, 0, 0], [1, 0, 0], [0, 1, 0]);
+  const s = w.toString('Test Ö');
+  assert.ok(/\r\n0\r\nSECTION\r\n2\r\nENTITIES\r\n/.test(s) && s.trim().endsWith('EOF'));
+  assert.ok(s.indexOf('AC1009') > 0 && s.indexOf('Hoehe - Sued') > 0 && /^999\r\nTest Oe\r\n/.test(s));
+  assert.ok(!/[^\x00-\x7f]/.test(s), 'nur ASCII');
+  assert.ok(s.indexOf('POLYLINE') > 0 && s.indexOf('SEQEND') > 0 && s.indexOf('CIRCLE') > 0 && s.indexOf('3DFACE') > 0);
+  assert.ok(s.indexOf('30\r\n505.500') > 0, 'Höhenlinie trägt ihre Höhe');
+});
+
 test('Drehring: Richtungswinkel in der waagerechten Ebene (Ost 0, Nord 90 Grad), null beim waagerechten Blick; Winkel auf (-180, 180]', function () {
   const c = { x: 5, y: 2, z: 5 }, down = { x: 0, y: -1, z: 0 };
   assert.ok(Math.abs(app.ringDragAngle({ x: 9, y: 30, z: 5 }, down, c)) < 1e-9);

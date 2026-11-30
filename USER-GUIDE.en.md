@@ -16,7 +16,7 @@ browser, there is no login and no save: when you close the page, the plan is gon
 5. [The building blocks in detail](#5-the-building-blocks-in-detail)
 6. [Quantities and checks](#6-quantities-and-checks)
 7. [Map (OpenStreetMap)](#7-map-openstreetmap)
-8. [IFC import and export](#8-ifc-import-and-export)
+8. [IFC import and export (IFC, DXF)](#8-ifc-import-and-export-ifc-dxf)
 9. [Keyboard](#9-keyboard)
 10. [Limits and notes](#10-limits-and-notes)
 11. [If something does not work](#11-if-something-does-not-work)
@@ -115,7 +115,7 @@ to cut out an area yourself first, you can use
 | **Data** | left | coordinate system (CRS), terrain, buildings, structure (IFC) |
 | **Map** | bottom left | button for the OpenStreetMap map |
 | **Properties** | right | sizes and values of the selected block |
-| **Building blocks** | bottom | container, tower crane, mobile crane, haul road, excavation, IFC export, measure |
+| **Building blocks** | bottom | container, tower crane, mobile crane, haul road, excavation, export, measure |
 | **DE / EN, 2D, Appearance, Help** | bottom right | language, top view, looks, short help |
 | **Compass** | bottom | north direction, a click aligns north |
 | **Info bar** | bottom left | coordinate system (CRS), DTM grid, unit |
@@ -293,7 +293,7 @@ transmitted (see [privacy](datenschutz.html)). At the bottom left the attributio
 
 ---
 
-## 8. IFC import and export
+## 8. IFC import and export (IFC, DXF)
 
 ### Importing a structure as IFC
 
@@ -332,16 +332,16 @@ Files without a georeference are taken to be in the system of the others. Files 
 
 **Show all** (in the **Element** window and in the **Structure · IFC** row) shows everything again. **Close** keeps the state; **Esc** first shows all and closes the window the second time.
 
-### IFC export
+### Export as IFC or DXF
 
-The **IFC export** card (at the bottom, among the blocks) writes **terrain and buildings** to an
-IFC file, optionally with **roads, excavations, cranes and containers** (checkbox in the window,
+The **Export** card (at the bottom, among the blocks) writes **terrain and buildings** to an
+IFC or DXF file, optionally with **roads, excavations, cranes and containers** (checkbox in the window,
 on by default; every block is a building element of its own). The parts carry **colours**: blocks as in the application (yellow crane, coloured containers, grey asphalt, brown embankment), terrain green-brown, buildings light grey. Buildings that reach beyond the rectangle are cut off there with a clean straight edge (open cut surface, no cap). The terrain is not cut out: an
 excavation lies below the terrain surface.
 
-1. Click **IFC export**. The view switches to the top view.
+1. Click **Export**. The view switches to the top view.
 2. **Drag a rectangle** on the terrain. Zooming is possible meanwhile. The view goes to the top view but **does not turn to north**, and the rectangle follows the screen: if the view is turned, it is turned against north, and the export cuts out exactly this turned area (terrain, buildings, blocks). The coordinates in the file stay in the coordinate system, only the cut-out is turned; “Extent” gives the edge lengths of the rectangle.
-3. The **IFC export** window shows the extent and the coordinate reference. Under **Coordinates**
+3. The **Export** window shows the **format** (IFC, DXF site plan or DXF 3D), the extent and the coordinate reference. Under **Coordinates**
    you choose how the position gets into the file: **absolute in the CRS** (default: easting,
    northing and height above sea level are written directly into the model, visible in any
    program) or **local** (small numbers from the north-west corner, the position is in the
@@ -353,6 +353,15 @@ excavation lies below the terrain surface.
    MGI about 2 m. The file also names the coordinate system (EPSG code, datum,
    zone) and carries latitude and longitude of the site where the system can be converted.
    **Export** downloads the file, **Cancel** or **Esc** aborts.
+
+#### DXF
+
+DXF (AutoCAD R12) in metres, with the same coordinates as for IFC, one **layer** per kind:
+
+- **DXF site plan (2D):** **contour lines** at a chosen interval (default 0.5 m; every fifth as an index line with its height), building outlines, haul road with axis and edges, excavation with top and bottom edge and bottom level, cranes with position and slew radius, containers and labels. The contour lines carry their height, everything else lies at 0.
+- **DXF 3D model:** terrain, buildings and blocks as triangular faces. Large areas are thinned for the terrain (at most about 120,000 triangles); the file can still be some tens of MB.
+
+The building outlines in the site plan come from the vertical walls of the building data. A loaded IFC structure is not included in any format.
 
 ---
 

@@ -104,7 +104,7 @@ const STRINGS = {
     helpS6T: '6. Mengen und Prüfungen',
     helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
     helpS7T: '7. Karte und Export',
-    helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- IFC Export: In der Draufsicht ein Rechteck aufziehen, dann werden Gelände, Gebäude und auf Wunsch die Bausteine als IFC-Datei heruntergeladen, auch in einem anderen Koordinatensystem. Ein geladenes IFC-Bauwerk ist nicht dabei.',
+    helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- Export: In der Draufsicht ein Rechteck aufziehen, dann Format wählen: IFC, DXF-Lageplan (mit Höhenlinien) oder DXF 3D; Gelände, Gebäude und auf Wunsch die Bausteine, auch in einem anderen Koordinatensystem. Ein geladenes IFC-Bauwerk ist nicht dabei.',
     helpS8T: 'Tastatur',
     helpS8B: '- Esc: abbrechen und Auswahl aufheben.\n- Leertaste: Straße oder Baugrube abschließen.\n- Entf oder Rücktaste: ausgewählte Objekte löschen (nicht beim Tippen in Feldern).',
     addrPlaceholder: 'Wo ist deine Baustelle?',
@@ -177,10 +177,10 @@ const STRINGS = {
     rulerDone: 'Messung beendet · ein Klick beginnt eine neue · Esc beendet das Messen',
     rulerTitle: 'Messen', rulerPts: 'Punkte', rulerH: 'Horizontal', rulerS: 'Schräg (im Raum)', rulerDz: 'Höhenunterschied',
     rulerSlope: 'Gefälle', rulerZ0: 'Höhe Start', rulerZ1: 'Höhe Ende', rulerNew: 'Neu messen', rulerClose: 'Beenden',
-    tIfc: 'IFC Export', tIfcHint: 'Rechteck aufziehen, Gelände, Gebäude und Bausteine als IFC', ifcExportHint: 'Rechteck auf dem Gelände ziehen. Esc bricht ab.',
+    tIfc: 'Export', tIfcHint: 'Rechteck aufziehen, Gelände, Gebäude und Bausteine als IFC oder DXF', ifcExportHint: 'Rechteck auf dem Gelände ziehen. Esc bricht ab.',
     ifcCoords: 'Koordinaten', ifcCoordsAbs: 'absolut im Bezugssystem', ifcCoordsLocal: 'lokal (mit IfcMapConversion)',
     ifcCoordsNote: 'Absolut: Rechtswert, Hochwert und Höhe stehen direkt im Modell. Lokal: kleine Zahlen, die Lage steckt in der Georeferenz (IfcMapConversion).',
-    ifcPanelTitle: 'IFC-Export', ifcExtent: 'Ausdehnung', ifcCrs: 'Koordinatenbezug',
+    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D-Modell)', expDxf2d: 'DXF Lageplan (2D)', expDxf3d: 'DXF 3D-Modell', expContour: 'Höhenlinien alle (m)', expContourBad: 'Abstand der Höhenlinien zwischen 0,1 und 20 m wählen.', expDxfNote: 'DXF (AutoCAD R12), Einheit Meter, je Art ein Layer.', expLocalDxf: 'lokal (Nullpunkt Nordwestecke)', msgDxfExported: 'DXF exportiert.', ifcExtent: 'Ausdehnung', ifcCrs: 'Koordinatenbezug',
     ifcTarget: 'Bezugssystem der Datei', ifcTargetSame: 'wie Gelände', ifcObjects: 'Straßen, Baugruben und Bausteine mitnehmen',
     ifcTargetNote: 'Die Punkte werden umgerechnet und absolut geschrieben.',
     ifcExportAction: 'Exportieren', cancel: 'Abbrechen', msgIfcExported: 'IFC-Datei heruntergeladen.',
@@ -313,7 +313,7 @@ const STRINGS = {
     helpS6T: '6. Quantities and checks',
     helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
     helpS7T: '7. Map and export',
-    helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- IFC export: drag a rectangle in the top view, then terrain, buildings and optionally the blocks are downloaded as an IFC file, also in another coordinate system. A loaded IFC structure is not included.',
+    helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- Export: drag a rectangle in the top view, then choose the format: IFC, DXF site plan (with contour lines) or DXF 3D; terrain, buildings and optionally the blocks, also in another coordinate system. A loaded IFC structure is not included.',
     helpS8T: 'Keyboard',
     helpS8B: '- Esc: cancel and clear the selection.\n- Space: finish a road or excavation.\n- Delete or Backspace: delete selected objects (not while typing in fields).',
     addrPlaceholder: 'Where is your construction site?',
@@ -386,10 +386,10 @@ const STRINGS = {
     rulerDone: 'Measurement finished · a click starts a new one · Esc ends measuring',
     rulerTitle: 'Measure', rulerPts: 'Points', rulerH: 'Horizontal', rulerS: 'Slope distance (3D)', rulerDz: 'Height difference',
     rulerSlope: 'Slope', rulerZ0: 'Height start', rulerZ1: 'Height end', rulerNew: 'Measure again', rulerClose: 'End',
-    tIfc: 'IFC Export', tIfcHint: 'Draw a rectangle, export terrain, buildings and blocks as IFC', ifcExportHint: 'Drag a rectangle over the terrain. Esc cancels.',
+    tIfc: 'Export', tIfcHint: 'Draw a rectangle, export terrain, buildings and blocks as IFC or DXF', ifcExportHint: 'Drag a rectangle over the terrain. Esc cancels.',
     ifcCoords: 'Coordinates', ifcCoordsAbs: 'absolute in the CRS', ifcCoordsLocal: 'local (with IfcMapConversion)',
     ifcCoordsNote: 'Absolute: easting, northing and height are written directly into the model. Local: small numbers, the position is in the georeference (IfcMapConversion).',
-    ifcPanelTitle: 'IFC export', ifcExtent: 'Extent', ifcCrs: 'Coordinate reference',
+    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D model)', expDxf2d: 'DXF site plan (2D)', expDxf3d: 'DXF 3D model', expContour: 'Contours every (m)', expContourBad: 'Choose a contour interval between 0.1 and 20 m.', expDxfNote: 'DXF (AutoCAD R12), unit metres, one layer per kind.', expLocalDxf: 'local (origin at the northwest corner)', msgDxfExported: 'DXF exported.', ifcExtent: 'Extent', ifcCrs: 'Coordinate reference',
     ifcTarget: 'CRS of the file', ifcTargetSame: 'same as terrain', ifcObjects: 'Include roads, excavations and blocks',
     ifcTargetNote: 'Points are converted and written as absolute coordinates.',
     ifcExportAction: 'Export', cancel: 'Cancel', msgIfcExported: 'IFC file downloaded.',
@@ -4376,7 +4376,7 @@ function showIfcPanel() {
     Math.round(r.u1 - r.u0) + ' × ' + Math.round(r.v1 - r.v0) + ' m';
   document.getElementById('ifc-crs').textContent = crsLabel(TERRAIN.epsg);
   fillIfcTargets();
-  document.getElementById('ifc-error').textContent = '';
+  updateExportFormatUi();
   document.getElementById('ifc-panel').style.display = 'block';
 }
 
@@ -4429,12 +4429,43 @@ function isRectSelectActive() { return rectSelectActive; }
 function getExportRect() { return exportRect; }
 function getExportGeometry() { return exportGeometry; }
 
+/* Format im Export-Fenster: IFC, DXF-Lageplan oder DXF 3D; was nur zu einem Format gehört, wird ein- und ausgeblendet */
+function exportFormat() {
+  const el = document.getElementById('ifc-format');
+  return el && (el.value === 'dxf2d' || el.value === 'dxf3d') ? el.value : 'ifc';
+}
+
+function updateExportFormatUi() {
+  const dxf = exportFormat() !== 'ifc';
+  document.getElementById('dxf-contour-row').style.display = exportFormat() === 'dxf2d' ? '' : 'none';
+  document.getElementById('dxf-note').style.display = dxf ? '' : 'none';
+  document.getElementById('ifc-coords-note').style.display = dxf ? 'none' : '';
+  const local = document.getElementById('ifc-coords-local');
+  if (local) local.textContent = T(dxf ? 'expLocalDxf' : 'ifcCoordsLocal');
+  document.getElementById('ifc-error').textContent = '';
+}
+
+function runDxfExport(r, options) {
+  const two = exportFormat() === 'dxf2d';
+  const interval = parseFloat(String(document.getElementById('dxf-contour').value).replace(',', '.'));
+  if (two && !(interval >= 0.1 && interval <= 20)) throw new Error(T('expContourBad'));
+  const text = buildDxf(r, Object.assign({ mode: two ? '2d' : '3d', interval: interval || 0.5, rings: lastGmlRings }, options));
+  downloadText(text, two ? 'quick-site-design-lageplan.dxf' : 'quick-site-design-3d.dxf', 'application/dxf');
+  setStatus(T('msgDxfExported'));
+}
+
 function runIfcExport() {
   const errEl = document.getElementById('ifc-error');
   try {
     const modeEl = document.getElementById('ifc-coords');
     const objEl = document.getElementById('ifc-objects'), r = exportRect;
     const targetEl = document.getElementById('ifc-target');
+    if (exportFormat() !== 'ifc') {
+      runDxfExport(r, { coords: modeEl && modeEl.value === 'local' ? 'local' : 'abs', targetEpsg: targetEl && targetEl.value ? parseInt(targetEl.value, 10) : 0,
+                        withObjects: !!(objEl && objEl.checked) });
+      errEl.textContent = '';
+      return;
+    }
     const geo = Object.assign({}, exportGeometry, {
       objects: objEl && objEl.checked ? collectExportObjects(r.minX, r.minZ, r.maxX, r.maxZ, r) : []
     });
@@ -4450,8 +4481,8 @@ function runIfcExport() {
 }
 
 /* Löst einen Browser-Download aus, ohne dass ein Server beteiligt ist. */
-function downloadText(text, filename) {
-  const blob = new Blob([text], { type: 'application/x-step' });
+function downloadText(text, filename, type) {
+  const blob = new Blob([text], { type: type || 'application/x-step' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -5075,6 +5106,7 @@ function initUI() {
   });
   document.getElementById('ifc-clear').addEventListener('click', removeIfc);
   document.getElementById('ifc-element-close').addEventListener('click', hideIfcElement);
+  document.getElementById('ifc-format').addEventListener('change', updateExportFormatUi);
   document.getElementById('tut-ok').addEventListener('click', closeTutorial);
   document.getElementById('tut-de').addEventListener('click', function () { setLanguage('de'); });
   document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });
@@ -5255,7 +5287,7 @@ if (typeof module !== 'undefined' && module.exports) {
     getIfcPick: function () { return ifcPick; },
     onProjectCrsChange: onProjectCrsChange, setProjectCrs: setProjectCrs,
     ifcCrsWarning: ifcCrsWarning, applyIfcFilter: applyIfcFilter, applyIfcEditor: applyIfcEditor, resetIfcFilter: resetIfcFilter, resetIfcView: resetIfcView, ifcIsolateSelected: ifcIsolateSelected, ifcHideSelected: ifcHideSelected, showIfcElement: showIfcElement, hideIfcElement: hideIfcElement, clickIfcElement: clickIfcElement,
-    openTutorial: openTutorial, closeTutorial: closeTutorial, autoSizeFor: autoSizeFor, applyAutoSize: applyAutoSize, adjustPanSpeed: adjustPanSpeed, pushZoomTarget: pushZoomTarget,
+    openTutorial: openTutorial, closeTutorial: closeTutorial, updateExportFormatUi: updateExportFormatUi, autoSizeFor: autoSizeFor, applyAutoSize: applyAutoSize, adjustPanSpeed: adjustPanSpeed, pushZoomTarget: pushZoomTarget,
     startIfcMove: startIfcMove, stopIfcMove: stopIfcMove, updateIfcGizmo: updateIfcGizmo, applyIfcShift: applyIfcShift,
     startIfcGizmoDrag: startIfcGizmoDrag, buildIfcGizmo: buildIfcGizmo, onIfcGizmoMove: onIfcGizmoMove, endIfcGizmoDrag: endIfcGizmoDrag,
     setIfcPick: function (p) { ifcPick = p; },

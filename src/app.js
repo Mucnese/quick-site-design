@@ -7114,6 +7114,374 @@ function buildIfc(geo, rectMinX, rectMinZ, epsg, opts) {
 }
 
 /* =========================================================
+   DXF-Export (AutoCAD R12, AC1009, Textdatei ohne Bibliothek)
+   '2d': Lageplan mit Höhenlinien, Gebäudeumrissen, Straße, Baugrube, Kranradien, Containern. Alles liegt auf Höhe 0,
+   nur die Höhenlinien (samt Zahlen) tragen ihre Höhe. '3d': Gelände, Gebäude und Bausteine als Dreiecksflächen.
+   Einheit Meter, Koordinaten wie beim IFC-Export (absolut, Zielsystem oder lokal ab der Nordwestecke).
+   Ein geladenes IFC-Bauwerk ist nicht enthalten.
+   ========================================================= */
+const DXF_LAYERS = [
+  ['RAHMEN', 7], ['HOEHENLINIEN', 8], ['HOEHENLINIEN_HAUPT', 30], ['HOEHENZAHLEN', 30], ['GELAENDE', 3], ['GEBAEUDE', 1],
+  ['BAUSTRASSE_ACHSE', 2], ['BAUSTRASSE_RAND', 7], ['BAUSTRASSE', 8], ['BAUGRUBE_OK', 40], ['BAUGRUBE_SOHLE', 32], ['BAUGRUBE', 40],
+  ['KRAN', 6], ['KRAN_RADIUS', 4], ['CONTAINER', 5], ['BESCHRIFTUNG', 7]
+];
+const DXF_OBJECT_LAYER = { road: 'BAUSTRASSE', pit: 'BAUGRUBE', container: 'CONTAINER', tower: 'KRAN', mobile: 'KRAN' };
+const DXF_TERRAIN_CELLS_3D = 60000;       // höchstens so viele Zellen für das 3D-Gelände (sonst zu große Datei)
+const DXF_CONTOUR_SAMPLES = 800;          // Stützpunkte je Achse für die Höhenlinien
+
+/* Szenenpunkt [x, y, z] -> [Rechtswert, Hochwert, Höhe] wie beim IFC-Export */
+function exportPointMapper(epsg, opts, rectMinX, rectMinZ) {
+  const outEpsg = opts && opts.targetEpsg ? opts.targetEpsg : epsg;
+  const absolute = !!(opts && opts.coords === 'abs') || outEpsg !== epsg;
+  const transform = outEpsg !== epsg ? crsTransformer(epsg, outEpsg) : null;
+  if (outEpsg !== epsg && !transform) throw new Error('Diese Umrechnung ist nicht möglich: EPSG:' + epsg + ' nach EPSG:' + outEpsg + '.');
+  return {
+    epsg: outEpsg, absolute: absolute,
+    map: function (p) {
+      if (transform) {
+        const q = transform(TERRAIN.originE + p[0], TERRAIN.originN - p[2]);
+        return [q.e, q.n, p[1] + TERRAIN.zmin];
+      }
+      if (absolute) return [TERRAIN.originE + p[0], TERRAIN.originN - p[2], p[1] + TERRAIN.zmin];
+      return [p[0] - rectMinX, -(p[2] - rectMinZ), p[1]];
+    }
+  };
+}
+
+function dxfAscii(text) {
+  return String(text).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe')
+    .replace(/Ü/g, 'Ue').replace(/ß/g, 'ss').replace(/·/g, '-').replace(/[^\x20-\x7e]/g, '?');
+}
+
+/* Sammelt Zeichnungselemente (Koordinaten schon im Zielsystem) und liefert die DXF-Datei als Text */
+function dxfWriter() {
+  const body = [];
+  const num = function (v) { return (Math.round(v * 1000) / 1000).toFixed(3); };
+  const put = function () { for (let i = 0; i < arguments.length; i += 2) body.push(arguments[i], arguments[i + 1]); };
+  const point = function (base, p) { put(10 + base, num(p[0]), 20 + base, num(p[1]), 30 + base, num(p[2])); };
+  let count = 0;
+  return {
+    count: function () { return count; },
+    /* 2D-Polylinie auf der Höhe z (Punkte [e, n]); closed: geschlossen */
+    polyline: function (layer, pts, z, closed) {
+      if (pts.length < 2) return;
+      put(0, 'POLYLINE', 8, layer, 66, 1, 10, '0.000', 20, '0.000', 30, num(z || 0), 70, closed ? 1 : 0);
+      pts.forEach(function (p) { put(0, 'VERTEX', 8, layer, 10, num(p[0]), 20, num(p[1]), 30, num(z || 0)); });
+      put(0, 'SEQEND', 8, layer);
+      count++;
+    },
+    line: function (layer, a, b) { put(0, 'LINE', 8, layer); point(0, a); point(1, b); count++; },
+    face: function (layer, a, b, c) { put(0, '3DFACE', 8, layer); point(0, a); point(1, b); point(2, c); point(3, c); count++; },
+    circle: function (layer, c, r) { put(0, 'CIRCLE', 8, layer); point(0, c); put(40, num(r)); count++; },
+    text: function (layer, p, height, text, rotation) {
+      put(0, 'TEXT', 8, layer); point(0, p); put(40, num(height), 1, dxfAscii(text));
+      if (rotation) put(50, num(rotation));
+      count++;
+    },
+    toString: function (comment) {
+      const head = [999, dxfAscii(comment), 0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 9, '$INSUNITS', 70, 6, 0, 'ENDSEC',
+        0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LTYPE', 70, 1, 0, 'LTYPE', 2, 'CONTINUOUS', 70, 0, 3, 'Solid line', 72, 65, 73, 0, 40, '0.0', 0, 'ENDTAB',
+        0, 'TABLE', 2, 'LAYER', 70, DXF_LAYERS.length];
+      DXF_LAYERS.forEach(function (l) { head.push(0, 'LAYER', 2, l[0], 70, 0, 62, l[1], 6, 'CONTINUOUS'); });
+      head.push(0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES');
+      return head.join('\r\n') + '\r\n' + (body.length ? body.join('\r\n') + '\r\n' : '') + [0, 'ENDSEC', 0, 'EOF'].join('\r\n') + '\r\n';
+    }
+  };
+}
+
+/* Halbebenen des Auswahlrechtecks im Grundriss: Abstand innen positiv, Punkte [x, z] */
+function rectPlanes(rect) {
+  if (rect.ux === undefined) {
+    return [function (p) { return p[0] - rect.minX; }, function (p) { return rect.maxX - p[0]; },
+            function (p) { return p[1] - rect.minZ; }, function (p) { return rect.maxZ - p[1]; }];
+  }
+  return [function (p) { return p[0] * rect.ux + p[1] * rect.uz - rect.u0; }, function (p) { return rect.u1 - (p[0] * rect.ux + p[1] * rect.uz); },
+          function (p) { return -p[0] * rect.uz + p[1] * rect.ux - rect.v0; }, function (p) { return rect.v1 - (-p[0] * rect.uz + p[1] * rect.ux); }];
+}
+
+/* Schneidet eine Polylinie ([x, z]) am Rechteck ab; liefert die Teile innerhalb */
+function clipPolyline(pts, planes) {
+  const out = [];
+  let current = null;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    let a = pts[i], b = pts[i + 1], t0 = 0, t1 = 1, gone = false;
+    for (let k = 0; k < planes.length; k++) {
+      const da = planes[k](a), db = planes[k](b);
+      if (da < 0 && db < 0) { gone = true; break; }
+      if (da < 0) t0 = Math.max(t0, da / (da - db));
+      else if (db < 0) t1 = Math.min(t1, da / (da - db));
+    }
+    if (gone || t1 - t0 < 1e-9) { current = null; continue; }
+    const at = function (t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    if (!current || t0 > 0) { current = [at(t0)]; out.push(current); }
+    current.push(at(t1));
+    if (t1 < 1) current = null;
+  }
+  return out;
+}
+
+/* Höhenlinien eines Rasters (values zeilenweise, nx × nz) im Abstand interval: Marching Squares, Strecken zu Linienzügen
+   verbunden. toPoint(ix, iz) liefert [x, z] eines Rasterpunkts (auch zwischen den Punkten, ix/iz gebrochen).
+   Ergebnis [{ level, points }] */
+function contourLines(values, nx, nz, interval, toPoint) {
+  const segments = new Map();                             // Höhe (als Vielfaches) -> [[Kante a, Kante b]]
+  const pointOf = new Map();                              // Kante -> [x, z]
+  for (let iz = 0; iz + 1 < nz; iz++) {
+    for (let ix = 0; ix + 1 < nx; ix++) {
+      const v = [values[iz * nx + ix], values[iz * nx + ix + 1], values[(iz + 1) * nx + ix + 1], values[(iz + 1) * nx + ix]];
+      const lo = Math.min(v[0], v[1], v[2], v[3]), hi = Math.max(v[0], v[1], v[2], v[3]);
+      for (let n = Math.ceil(lo / interval); n * interval <= hi; n++) {
+        const level = n * interval;
+        const up = v.map(function (h) { return h >= level; });
+        // Kanten: 0 oben, 1 rechts, 2 unten, 3 links; eindeutiger Schlüssel je Rasterkante
+        const corners = [[0, 1, ix, iz, ix + 1, iz, 'h' + ix + '_' + iz], [1, 2, ix + 1, iz, ix + 1, iz + 1, 'v' + (ix + 1) + '_' + iz],
+                         [3, 2, ix, iz + 1, ix + 1, iz + 1, 'h' + ix + '_' + (iz + 1)], [0, 3, ix, iz, ix, iz + 1, 'v' + ix + '_' + iz]];
+        const cut = [];
+        corners.forEach(function (c) {
+          if (up[c[0]] === up[c[1]]) return;
+          const key = n + ':' + c[6];
+          if (!pointOf.has(key)) {
+            const t = (level - v[c[0]]) / (v[c[1]] - v[c[0]]);
+            pointOf.set(key, toPoint(c[2] + (c[4] - c[2]) * t, c[3] + (c[5] - c[3]) * t));
+          }
+          cut.push(key);
+        });
+        if (cut.length < 2) continue;
+        let list = segments.get(n);
+        if (!list) { list = []; segments.set(n, list); }
+        if (cut.length === 2) list.push([cut[0], cut[1]]);
+        else {                                            // Sattel: die Mitte entscheidet, welche Kanten zusammengehören
+          const centreUp = (v[0] + v[1] + v[2] + v[3]) / 4 >= level;
+          if (centreUp === up[0]) list.push([cut[0], cut[1]], [cut[2], cut[3]]);
+          else list.push([cut[0], cut[3]], [cut[1], cut[2]]);
+        }
+      }
+    }
+  }
+  const out = [];
+  Array.from(segments.keys()).sort(function (a, b) { return a - b; }).forEach(function (n) {
+    const list = segments.get(n), at = new Map(), used = new Array(list.length).fill(false);
+    list.forEach(function (s, i) { s.forEach(function (k) { if (!at.has(k)) at.set(k, []); at.get(k).push(i); }); });
+    const walk = function (chain, key) {
+      for (;;) {
+        const next = (at.get(key) || []).find(function (i) { return !used[i]; });
+        if (next === undefined) return;
+        used[next] = true;
+        key = list[next][0] === key ? list[next][1] : list[next][0];
+        chain.push(key);
+      }
+    };
+    list.forEach(function (s, i) {
+      if (used[i]) return;
+      used[i] = true;
+      const forward = [s[0], s[1]];
+      walk(forward, s[1]);
+      const back = [s[0]];
+      walk(back, s[0]);
+      const chain = back.slice(1).reverse().concat(forward);
+      out.push({ level: n * interval, points: chain.map(function (k) { return pointOf.get(k); }) });
+    });
+  });
+  return out;
+}
+
+/* Höhen (absolut) auf einem Raster über dem umschließenden Kasten des Rechtecks, innerhalb des Geländes */
+function exportHeightGrid(rect, samples) {
+  const t = TERRAIN;
+  const x0 = Math.max(rect.minX, -t.w / 2), x1 = Math.min(rect.maxX, t.w / 2);
+  const z0 = Math.max(rect.minZ, -t.d / 2), z1 = Math.min(rect.maxZ, t.d / 2);
+  const step = Math.max(t.cell || 1, Math.max(x1 - x0, z1 - z0) / samples);
+  const nx = Math.max(2, Math.round((x1 - x0) / step) + 1), nz = Math.max(2, Math.round((z1 - z0) / step) + 1);
+  const values = new Float64Array(nx * nz);
+  const toPoint = function (ix, iz) { return [x0 + (x1 - x0) * ix / (nx - 1), z0 + (z1 - z0) * iz / (nz - 1)]; };
+  for (let iz = 0; iz < nz; iz++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const p = toPoint(ix, iz);
+      values[iz * nx + ix] = getHeightAt(p[0], p[1]) + t.zmin;
+    }
+  }
+  return { values: values, nx: nx, nz: nz, toPoint: toPoint };
+}
+
+/* Gebäudeumrisse für den Lageplan: Jede senkrechte Wand erscheint im Grundriss als Strecke (Dach und Boden nicht, sie
+   höben sich gegenseitig auf). rings wie beim Gebäudeimport; Ergebnis Strecken [[x, z], [x, z]], jede nur einmal */
+function buildingWallLines(rings) {
+  const t = TERRAIN;
+  const order = detectAxisOrder(rings, t.originE, t.originN);
+  const seen = new Set(), out = [];
+  rings.forEach(function (ring) {
+    const p = [];
+    for (let i = 0; i + 2 < ring.length; i += 3) {
+      const e = order.swap ? ring[i + 1] : ring[i], n = order.swap ? ring[i] : ring[i + 1];
+      p.push([e - t.originE, ring[i + 2], t.originN - n]);
+    }
+    if (p.length < 3) return;
+    let nx = 0, ny = 0, nz = 0;                           // Flächennormale (Newell)
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i], b = p[(i + 1) % p.length];
+      nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    if (!(len > 0) || Math.abs(ny) / len > 0.2) return;     // keine senkrechte Wand
+    // die beiden am weitesten auseinanderliegenden Grundrisspunkte
+    const far = function (from) {
+      let best = from, d = -1;
+      p.forEach(function (q) { const dq = (q[0] - from[0]) * (q[0] - from[0]) + (q[2] - from[2]) * (q[2] - from[2]); if (dq > d) { d = dq; best = q; } });
+      return best;
+    };
+    const a = far(p[0]), b = far(a);
+    if (Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.05) return;
+    const ka = Math.round(a[0] * 20) + ',' + Math.round(a[2] * 20), kb = Math.round(b[0] * 20) + ',' + Math.round(b[2] * 20);
+    const key = ka < kb ? ka + ';' + kb : kb + ';' + ka;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push([[a[0], a[2]], [b[0], b[2]]]);
+  });
+  return out;
+}
+
+/* Konvexe Hülle im Grundriss ([x, z]), gegen den Uhrzeigersinn */
+function convexHull2d(points) {
+  const p = points.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+  if (p.length < 3) return p;
+  const cross = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); };
+  const half = function (list) {
+    const h = [];
+    list.forEach(function (q) {
+      while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop();
+      h.push(q);
+    });
+    h.pop();
+    return h;
+  };
+  return half(p).concat(half(p.slice().reverse()));
+}
+
+/* Umriss eines Bausteins am Boden (alles bis 1,5 m über der Aufstandshöhe: Fundament, Abstützung, unterste Container) */
+function objectFootprint(obj) {
+  const tris = objectTriangles(obj.group);
+  const base = getHeightAt(obj.x, obj.z);
+  const pts = [];
+  tris.forEach(function (t) { [t.a, t.b, t.c].forEach(function (q) { if (q[1] <= base + 1.5) pts.push([q[0], q[2]]); }); });
+  return pts.length > 2 ? convexHull2d(pts) : [];
+}
+
+/* opts: { mode: '2d' | '3d', interval, coords, targetEpsg, rings (Gebäude), withObjects }; rect wie beim IFC-Export */
+function buildDxf(rect, opts) {
+  if (!TERRAIN) throw new Error('Bitte zuerst ein Geländemodell laden.');
+  const mapper = exportPointMapper(TERRAIN.epsg, opts, rect.minX, rect.minZ);
+  const dxf = dxfWriter();
+  const planes = rectPlanes(rect);
+  const flat = function (x, z, y) { const q = mapper.map([x, y === undefined ? 0 : y, z]); return [q[0], q[1], 0]; };
+  const line2d = function (layer, pts, closed) { dxf.polyline(layer, pts.map(function (p) { return flat(p[0], p[1]); }), 0, closed); };
+  const corners = rect.corners || [[rect.minX, rect.minZ], [rect.maxX, rect.minZ], [rect.maxX, rect.maxZ], [rect.minX, rect.maxZ]];
+  const objs = opts.withObjects ? (objects || []).filter(function (o) {
+    let x0 = o.x, x1 = o.x, z0 = o.z, z1 = o.z;
+    objectTriangles(o.group).forEach(function (t) { [t.a, t.b, t.c].forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }); });
+    return rect.ux !== undefined ? frameTouchesBox(rect, x0, x1, z0, z1) : !(x1 < rect.minX || x0 > rect.maxX || z1 < rect.minZ || z0 > rect.maxZ);
+  }) : [];
+
+  const first = flat(corners[0][0], corners[0][1]);
+  const size = Math.max(1, Math.min(rect.maxX - rect.minX, rect.maxZ - rect.minZ) / 150);
+  const note = 'Quick-Site-Design - EPSG:' + mapper.epsg + (mapper.absolute ? '' : ' lokal ab Nordwestecke') + ' - Einheit m' +
+    (opts.mode === '2d' ? ' - Hoehenlinien alle ' + opts.interval + ' m' : '');
+
+  if (opts.mode === '3d') {
+    // Rasterpunkte entlang der langen Seite so, dass das Raster höchstens DXF_TERRAIN_CELLS_3D Zellen hat
+    const long = Math.max(rect.maxX - rect.minX, rect.maxZ - rect.minZ), short = Math.max(1, Math.min(rect.maxX - rect.minX, rect.maxZ - rect.minZ));
+    const grid = exportHeightGrid(rect, Math.floor(Math.sqrt(DXF_TERRAIN_CELLS_3D * long / short)));
+    const at = function (ix, iz) { const p = grid.toPoint(ix, iz); return [p[0], grid.values[iz * grid.nx + ix] - TERRAIN.zmin, p[1]]; };
+    let tris = [];
+    for (let iz = 0; iz + 1 < grid.nz; iz++) {
+      for (let ix = 0; ix + 1 < grid.nx; ix++) {
+        const a = at(ix, iz), b = at(ix + 1, iz), c = at(ix, iz + 1), d = at(ix + 1, iz + 1);
+        tris.push({ a: a, b: c, c: d }, { a: a, b: d, c: b });
+      }
+    }
+    const faces = function (layer, list) {
+      clipTrianglesToRect(list, rect.minX, rect.minZ, rect.maxX, rect.maxZ, rect.ux !== undefined ? rect : undefined)
+        .forEach(function (t) { dxf.face(layer, mapper.map(t.a), mapper.map(t.b), mapper.map(t.c)); });
+    };
+    faces('GELAENDE', tris);
+    // Rahmen und Vermerk auf Höhe des tiefsten Geländes, nicht bei 0 (500 m unter dem Modell)
+    let base = Infinity;
+    grid.values.forEach(function (h) { if (h < base) base = h; });
+    const low = corners.map(function (c) { return mapper.map([c[0], base - TERRAIN.zmin, c[1]]); });
+    dxf.polyline('RAHMEN', low, low[0][2], true);
+    if (opts.rings && opts.rings.length) faces('GEBAEUDE', triangulateBuildingRings(opts.rings).triangles);
+    objs.forEach(function (o) {
+      const layer = DXF_OBJECT_LAYER[o.type] || 'BESCHRIFTUNG';
+      objectTriangles(o.group).forEach(function (t) { dxf.face(layer, mapper.map(t.a), mapper.map(t.b), mapper.map(t.c)); });
+    });
+    dxf.text('BESCHRIFTUNG', [first[0], first[1] + size * 2, low[0][2]], size * 1.5, note);
+    return dxf.toString(note);
+  }
+
+  line2d('RAHMEN', corners, true);
+  // Höhenlinien: jede fünfte als Hauptlinie mit Höhenzahl
+  const interval = opts.interval;
+  const grid = exportHeightGrid(rect, DXF_CONTOUR_SAMPLES);
+  contourLines(grid.values, grid.nx, grid.nz, interval, grid.toPoint).forEach(function (c) {
+    const main = Math.round(c.level / interval) % 5 === 0;
+    const layer = main ? 'HOEHENLINIEN_HAUPT' : 'HOEHENLINIEN';
+    clipPolyline(c.points, planes).forEach(function (part) {
+      const rel = c.level - TERRAIN.zmin;
+      const pts = part.map(function (p) { return mapper.map([p[0], rel, p[1]]); });
+      dxf.polyline(layer, pts, pts[0][2], false);
+      if (!main) return;
+      let length = 0;
+      for (let i = 1; i < part.length; i++) length += Math.hypot(part[i][0] - part[i - 1][0], part[i][1] - part[i - 1][1]);
+      if (length < size * 12) return;
+      const m = Math.floor((pts.length - 1) / 2), a = pts[m], b = pts[Math.min(m + 1, pts.length - 1)];
+      let angle = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+      if (angle > 90) angle -= 180; else if (angle < -90) angle += 180;         // Zahl nie auf dem Kopf
+      dxf.text('HOEHENZAHLEN', a, size, String(Math.round(c.level * 100) / 100), angle);
+    });
+  });
+
+  if (opts.rings && opts.rings.length) {
+    buildingWallLines(opts.rings).forEach(function (s) {
+      clipPolyline(s, planes).forEach(function (part) { dxf.line('GEBAEUDE', flat(part[0][0], part[0][1]), flat(part[1][0], part[1][1])); });
+    });
+  }
+
+  objs.forEach(function (o) {
+    const p = o.params;
+    if (o.type === 'road') {
+      const R = computeRoad(p);
+      const frames = R.sections.map(function (s) { return s.f; });
+      line2d('BAUSTRASSE_ACHSE', frames.map(function (f) { return [f.x, f.z]; }), false);
+      [1, -1].forEach(function (side) { line2d('BAUSTRASSE_RAND', frames.map(function (f) { return [f.x + side * f.nx * R.half, f.z + side * f.nz * R.half]; }), false); });
+      return;
+    }
+    if (o.type === 'pit') {
+      const R = computePit(p);
+      line2d('BAUGRUBE_OK', p.points.map(function (q) { return [q.x, q.z]; }), true);
+      line2d('BAUGRUBE_SOHLE', R.floor.map(function (q) { return [q.x, q.z]; }), true);
+      const c = roadCentroid(p.points);
+      dxf.text('BESCHRIFTUNG', flat(c.x, c.z), size, 'Baugrube Sohle ' + R.bottomAbs.toFixed(2) + ' m');
+      return;
+    }
+    const outline = objectFootprint(o);
+    const layer = o.type === 'container' ? 'CONTAINER' : 'KRAN';
+    if (outline.length) line2d(layer, outline, true);
+    if (o.type === 'container') {
+      dxf.text('BESCHRIFTUNG', flat(o.x, o.z), size, 'Container');
+      return;
+    }
+    const centre = flat(o.x, o.z);
+    dxf.line('KRAN', [centre[0] - size, centre[1], 0], [centre[0] + size, centre[1], 0]);
+    dxf.line('KRAN', [centre[0], centre[1] - size, 0], [centre[0], centre[1] + size, 0]);
+    dxf.circle('KRAN_RADIUS', centre, p.radius);
+    const name = o.type === 'mobile' ? getModel(p.model).name : 'Turmdrehkran';
+    dxf.text('BESCHRIFTUNG', [centre[0] + size, centre[1] + size, 0], size, name + ' R=' + p.radius.toFixed(1) + ' m');
+  });
+
+  dxf.text('BESCHRIFTUNG', [first[0], first[1] + size * 2, 0], size * 1.5, note);
+  return dxf.toString(note);
+}
+
+/* =========================================================
    IFC-Import
    Ein Bauwerk als IFC-Datei auf dem Gelände platzieren. Gelesen wird mit
    web-ifc (lib/, MPL-2.0, erst beim ersten Import nachgeladen). web-ifc liefert
@@ -8068,6 +8436,8 @@ if (typeof module !== 'undefined' && module.exports) {
     ifcRemoveModel: ifcRemoveModel,
     axisDragParam: axisDragParam,
     ringDragAngle: ringDragAngle,
+    buildDxf: buildDxf, dxfWriter: dxfWriter, contourLines: contourLines, clipPolyline: clipPolyline, rectPlanes: rectPlanes,
+    buildingWallLines: buildingWallLines, convexHull2d: convexHull2d,
     canonicalEpsg: canonicalEpsg,
     placeUtmZone: placeUtmZone,
     ifcValuesOf: ifcValuesOf, ifcMatches: ifcMatches, ifcIsolate: ifcIsolate, ifcRestore: ifcRestore, ifcElementIds: ifcElementIds, ifcGeometryQuantities: ifcGeometryQuantities, ifcSumQuantities: ifcSumQuantities,

@@ -38,6 +38,7 @@ Browser.
   Datenauflösung (bis 1400 Stützpunkte je Achse), ferne gröber (Kacheln zu
   64 × 64 Zellen). Es gibt keinen Regler dafür. Höhenabfragen, Objekte und
   IFC-Export nutzen immer dieselben Daten.
+- Export eines Ausschnitts als **IFC** oder **DXF** (2D-Lageplan mit Höhenlinien oder 3D-Modell).
 - Koordinatenbezugssystem wird aus den GeoKeys gelesen.
 - Bauwerk als IFC-Datei einlesen: Ist die Datei georeferenziert und hat dasselbe Bezugssystem wie das
   Gelände, wird sie automatisch platziert. Sonst legt man sie in einem Zwei-Punkt-Verfahren fest

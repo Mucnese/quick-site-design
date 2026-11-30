@@ -1608,7 +1608,7 @@ await test('IFC Export: Karte in der Werkzeugleiste (hinter Baustraße und Baugr
   assert.deepStrictEqual(tools, ['container', 'tower', 'mobile', 'road', 'pit', 'ifc', 'ruler']);
   const card = ifcCard(s);
   assert.strictEqual(card.children[0].className, 'pal-icon ifc');
-  assert.strictEqual(card.children[1].textContent, 'IFC Export');
+  assert.strictEqual(card.children[1].textContent, 'Export');
   assert.strictEqual(s.document._byId['rect-export-btn'], undefined, 'der alte Knopf darf nicht mehr angesprochen werden');
 });
 
@@ -2941,6 +2941,45 @@ await test('Anleitung beim Start: Fenster über allem, nur Esc oder „Verstande
   assert.strictEqual(g('tutorial-wrap').style.display, 'none');
   const boot = require('fs').readFileSync(require('path').join(__dirname, '../src/boot.js'), 'utf8');
   assert.ok(boot.indexOf('if (!demoRequested()) openTutorial();') >= 0, 'beim Start, außer mit ?demo=1');
+});
+
+await test('Export als DXF: Lageplan mit Höhenlinien, Baustraße, Baugrube, Kranradius; 3D mit Dreiecksflächen; Auswahl im Fenster', async function () {
+  const s = await scopeWithTerrain();
+  s.initUI();
+  const g = function (id) { return s.document.getElementById(id); };
+  s.addObject('tower', 2, 2, Object.assign(s.defaultTowerParams(), { radius: 6, hookHeight: 20 }));
+  const road = s.defaultRoadParams(); road.points = [{ x: -8, z: -6 }, { x: 8, z: -6 }]; road.width = 3;
+  s.addObject('road', 0, -6, road);
+  const pit = s.defaultPitParams(); pit.points = [{ x: -6, z: 2 }, { x: -1, z: 2 }, { x: -1, z: 7 }, { x: -6, z: 7 }]; pit.depth = -2;
+  s.addObject('pit', -6, 2, pit);
+  let file = null;
+  s.downloadText = function (text, name, type) { file = { text: text, name: name, type: type }; };
+  vm.runInContext('exportRect = { minX: -9, maxX: 9, minZ: -9, maxZ: 9, u0: 0, u1: 18, v0: 0, v1: 18 }; delete exportRect.u0; delete exportRect.u1; delete exportRect.v0; delete exportRect.v1', s);
+  vm.runInContext('exportGeometry = { terrain: [], buildings: [] }', s);
+  g('ifc-format').value = 'dxf2d'; g('dxf-contour').value = '0,5'; g('ifc-coords').value = 'abs'; g('ifc-target').value = ''; g('ifc-objects').checked = true;
+  s.updateExportFormatUi();
+  assert.strictEqual(g('dxf-contour-row').style.display, '');
+  assert.strictEqual(g('ifc-coords-note').style.display, 'none');
+  s.runIfcExport();
+  assert.strictEqual(g('ifc-error').textContent, '');
+  assert.strictEqual(file.name, 'quick-site-design-lageplan.dxf');
+  const layers = function (t) { const set = {}; const L = t.split('\r\n'); for (let i = L.indexOf('ENTITIES'); i < L.length - 1; i += 1) if (L[i] === '8') set[L[i + 1]] = 1; return Object.keys(set); };
+  ['RAHMEN', 'BAUSTRASSE_ACHSE', 'BAUSTRASSE_RAND', 'BAUGRUBE_OK', 'BAUGRUBE_SOHLE', 'KRAN', 'KRAN_RADIUS', 'BESCHRIFTUNG'].forEach(function (l) {
+    assert.ok(layers(file.text).indexOf(l) >= 0, l + ' fehlt: ' + layers(file.text));
+  });
+  assert.ok(file.text.indexOf('Turmdrehkran R=6.0 m') > 0);
+  assert.ok(/CIRCLE\r\n8\r\nKRAN_RADIUS\r\n10\r\n692012\.000\r\n20\r\n5336008\.000/.test(file.text), 'Kranradius am richtigen Ort');
+  g('ifc-format').value = 'dxf3d'; s.updateExportFormatUi();
+  assert.strictEqual(g('dxf-contour-row').style.display, 'none');
+  s.runIfcExport();
+  assert.strictEqual(file.name, 'quick-site-design-3d.dxf');
+  assert.ok(layers(file.text).indexOf('GELAENDE') >= 0 && layers(file.text).indexOf('BAUSTRASSE') >= 0, String(layers(file.text)));   // Boxen des Krans bildet der Test-Ersatz nicht nach
+  assert.ok(file.text.indexOf('3DFACE') > 0 && file.text.indexOf('CIRCLE') < 0);
+  g('ifc-format').value = 'dxf2d'; g('dxf-contour').value = '0';
+  file = null; s.runIfcExport();
+  assert.ok(file === null && g('ifc-error').textContent === s.T('expContourBad'), g('ifc-error').textContent);
+  g('ifc-format').value = 'ifc'; s.updateExportFormatUi();
+  assert.strictEqual(g('dxf-note').style.display, 'none');
 });
 
 await test('IFC drehen: der Ring dreht um die Hochachse durch die Mitte, Feld, Abbrechen und neue Vier-Punkte-Lage', async function () {
