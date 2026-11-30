@@ -10,7 +10,7 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 ## 2026-11-30
 
 ### Geändert
-- **Größere Voreinstellung:** Text 14 px (bisher 12) und Fensterbreite 350 px (bisher 220); beides unter „Darstellung“ änderbar.
+- **Größe nach Bildschirm:** Auf Full HD jetzt 14 px Text und 350 px breite Fenster (bisher 12 und 220), auf Laptops stufenlos kleiner. Unter „Darstellung“ änderbar, mit „An Bildschirm anpassen“.
 
 ## 2026-11-29
 

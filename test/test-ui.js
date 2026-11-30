@@ -1652,6 +1652,27 @@ function allInputs(el, out) {
   return out;
 }
 
+await test('Text- und Fenstergröße folgen dem Bildschirm (Full HD 14/350, Laptop kleiner); eigene Wahl bleibt', function () {
+  const s = newScope();
+  const same = function (w, h, size, width) { const a = s.autoSizeFor(w, h); assert.strictEqual(a.size + '/' + a.width, size + '/' + width, w + '×' + h); };
+  same(1920, 960, 14, 350);
+  same(2560, 1300, 14, 350);
+  same(1512, 860, 12.5, 270);
+  same(1440, 780, 12.5, 260);
+  same(1280, 620, 12, 240);
+  same(390, 700, 12, 240);
+  s.window.innerWidth = 1920; s.window.innerHeight = 960;
+  s.initUI();
+  assert.strictEqual(s.__bridge.SETTINGS.width, 350);
+  s.window.innerWidth = 1280; s.window.innerHeight = 620;
+  s.applyAutoSize();
+  assert.strictEqual(s.__bridge.SETTINGS.width + '/' + s.__bridge.SETTINGS.size, '240/12');
+  s.__bridge.SETTINGS.widthAuto = false; s.__bridge.SETTINGS.width = 300;
+  s.window.innerWidth = 1920; s.window.innerHeight = 960;
+  s.applyAutoSize();
+  assert.strictEqual(s.__bridge.SETTINGS.width + '/' + s.__bridge.SETTINGS.size, '300/14', 'eigene Breite bleibt');
+});
+
 await test('Darstellung: Fensterbreite reicht von 220 bis 400 px (Standard 350, Text 14 px), die Anordnung (Werkzeuge links/rechts) gibt es nicht mehr', function () {
   const s = newScope();
   s.toggleTweak(true);

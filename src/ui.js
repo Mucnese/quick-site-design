@@ -189,7 +189,7 @@ const STRINGS = {
     hintRotate: 'Drehen', hintPan: 'Rechts/Mitte', hintPanX: ' ziehen', hintPanDo: 'Verschieben',
     hintWheel: 'Mausrad', hintZoom: 'Zoom', hintEsc: 'Esc', hintCancel: 'Abbrechen',
     measureOn: 'Messpunkt auf', ground: 'Gelände', building: 'Gebäude',
-    font: 'Schriftart', fontSize: 'Schriftgröße',
+    font: 'Schriftart', fontSize: 'Schriftgröße', tweakAuto: 'An Bildschirm anpassen',
     accent: 'Akzentfarbe', panelWidth: 'Fensterbreite',
     language: 'Sprache',
     loading: 'Lade', reset: 'Zurücksetzen',
@@ -398,7 +398,7 @@ const STRINGS = {
     hintRotate: 'Orbit', hintPan: 'Right/middle', hintPanX: ' drag', hintPanDo: 'Pan',
     hintWheel: 'Wheel', hintZoom: 'Zoom', hintEsc: 'Esc', hintCancel: 'Cancel',
     measureOn: 'Measure point on', ground: 'terrain', building: 'building',
-    font: 'Typeface', fontSize: 'Text size',
+    font: 'Typeface', fontSize: 'Text size', tweakAuto: 'Fit to screen',
     accent: 'Accent colour', panelWidth: 'Panel width',
     language: 'Language',
     loading: 'Loading', reset: 'Reset',
@@ -563,9 +563,25 @@ const SETTINGS = {
   size: 14,
   accent: null,
   width: 350,
+  sizeAuto: true,           // Text und Fensterbreite folgen dem Bildschirm, bis ein Regler benutzt wird
+  widthAuto: true,
   language: 'de'
 };
 
+
+/* Voreinstellung nach der Fenstergröße des Browsers: auf einem Full-HD-Bildschirm 14 px Text und 350 px breite Fenster,
+   auf Laptops stufenlos kleiner bis 12 px und 240 px */
+function autoSizeFor(w, h) {
+  const f = Math.min(w / 1920, h / 940);
+  const t = Math.max(0, Math.min(1, (f - 0.7) / 0.3));
+  return { size: Math.round((12 + 2 * t) * 2) / 2, width: Math.round((240 + 110 * t) / 10) * 10 };
+}
+
+function applyAutoSize() {
+  const a = autoSizeFor(window.innerWidth, window.innerHeight);
+  if (SETTINGS.sizeAuto) SETTINGS.size = a.size;
+  if (SETTINGS.widthAuto) SETTINGS.width = a.width;
+}
 
 function applySettings() {
   const root = document.documentElement;
@@ -713,14 +729,26 @@ function buildTweakPanel() {
     SETTINGS.font, function (v) { SETTINGS.font = v; }));
 
   body.appendChild(sliderRow(T('fontSize'), 10, 16, 0.5, SETTINGS.size, ' px',
-    function (v) { SETTINGS.size = v; }));
+    function (v) { SETTINGS.size = v; SETTINGS.sizeAuto = false; }));
 
   body.appendChild(optionRow(T('accent'),
     ACCENTS.map(function (c) { return { value: c, label: '', color: c }; }),
     SETTINGS.accent, function (v) { SETTINGS.accent = v; }));
 
   body.appendChild(sliderRow(T('panelWidth'), 220, 400, 10, SETTINGS.width, ' px',
-    function (v) { SETTINGS.width = v; }));
+    function (v) { SETTINGS.width = v; SETTINGS.widthAuto = false; }));
+
+  const auto = document.createElement('button');
+  auto.className = 'btn-block';
+  auto.textContent = T('tweakAuto');
+  auto.addEventListener('click', function () {
+    SETTINGS.sizeAuto = true;
+    SETTINGS.widthAuto = true;
+    applyAutoSize();
+    applySettings();
+    buildTweakPanel();
+  });
+  body.appendChild(auto);
 }
 
 function setLanguage(code) {
@@ -5168,9 +5196,15 @@ function initUI() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (SETTINGS.sizeAuto || SETTINGS.widthAuto) {          // anderer Bildschirm oder anderes Fenster
+      applyAutoSize();
+      applySettings();
+      if (document.getElementById('tweak-panel').style.display === 'block') buildTweakPanel();
+    }
   });
 
   initStartMap();
+  applyAutoSize();
   applySettings();
   applyLanguage();
   showPanel(false);
@@ -5221,7 +5255,7 @@ if (typeof module !== 'undefined' && module.exports) {
     getIfcPick: function () { return ifcPick; },
     onProjectCrsChange: onProjectCrsChange, setProjectCrs: setProjectCrs,
     ifcCrsWarning: ifcCrsWarning, applyIfcFilter: applyIfcFilter, applyIfcEditor: applyIfcEditor, resetIfcFilter: resetIfcFilter, resetIfcView: resetIfcView, ifcIsolateSelected: ifcIsolateSelected, ifcHideSelected: ifcHideSelected, showIfcElement: showIfcElement, hideIfcElement: hideIfcElement, clickIfcElement: clickIfcElement,
-    openTutorial: openTutorial, closeTutorial: closeTutorial, adjustPanSpeed: adjustPanSpeed, pushZoomTarget: pushZoomTarget,
+    openTutorial: openTutorial, closeTutorial: closeTutorial, autoSizeFor: autoSizeFor, applyAutoSize: applyAutoSize, adjustPanSpeed: adjustPanSpeed, pushZoomTarget: pushZoomTarget,
     startIfcMove: startIfcMove, stopIfcMove: stopIfcMove, updateIfcGizmo: updateIfcGizmo, applyIfcShift: applyIfcShift,
     startIfcGizmoDrag: startIfcGizmoDrag, buildIfcGizmo: buildIfcGizmo, onIfcGizmoMove: onIfcGizmoMove, endIfcGizmoDrag: endIfcGizmoDrag,
     setIfcPick: function (p) { ifcPick = p; },

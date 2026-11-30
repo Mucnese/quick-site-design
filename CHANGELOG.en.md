@@ -9,7 +9,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 ## 2026-11-30
 
 ### Changed
-- **Larger defaults:** text 14 px (was 12) and panel width 350 px (was 220); both can be changed under “Display”.
+- **Size follows the screen:** on Full HD now 14 px text and 350 px panels (was 12 and 220), smoothly smaller on laptops. Can be changed under “Display”, with “Fit to screen”.
 
 ## 2026-11-29
 
