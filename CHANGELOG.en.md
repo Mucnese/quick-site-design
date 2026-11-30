@@ -9,7 +9,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 ## 2026-11-30
 
 ### Added
-- **STL export for 3D printing:** terrain with base and buildings as closed solids in millimetres, choose the scale or the longest side; without bridges, blocks and IFC.
+- **STL export for 3D printing:** terrain with adjustable bottom thickness and buildings as closed solids in millimetres, choose the scale or the longest side; without bridges, blocks and IFC.
 - **DXF export:** besides IFC a 2D site plan (contour lines with heights, building outlines, road, excavation, crane radii, containers) or a 3D model; one layer per kind. The card is now called “Export”.
 - **User guide as PDF** in the `docs` folder, German and English.
 

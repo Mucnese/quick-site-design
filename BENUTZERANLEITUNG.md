@@ -374,7 +374,7 @@ Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäu
 **STL für 3D-Druck** enthält **nur Gelände und Gebäude** aus den Geodaten: keine Bausteine, kein IFC-Bauwerk und **keine Brücken**. Die Datei ist in Millimetern, maßstäblich und ohne Überhöhung.
 
 - **Maßstab 1:** oder **Längste Seite (mm)** eingeben; das jeweils andere Feld rechnet mit. Darunter steht die Modellgröße. Die längste Seite darf 10 bis 5000 mm messen.
-- **Sockel (mm):** Dicke unter dem tiefsten Geländepunkt (Voreinstellung 3 mm).
+- **Bodendicke (mm):** Dicke unter dem tiefsten Geländepunkt (Voreinstellung 3 mm).
 - Das Gelände ist ein geschlossener Körper. Jedes Gebäude ist ein eigener geschlossener Körper, der etwas in das Gelände eintaucht; steht es bis zu 3 m über dem Gelände, wird es bis dorthin verlängert. Der Slicer vereinigt die Körper.
 - Gebäude, die über den Rand des Rechtecks ragen, werden **weggelassen**; die Meldung nennt die Anzahl, ebenso Teile, die nicht auf dem Gelände aufliegen oder nicht geschlossen sind.
 - Ein gedrehtes Rechteck muss vollständig im Gelände liegen.

@@ -368,7 +368,7 @@ The building outlines in the site plan come from the vertical walls of the build
 **STL for 3D printing** contains **terrain and buildings only** from the geodata: no blocks, no IFC structure and **no bridges**. The file is in millimetres, to scale and without vertical exaggeration.
 
 - Enter the **Scale 1:** or the **Longest side (mm)**; the other field follows. The model size is shown below. The longest side may measure 10 to 5000 mm.
-- **Base (mm):** thickness below the lowest terrain point (default 3 mm).
+- **Bottom thickness (mm):** thickness below the lowest terrain point (default 3 mm).
 - The terrain is a closed solid. Every building is its own closed solid that reaches a little into the terrain; if it stands up to 3 m above the terrain it is extended down to it. The slicer unites the solids.
 - Buildings reaching beyond the rectangle are **left out**; the message gives their number, as well as parts that do not rest on the terrain or are not closed.
 - A rotated rectangle must lie completely on the terrain.
