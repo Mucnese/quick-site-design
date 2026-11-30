@@ -467,6 +467,96 @@ test('parseCityGML: Innenhof (gml:interior) und Dach/Wand werden gelesen und bei
   assert.deepStrictEqual([moved[0].roof, moved[1].roof], [true, false]);
 });
 
+/* Binäres STL lesen: Dreiecke [[x, y, z] x 3] */
+function readStl(data) {
+  const view = new DataView(data), n = view.getUint32(80, true);
+  assert.strictEqual(data.byteLength, 84 + n * 50);
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    out.push([0, 1, 2].map(function (v) { return [0, 1, 2].map(function (c) { return view.getFloat32(84 + k * 50 + 12 + v * 12 + c * 4, true); }); }));
+  }
+  return out;
+}
+
+/* Druckbar: jede Kante hat ihre Gegenkante, und das eingeschlossene Volumen ist positiv (Normalen nach außen) */
+function stlCheck(tris) {
+  const edges = new Map();
+  let volume = 0;
+  tris.forEach(function (t) {
+    const k = t.map(function (p) { return p.map(function (c) { return c.toFixed(3); }).join(','); });
+    for (let e = 0; e < 3; e++) {
+      const a = k[e], b = k[(e + 1) % 3];
+      if (a === b) continue;
+      const key = a < b ? a + '|' + b : b + '|' + a;
+      edges.set(key, (edges.get(key) || 0) + (a < b ? 1 : -1));
+    }
+    const p = t;
+    volume += (p[0][0] * (p[1][1] * p[2][2] - p[1][2] * p[2][1]) - p[0][1] * (p[1][0] * p[2][2] - p[1][2] * p[2][0]) +
+               p[0][2] * (p[1][0] * p[2][1] - p[1][1] * p[2][0])) / 6;
+  });
+  edges.forEach(function (v) { assert.strictEqual(v, 0, 'offene oder falsch gewendete Kante'); });
+  return volume;
+}
+
+/* Quader als Gebäuderinge ohne Boden (wie aus 2D-Grundrissen), eine Wand absichtlich falsch herum */
+function boxRings(x, y, size, z0, z1) {
+  const c = [[x, y], [x + size, y], [x + size, y + size], [x, y + size]];
+  const body = {}, rings = [];
+  for (let i = 0; i < 4; i++) {
+    const a = c[i], b = c[(i + 1) % 4];
+    const wall = [692000 + a[0], 5336000 + a[1], z0, 692000 + b[0], 5336000 + b[1], z0, 692000 + b[0], 5336000 + b[1], z1, 692000 + a[0], 5336000 + a[1], z1];
+    if (i === 2) { const q = []; for (let k = 3; k >= 0; k--) q.push(wall[k * 3], wall[k * 3 + 1], wall[k * 3 + 2]); rings.push(q); }
+    else rings.push(wall);
+  }
+  rings.push(flatRing(c, z1));
+  rings.forEach(function (r) { r.body = body; });
+  return rings;
+}
+
+test('STL: Gelände mit Sockel ist ein geschlossener Körper im gewählten Maßstab', function () {
+  terrainForExportTests();
+  const rect = { ux: 1, uz: 0, u0: -50, u1: 50, v0: -30, v1: 30 };
+  const res = app.buildStl(rect, { scale: { by: 'scale', value: 500 }, base: 4 });
+  assert.strictEqual(res.scale, 500);
+  assert.deepStrictEqual(res.size.slice(0, 2), [200, 120]);
+  const tris = readStl(res.data);
+  const volume = stlCheck(tris);
+  assert.ok(volume > 200 * 120 * 4 * 0.99, volume);
+  const xs = [], zs = [];
+  tris.forEach(function (t) { t.forEach(function (p) { xs.push(p[0]); zs.push(p[2]); }); });
+  assert.strictEqual(Math.min.apply(null, zs), 0);
+  assert.ok(Math.abs(Math.max.apply(null, xs) - 200) < 1e-3);
+  // gleiche Größe über die Modellbreite vorgegeben
+  assert.strictEqual(app.buildStl(rect, { scale: { by: 'width', value: 200 }, base: 4 }).scale, 500);
+  assert.throws(function () { app.buildStl(rect, { scale: { by: 'scale', value: 100000 }, base: 4 }); }, /stlBadScale/);
+  assert.throws(function () { app.buildStl(rect, { scale: { by: 'width', value: 200 }, base: 0 }); }, /stlBadBase/);
+  // gedrehtes Rechteck über den Geländerand hinaus
+  assert.throws(function () { app.buildStl({ ux: Math.SQRT1_2, uz: Math.SQRT1_2, u0: -140, u1: 140, v0: -140, v1: 140 }, { scale: { by: 'width', value: 200 }, base: 4 }); }, /stlOutside/);
+});
+
+test('STL: Gebäude werden geschlossene Körper (Boden ergänzt, Flächen nach außen), angeschnittene und schwebende zählen', function () {
+  terrainForExportTests();
+  const rect = { ux: 1, uz: 0, u0: -50, u1: 50, v0: -50, v1: 50 };            // Rechtswert 691950..692050, Hochwert 5335950..5336050
+  const ground = 500 + app.getHeightAt(5, -5);
+  const house = boxRings(0, 0, 10, ground + 1, ground + 9);                    // steht 1 m über dem Gelände: wird verlängert
+  const onEdge = boxRings(45, 0, 10, ground, ground + 5);                      // ragt über den Rand
+  const bridge = boxRings(-30, 0, 10, ground + 12, ground + 14);               // schwebt
+  const plain = app.buildStl(rect, { scale: { by: 'scale', value: 1000 }, base: 3 });
+  const res = app.buildStl(rect, { scale: { by: 'scale', value: 1000 }, base: 3, rings: house.concat(onEdge, bridge) });
+  assert.deepStrictEqual([res.buildings, res.cut, res.floating, res.open], [2, 1, 1, 0]);
+  const all = readStl(res.data), own = all.slice(plain.triangles);
+  stlCheck(all);
+  const volume = stlCheck(own);
+  assert.ok(volume > 10 * 10 * (8 + 2), 'Haus etwa 10 x 10 x 9 mm plus Brückenstück: ' + volume);
+  // gedrehtes Rechteck: Gebäude bleibt geschlossen
+  const turned = app.buildStl({ ux: 0, uz: 1, u0: -50, u1: 50, v0: -50, v1: 50 }, { scale: { by: 'scale', value: 1000 }, base: 3, rings: house });
+  assert.strictEqual(turned.buildings, 1);
+  stlCheck(readStl(turned.data));
+  // ohne Angabe des Gebäudes gruppieren gemeinsame Ecken
+  house.forEach(function (r) { delete r.body; });
+  assert.strictEqual(app.buildStl(rect, { scale: { by: 'scale', value: 1000 }, base: 3, rings: house }).buildings, 1);
+});
+
 test('collectExportGeometry: Gelände immer dabei, Gebäude nur innerhalb des Rechtecks', function () {
   terrainForExportTests();
   const e0 = 692000, n0 = 5336000;

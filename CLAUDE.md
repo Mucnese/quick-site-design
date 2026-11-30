@@ -374,6 +374,8 @@ Neue Systeme nur mit nachgeprüften Parametern (der Test vergleicht über `crsTo
 
 **DXF-Export.** `buildDxf` (app.js): R12-Textdatei ohne Bibliothek (`dxfWriter`, nur ASCII), Koordinaten über `exportPointMapper` wie beim IFC. '2d' Lageplan (`contourLines` Marching Squares auf `exportHeightGrid`, `buildingWallLines` aus den senkrechten Wänden, `clipPolyline` am Rechteck, alles auf Höhe 0 außer den Höhenlinien), '3d' 3DFACE. Prüfen mit `ogrinfo` oder einem CAD-Programm.
 
+**STL-Export.** `buildStl` (app.js): binär, mm, Z oben, X/Y nach dem Rechteck am Bildschirm; nur Gelände und Gebäude. Jeder Körper muss wasserdicht und nach außen gewendet sein (Test `stlCheck`): Gebäude nach `ring.body` gruppiert (Parser und `footprintRings` setzen es, `reprojectRings` nimmt es mit), `stlSolid` schließt den Boden und gleicht den Umlaufsinn an; angeschnittene Gebäude entfallen. Brücken nur, soweit sie in den Gebäudedaten stehen (bis `STL_MAX_GAP` heruntergezogen, höhere bleiben frei).
+
 **IFC-Gebäude am Rechteck.** `clipTrianglesToRect` schneidet die Gebäude-Dreiecke exakt an den vier Rechteckkanten ab (Höhen mit); früher entschied der Schwerpunkt, ganze lange Dreiecke blieben oder fehlten.
 
 **Klick ohne Drehen.** Ein Klick bleibt ruhig: `onOrbitPointerMove` dreht erst nach `DRAG_TOLERANCE` Pixeln Weg (Handzittern),

@@ -37,7 +37,7 @@ browser.
   resolution (up to 1400 grid points per axis), distant parts coarser (tiles of
   64 × 64 cells). There is no slider for it. Height lookups, objects and the IFC
   export always use the same data.
-- Export of an area as **IFC** or **DXF** (2D site plan with contour lines, or 3D model).
+- Export of an area as **IFC**, **DXF** (2D site plan with contour lines, or 3D model) or **STL** for 3D printing (terrain and buildings).
 - The coordinate reference system is read from the GeoKeys.
 - Import a structure as an IFC file: if the file is georeferenced and uses the same CRS as the
   terrain, it is placed automatically. Otherwise a two-point procedure fixes it (two point pairs: one point on the

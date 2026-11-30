@@ -2982,6 +2982,33 @@ await test('Export als DXF: Lageplan mit Höhenlinien, Baustraße, Baugrube, Kra
   assert.strictEqual(g('dxf-note').style.display, 'none');
 });
 
+await test('Export als STL: Maßstab und Modellbreite folgen einander, nur die nötigen Felder, binäre Datei', async function () {
+  const s = await scopeWithTerrain();
+  s.initUI();
+  const g = function (id) { return s.document.getElementById(id); };
+  let file = null;
+  s.downloadText = function (data, name, type) { file = { data: data, name: name, type: type }; };
+  vm.runInContext('exportRect = { ux: 1, uz: 0, u0: -10, u1: 10, v0: -5, v1: 5, minX: -10, maxX: 10, minZ: -5, maxZ: 5 }', s);
+  g('ifc-format').value = 'stl'; g('stl-width').value = '200'; g('stl-base').value = '3';
+  s.updateExportFormatUi();
+  assert.strictEqual(g('stl-rows').style.display, '');
+  ['ifc-crs-row', 'ifc-target-row', 'ifc-coords-row', 'ifc-coords-note', 'ifc-objects-row', 'dxf-note'].forEach(function (id) { assert.strictEqual(g(id).style.display, 'none', id); });
+  assert.strictEqual(g('stl-scale').value, '100');
+  assert.ok(g('stl-note').textContent.indexOf('200 × 100 mm') >= 0, g('stl-note').textContent);
+  g('stl-scale').value = '250'; s.updateStlFields('scale');
+  assert.strictEqual(g('stl-width').value, '80');
+  s.runIfcExport();
+  assert.strictEqual(g('ifc-error').textContent, '');
+  assert.strictEqual(file.name, 'quick-site-design-1-250.stl');
+  assert.ok(file.data.byteLength > 84 && (file.data.byteLength - 84) % 50 === 0);
+  g('stl-scale').value = '999999'; s.updateStlFields('scale');
+  file = null; s.runIfcExport();
+  assert.ok(file === null && g('ifc-error').textContent === s.T('stlBadScale'), g('ifc-error').textContent);
+  g('ifc-format').value = 'ifc'; s.updateExportFormatUi();
+  assert.strictEqual(g('stl-rows').style.display, 'none');
+  assert.strictEqual(g('ifc-coords-row').style.display, '');
+});
+
 await test('IFC drehen: der Ring dreht um die Hochachse durch die Mitte, Feld, Abbrechen und neue Vier-Punkte-Lage', async function () {
   const s = ifcScope({ E: 692480, N: 5336520, H: 501, epsg: 25832 });
   const g = function (id) { return s.document.getElementById(id); };

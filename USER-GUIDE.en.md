@@ -16,7 +16,7 @@ browser, there is no login and no save: when you close the page, the plan is gon
 5. [The building blocks in detail](#5-the-building-blocks-in-detail)
 6. [Quantities and checks](#6-quantities-and-checks)
 7. [Map (OpenStreetMap)](#7-map-openstreetmap)
-8. [IFC import and export (IFC, DXF)](#8-ifc-import-and-export-ifc-dxf)
+8. [IFC import and export (IFC, DXF, STL)](#8-ifc-import-and-export-ifc-dxf-stl)
 9. [Keyboard](#9-keyboard)
 10. [Limits and notes](#10-limits-and-notes)
 11. [If something does not work](#11-if-something-does-not-work)
@@ -293,7 +293,7 @@ transmitted (see [privacy](datenschutz.html)). At the bottom left the attributio
 
 ---
 
-## 8. IFC import and export (IFC, DXF)
+## 8. IFC import and export (IFC, DXF, STL)
 
 ### Importing a structure as IFC
 
@@ -332,16 +332,16 @@ Files without a georeference are taken to be in the system of the others. Files 
 
 **Show all** (in the **Element** window and in the **Structure · IFC** row) shows everything again. **Close** keeps the state; **Esc** first shows all and closes the window the second time.
 
-### Export as IFC or DXF
+### Export as IFC, DXF or STL
 
 The **Export** card (at the bottom, among the blocks) writes **terrain and buildings** to an
-IFC or DXF file, optionally with **roads, excavations, cranes and containers** (checkbox in the window,
+IFC, DXF or STL file, optionally with **roads, excavations, cranes and containers** (checkbox in the window,
 on by default; every block is a building element of its own). The parts carry **colours**: blocks as in the application (yellow crane, coloured containers, grey asphalt, brown embankment), terrain green-brown, buildings light grey. Buildings that reach beyond the rectangle are cut off there with a clean straight edge (open cut surface, no cap). The terrain is not cut out: an
 excavation lies below the terrain surface.
 
 1. Click **Export**. The view switches to the top view.
 2. **Drag a rectangle** on the terrain. Zooming is possible meanwhile. The view goes to the top view but **does not turn to north**, and the rectangle follows the screen: if the view is turned, it is turned against north, and the export cuts out exactly this turned area (terrain, buildings, blocks). The coordinates in the file stay in the coordinate system, only the cut-out is turned; “Extent” gives the edge lengths of the rectangle.
-3. The **Export** window shows the **format** (IFC, DXF site plan or DXF 3D), the extent and the coordinate reference. Under **Coordinates**
+3. The **Export** window shows the **format** (IFC, DXF site plan, DXF 3D or STL), the extent and the coordinate reference. Under **Coordinates**
    you choose how the position gets into the file: **absolute in the CRS** (default: easting,
    northing and height above sea level are written directly into the model, visible in any
    program) or **local** (small numbers from the north-west corner, the position is in the
@@ -362,6 +362,18 @@ DXF (AutoCAD R12) in metres, with the same coordinates as for IFC, one **layer**
 - **DXF 3D model:** terrain, buildings and blocks as triangular faces. Large areas are thinned for the terrain (at most about 120,000 triangles); the file can still be some tens of MB.
 
 The building outlines in the site plan come from the vertical walls of the building data. A loaded IFC structure is not included in any format.
+
+#### STL for 3D printing
+
+**STL for 3D printing** contains **terrain and buildings only**, no blocks. The file is in millimetres, to scale and without vertical exaggeration.
+
+- Enter the **Scale 1:** or the **Longest side (mm)**; the other field follows. The model size is shown below. The longest side may measure 10 to 5000 mm.
+- **Base (mm):** thickness below the lowest terrain point (default 3 mm).
+- The terrain is a closed solid. Every building is its own closed solid that reaches a little into the terrain; if it stands up to 3 m above the terrain it is extended down to it. The slicer unites the solids.
+- Buildings reaching beyond the rectangle are **left out**; the message gives their number, as well as parts that do not rest on the terrain or are not closed.
+- A rotated rectangle must lie completely on the terrain.
+- At small scales some parts get thinner than the printer nozzle (at 1:1000, 1 m is only 1 mm). Check in the slicer before printing.
+- **Bridges** are included only if the building data contains them (often as a flat deck slab). Up to 3 m above the terrain, the underside is pulled down to the ground level at its corners. Higher or long-span bridges stay free and need supports in the slicer. An IFC structure is not exported.
 
 ---
 

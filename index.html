@@ -27,7 +27,7 @@
 <!-- Content Security Policy: nur eigene Dateien, das eine Programm-Skript über seine Prüfsumme (build.py setzt sie ein),
      keine Inline-Ereignisse. Erlaubte Fremdverbindungen: Kartenkacheln (nur auf Wunsch) und Photon (nur auf Eingabe).
      'wasm-unsafe-eval' braucht web-ifc für das WebAssembly. frame-ancestors lässt sich in einem meta-Element nicht setzen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zU5gdcmhoxjKJmnMDCdmWRsL1QraR+jv2Q6iezfnvhQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nYYODdXcdbgcrBHCJLDqLtG6uDzFDO+LoiCzmjVwyeE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Quick-Site-Design</title>
 <style>
   :root {
@@ -286,7 +286,8 @@
   .file-status.busy { color: var(--text-dim); }
   #ifc-coords-note { font-size: 0.76em; color: var(--text-dim2); line-height: 1.35; margin-top: 5px; }
   #ifc-coords, #ifc-target { max-width: 150px; }
-  #dxf-contour { width: 70px; text-align: right; background: var(--field); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 1em; padding: 2px 5px; }
+  #stl-note { font-size: 0.76em; color: var(--text-dim2); line-height: 1.35; margin: 4px 0 6px; }
+  #dxf-contour, #stl-scale, #stl-width, #stl-base { width: 70px; text-align: right; background: var(--field); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 1em; padding: 2px 5px; }
   #dxf-note { font-size: 0.76em; color: var(--text-dim2); line-height: 1.35; margin: 4px 0 6px; }
   #ifc-target-note { font-size: 0.76em; color: var(--text-dim2); line-height: 1.35; margin: 4px 0 6px; }
   #ifc-target-note:empty { display: none; }
@@ -1016,19 +1017,25 @@
   <div class="sec"><span data-i18n="ifcPanelTitle">Export</span></div>
   <div class="body">
     <div class="kv"><span class="k" data-i18n="expFormat">Format</span>
-      <select id="ifc-format"><option value="ifc" data-i18n="expIfc">IFC (3D-Modell)</option><option value="dxf2d" data-i18n="expDxf2d">DXF Lageplan (2D)</option><option value="dxf3d" data-i18n="expDxf3d">DXF 3D-Modell</option></select></div>
+      <select id="ifc-format"><option value="ifc" data-i18n="expIfc">IFC (3D-Modell)</option><option value="dxf2d" data-i18n="expDxf2d">DXF Lageplan (2D)</option><option value="dxf3d" data-i18n="expDxf3d">DXF 3D-Modell</option><option value="stl" data-i18n="expStl">STL für 3D-Druck</option></select></div>
     <div class="kv" id="dxf-contour-row" style="display:none"><span class="k" data-i18n="expContour">Höhenlinien alle (m)</span>
       <input type="number" id="dxf-contour" min="0.1" max="20" step="0.1" value="0.5"></div>
     <div class="kv"><span class="k" data-i18n="ifcExtent">Ausdehnung</span><span class="v" id="ifc-extent">–</span></div>
-    <div class="kv"><span class="k" data-i18n="ifcCrs">Koordinatenbezug</span><span class="v" id="ifc-crs">–</span></div>
+    <div id="stl-rows" style="display:none">
+      <div class="kv"><span class="k" data-i18n="stlScaleLabel">Maßstab 1:</span><input type="number" id="stl-scale" min="1" step="100"></div>
+      <div class="kv"><span class="k" data-i18n="stlWidth">Längste Seite (mm)</span><input type="number" id="stl-width" min="10" max="5000" step="10" value="200"></div>
+      <div class="kv"><span class="k" data-i18n="stlBase">Sockel (mm)</span><input type="number" id="stl-base" min="0.5" max="100" step="0.5" value="3"></div>
+      <div id="stl-note"></div>
+    </div>
+    <div class="kv" id="ifc-crs-row"><span class="k" data-i18n="ifcCrs">Koordinatenbezug</span><span class="v" id="ifc-crs">–</span></div>
     <div class="kv" id="ifc-target-row"><span class="k" data-i18n="ifcTarget">Bezugssystem der Datei</span>
       <select id="ifc-target"><option value="" data-i18n="ifcTargetSame">wie Gelände</option></select></div>
     <div id="ifc-target-note"></div>
-    <div class="kv"><span class="k" data-i18n="ifcCoords">Koordinaten</span>
+    <div class="kv" id="ifc-coords-row"><span class="k" data-i18n="ifcCoords">Koordinaten</span>
       <select id="ifc-coords"><option value="abs" data-i18n="ifcCoordsAbs">absolut im Bezugssystem</option><option value="local" id="ifc-coords-local" data-i18n="ifcCoordsLocal">lokal (mit IfcMapConversion)</option></select></div>
     <div id="dxf-note" data-i18n="expDxfNote" style="display:none">DXF (AutoCAD R12), Einheit Meter, je Art ein Layer.</div>
     <div id="ifc-coords-note" data-i18n="ifcCoordsNote">Absolut: Rechtswert, Hochwert und Höhe stehen direkt im Modell. Lokal: kleine Zahlen, die Lage steckt in der Georeferenz (IfcMapConversion).</div>
-    <label class="ifc-objects-row"><input type="checkbox" id="ifc-objects" checked><span data-i18n="ifcObjects">Straßen, Baugruben und Bausteine mitnehmen</span></label>
+    <label class="ifc-objects-row" id="ifc-objects-row"><input type="checkbox" id="ifc-objects" checked><span data-i18n="ifcObjects">Straßen, Baugruben und Bausteine mitnehmen</span></label>
     <div class="file-status err" id="ifc-error"></div>
     <div id="ifc-actions">
       <button class="btn-block" id="ifc-cancel-btn" data-i18n="cancel">Abbrechen</button>
@@ -3853,6 +3860,15 @@ function parseCityGML(text) {
         for (let k = 0; k < inner.length; k++) roofOf.set(inner[k], kind[1]);
       }
     });
+    // Zu welchem Gebäude eine Fläche gehört (für geschlossene Körper beim STL-Export); Bauteile gehen vor
+    const bodyOf = new Map();
+    ['Building', 'BuildingPart'].forEach(function (name) {
+      const solids = doc.getElementsByTagNameNS('*', name);
+      for (let i = 0; i < solids.length; i++) {
+        const inner = solids[i].getElementsByTagNameNS('*', 'Polygon'), body = {};
+        for (let k = 0; k < inner.length; k++) bodyOf.set(inner[k], body);
+      }
+    });
     for (let i = 0; i < polygons.length; i++) {
       const ext = polygons[i].getElementsByTagNameNS('*', 'exterior')[0];
       const ring = readRing(ext || polygons[i]);
@@ -3865,6 +3881,7 @@ function parseCityGML(text) {
       }
       if (holes.length) ring.holes = holes;
       if (roofOf.has(polygons[i])) ring.roof = roofOf.get(polygons[i]);
+      if (bodyOf.has(polygons[i])) ring.body = bodyOf.get(polygons[i]);
       rings.push(ring);
     }
   } else {
@@ -3971,6 +3988,7 @@ function parseCityJSON(text) {
         }
         return flat;
       };
+      const body = {};
       surfaces.forEach(function (surf) {
         const flat = coords(surf.rings[0]);
         if (!flat) return;
@@ -3978,6 +3996,7 @@ function parseCityJSON(text) {
         if (holes.length) flat.holes = holes;
         const kind = sem.surfaces && sem.surfaces[surf.sem];
         if (kind && (kind.type === 'RoofSurface' || kind.type === 'WallSurface')) flat.roof = kind.type === 'RoofSurface';
+        flat.body = body;
         rings.push(flat);
       });
     });
@@ -4051,6 +4070,7 @@ function reprojectRings(rings, src, dst, originE, originN) {
     const out = move(ring);
     if (ring.holes) out.holes = ring.holes.map(move);
     if (ring.roof !== undefined) out.roof = ring.roof;
+    if (ring.body) out.body = ring.body;
     return out;
   });
 }
@@ -4134,7 +4154,7 @@ function triangulateBuildingRings(rings) {
     const holes = ring.holes ? ring.holes.map(local).filter(function (h) { return h.length >= 3; }) : [];
     triangulateFace(pts, holes).forEach(function (f) {
       const isRoof = ring.roof !== undefined ? ring.roof : Math.abs(triNormal(f[0], f[1], f[2])[1]) > 0.55;
-      triangles.push({ a: f[0], b: f[1], c: f[2], isRoof: isRoof });
+      triangles.push({ a: f[0], b: f[1], c: f[2], isRoof: isRoof, body: ring.body });
     });
     used++;
   }
@@ -4978,6 +4998,7 @@ function footprintRings(set, opts) {
       else top = ground + hv;
       if (!isFinite(top) || !isFinite(hv) || top - ground < 0.5) { top = ground + fallback; noHeight++; }
       const E = function (p, y) { return [p.x + t.originE, t.originN - p.z, y]; };
+      const first = rings.length, body = {};
       const wall = function (a, b) {
         const A = E(a, ground), B = E(b, ground), C = E(b, top), D = E(a, top);
         rings.push([A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]]);
@@ -4989,6 +5010,7 @@ function footprintRings(set, opts) {
         const a = E(pts[tri[0]], top), b = E(pts[tri[1]], top), c = E(pts[tri[2]], top);
         rings.push([a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]]);
       });
+      for (let i = first; i < rings.length; i++) rings[i].body = body;
       used++;
     });
   });
@@ -8596,6 +8618,255 @@ function buildDxf(rect, opts) {
 }
 
 /* =========================================================
+   STL-Export für den 3D-Druck (binär, Einheit mm, Z nach oben)
+   Nur Gelände und Gebäude. Das Gelände wird ein geschlossener Körper mit Sockel; jedes Gebäude ist ein eigener
+   geschlossener Körper, der etwas in das Gelände eintaucht (Slicer vereinigen überlappende Körper).
+   Maßstäblich ohne Überhöhung.
+   ========================================================= */
+const STL_GRID = 400;                     // höchstens so viele Geländezellen je Seite
+const STL_SINK_MM = 0.2;                  // so tief tauchen Gebäude ins Gelände ein (im Modell)
+const STL_MAX_GAP = 3;                    // m: bis zu diesem Abstand wird ein Gebäude auf das Gelände verlängert, darüber gilt es als schwebend
+
+/* Rechteck im Gelände; ein achsenparalleles wird auf das Gelände begrenzt, ein gedrehtes muss ganz darin liegen */
+function stlRect(rect) {
+  const t = TERRAIN;
+  if (!t) throw new Error('Bitte zuerst ein Geländemodell laden.');
+  const ux = rect.ux === undefined ? 1 : rect.ux, uz = rect.uz || 0;
+  let u0 = rect.u0, u1 = rect.u1, v0 = rect.v0, v1 = rect.v1;
+  if (u0 === undefined) { u0 = rect.minX; u1 = rect.maxX; v0 = rect.minZ; v1 = rect.maxZ; }
+  const hw = t.w / 2, hd = t.d / 2;
+  if (Math.abs(uz) < 1e-6 && ux > 0) {
+    u0 = Math.max(u0, -hw); u1 = Math.min(u1, hw); v0 = Math.max(v0, -hd); v1 = Math.min(v1, hd);
+  }
+  const r = { ux: ux, uz: uz, u0: u0, u1: u1, v0: v0, v1: v1 };
+  if (!(u1 - u0 > 1) || !(v1 - v0 > 1)) throw new Error('stlOutside');
+  const inside = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].every(function (c) {
+    const x = c[0] * ux - c[1] * uz, z = c[0] * uz + c[1] * ux;
+    return Math.abs(x) <= hw + 0.5 && Math.abs(z) <= hd + 0.5;
+  });
+  if (!inside) throw new Error('stlOutside');
+  return r;
+}
+
+/* Maßstabszahl N (1:N) aus der Vorgabe: { by: 'scale', value: N } oder { by: 'width', value: längste Seite in mm } */
+function stlScale(rect, spec) {
+  const long = Math.max(rect.u1 - rect.u0, rect.v1 - rect.v0);
+  const v = spec && Number(spec.value);
+  if (!(v > 0)) return NaN;
+  return spec.by === 'scale' ? v : long * 1000 / v;
+}
+
+/* Dreiecke je Gebäude: nach ring.body, sonst nach gemeinsamen Eckpunkten */
+function stlBodies(triangles) {
+  const byBody = new Map(), loose = [];
+  triangles.forEach(function (tri) {
+    if (!tri.body) { loose.push(tri); return; }
+    if (!byBody.has(tri.body)) byBody.set(tri.body, []);
+    byBody.get(tri.body).push(tri);
+  });
+  const out = Array.from(byBody.values());
+  if (loose.length) {
+    const parent = new Map();
+    const find = function (k) { while (parent.get(k) !== k) { parent.set(k, parent.get(parent.get(k))); k = parent.get(k); } return k; };
+    const keys = loose.map(function (tri) {
+      const ks = [tri.a, tri.b, tri.c].map(function (p) { const k = stlKey(p); if (!parent.has(k)) parent.set(k, k); return k; });
+      parent.set(find(ks[1]), find(ks[0])); parent.set(find(ks[2]), find(ks[0]));
+      return ks[0];
+    });
+    const groups = new Map();
+    loose.forEach(function (tri, i) { const g = find(keys[i]); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(tri); });
+    groups.forEach(function (g) { out.push(g); });
+  }
+  return out;
+}
+
+function stlKey(p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000) + ',' + Math.round(p[2] * 1000); }
+
+/* Einen Gebäudekörper druckbar machen: Eckpunkte verschweißen, fehlenden Boden schließen, alle Flächen nach außen wenden.
+   Liefert { verts: [[x, y, z]], faces: [[i, j, k]], closed } */
+function stlSolid(triangles) {
+  const ids = new Map(), verts = [], faces = [];
+  const id = function (p) {
+    const k = stlKey(p);
+    if (!ids.has(k)) { ids.set(k, verts.length); verts.push([p[0], p[1], p[2]]); }
+    return ids.get(k);
+  };
+  triangles.forEach(function (tri) {
+    const f = [id(tri.a), id(tri.b), id(tri.c)];
+    if (f[0] !== f[1] && f[1] !== f[2] && f[0] !== f[2]) faces.push(f);
+  });
+  const edgeKey = function (a, b) { return a < b ? a + ';' + b : b + ';' + a; };
+  const edgeMap = function () {
+    const m = new Map();
+    faces.forEach(function (f, i) {
+      for (let k = 0; k < 3; k++) {
+        const key = edgeKey(f[k], f[(k + 1) % 3]);
+        if (!m.has(key)) m.set(key, []);
+        m.get(key).push(i);
+      }
+    });
+    return m;
+  };
+
+  // Offene Kanten zu waagerechten Schleifen verbinden und zudecken (2D-Gebäude haben keinen Boden)
+  const next = new Map();
+  edgeMap().forEach(function (list, key) {
+    if (list.length !== 1) return;
+    const ab = key.split(';').map(Number);
+    [[ab[0], ab[1]], [ab[1], ab[0]]].forEach(function (e) { if (!next.has(e[0])) next.set(e[0], []); next.get(e[0]).push(e[1]); });
+  });
+  const used = new Set();
+  next.forEach(function (targets, start) {
+    targets.forEach(function (second) {
+      if (used.has(edgeKey(start, second))) return;
+      const loop = [start];
+      let prev = start, cur = second;
+      used.add(edgeKey(start, second));
+      while (cur !== start) {
+        loop.push(cur);
+        const step = (next.get(cur) || []).find(function (n) { return n !== prev && !used.has(edgeKey(cur, n)); });
+        if (step === undefined) return;
+        used.add(edgeKey(cur, step));
+        prev = cur; cur = step;
+      }
+      const ys = loop.map(function (i) { return verts[i][1]; });
+      if (loop.length < 3 || Math.max.apply(null, ys) - Math.min.apply(null, ys) > 0.05) return;
+      const pts = loop.map(function (i) { const p = verts[i].slice(); p.vertex = i; return p; });
+      triangulateFace(pts, []).forEach(function (f) { faces.push([f[0].vertex, f[1].vertex, f[2].vertex]); });
+    });
+  });
+
+  // Umlaufsinn angleichen (LOD2-Wände sind uneinheitlich gewickelt), dann nach außen wenden
+  const edges = edgeMap();
+  const done = new Array(faces.length).fill(false);
+  const has = function (f, a, b) { return (f[0] === a && f[1] === b) || (f[1] === a && f[2] === b) || (f[2] === a && f[0] === b); };
+  for (let start = 0; start < faces.length; start++) {
+    if (done[start]) continue;
+    done[start] = true;
+    const part = [start];
+    for (let q = 0; q < part.length; q++) {
+      const f = faces[part[q]];
+      for (let k = 0; k < 3; k++) {
+        const a = f[k], b = f[(k + 1) % 3], list = edges.get(edgeKey(a, b));
+        if (list.length !== 2) continue;
+        const other = list[0] === part[q] ? list[1] : list[0];
+        if (done[other]) continue;
+        if (has(faces[other], a, b)) faces[other] = [faces[other][0], faces[other][2], faces[other][1]];
+        done[other] = true;
+        part.push(other);
+      }
+    }
+    let volume = 0;
+    const o = verts[faces[start][0]];
+    part.forEach(function (i) {
+      const p = faces[i].map(function (v) { return [verts[v][0] - o[0], verts[v][1] - o[1], verts[v][2] - o[2]]; });
+      volume += p[0][0] * (p[1][1] * p[2][2] - p[1][2] * p[2][1]) - p[0][1] * (p[1][0] * p[2][2] - p[1][2] * p[2][0]) +
+                p[0][2] * (p[1][0] * p[2][1] - p[1][1] * p[2][0]);
+    });
+    if (volume < 0) part.forEach(function (i) { faces[i] = [faces[i][0], faces[i][2], faces[i][1]]; });
+  }
+  let closed = true;
+  edges.forEach(function (list) { if (list.length < 2 || list.length % 2) closed = false; });
+  return { verts: verts, faces: faces, closed: closed };
+}
+
+/* opts: { scale: { by, value }, base: Sockeldicke in mm unter dem tiefsten Geländepunkt, rings }
+   Liefert { data: ArrayBuffer, scale: N, size: [X, Y, Z] in mm, buildings, cut, floating, open, triangles } */
+function buildStl(rect, opts) {
+  const r = stlRect(rect);
+  const n = stlScale(r, opts.scale);
+  const mm = 1000 / n;                                              // mm im Modell je Meter in der Natur
+  const w = r.u1 - r.u0, d = r.v1 - r.v0;
+  if (!(mm > 0) || !(Math.max(w, d) * mm >= 10 && Math.max(w, d) * mm <= 5000)) throw new Error('stlBadScale');
+  const base = Number(opts.base);
+  if (!(base >= 0.5 && base <= 100)) throw new Error('stlBadBase');
+
+  // Raster in Rechteckkoordinaten: i nach rechts, j nach oben (am Bildschirm)
+  const step = Math.max(TERRAIN.cell || 1, Math.max(w, d) / STL_GRID);
+  const nx = Math.max(2, Math.ceil(w / step) + 1), ny = Math.max(2, Math.ceil(d / step) + 1);
+  const heights = new Float64Array(nx * ny);
+  let low = Infinity, high = -Infinity;
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const u = r.u0 + w * i / (nx - 1), v = r.v1 - d * j / (ny - 1);
+      const h = getHeightAt(u * r.ux - v * r.uz, u * r.uz + v * r.ux);
+      heights[j * nx + i] = h;
+      low = Math.min(low, h); high = Math.max(high, h);
+    }
+  }
+  const zOf = function (h) { return base + (h - low) * mm; };
+  const top = function (i, j) { return [w * mm * i / (nx - 1), d * mm * j / (ny - 1), zOf(heights[j * nx + i])]; };
+  const tris = [];
+  for (let j = 0; j + 1 < ny; j++) {
+    for (let i = 0; i + 1 < nx; i++) {
+      const a = top(i, j), b = top(i + 1, j), c = top(i + 1, j + 1), e = top(i, j + 1);
+      tris.push([a, b, c], [a, c, e]);
+    }
+  }
+  // Seitenwände und Boden entlang des Randes, gegen den Uhrzeigersinn von oben
+  const edge = [];
+  for (let i = 0; i < nx - 1; i++) edge.push(top(i, 0));
+  for (let j = 0; j < ny - 1; j++) edge.push(top(nx - 1, j));
+  for (let i = nx - 1; i > 0; i--) edge.push(top(i, ny - 1));
+  for (let j = ny - 1; j > 0; j--) edge.push(top(0, j));
+  const middle = [w * mm / 2, d * mm / 2, 0];
+  edge.forEach(function (p, k) {
+    const q = edge[(k + 1) % edge.length], p0 = [p[0], p[1], 0], q0 = [q[0], q[1], 0];
+    tris.push([p0, q0, q], [p0, q, p], [middle, q0, p0]);
+  });
+
+  // Höhe der gedruckten Geländefläche (m über TERRAIN.zmin) an einem Punkt in Rechteckkoordinaten
+  const ground = function (u, v) {
+    const fi = Math.min(Math.max((u - r.u0) / w * (nx - 1), 0), nx - 1.000001), fj = Math.min(Math.max((r.v1 - v) / d * (ny - 1), 0), ny - 1.000001);
+    const i = Math.floor(fi), j = Math.floor(fj), a = fi - i, b = fj - j;
+    const h = function (di, dj) { return heights[(j + dj) * nx + i + di]; };
+    return a >= b ? h(0, 0) + (h(1, 0) - h(0, 0)) * a + (h(1, 1) - h(1, 0)) * b
+                  : h(0, 0) + (h(0, 1) - h(0, 0)) * b + (h(1, 1) - h(0, 1)) * a;
+  };
+
+  let buildings = 0, cut = 0, floating = 0, open = 0;
+  const all = opts.rings && opts.rings.length ? triangulateBuildingRings(opts.rings).triangles : [];
+  const toU = function (p) { return p[0] * r.ux + p[2] * r.uz; };
+  const toV = function (p) { return -p[0] * r.uz + p[2] * r.ux; };
+  const insideRect = function (p) { const u = toU(p), v = toV(p); return u >= r.u0 - 0.01 && u <= r.u1 + 0.01 && v >= r.v0 - 0.01 && v <= r.v1 + 0.01; };
+  stlBodies(all).forEach(function (list) {
+    let some = false, every = true;
+    list.forEach(function (tri) { [tri.a, tri.b, tri.c].forEach(function (p) { if (insideRect(p)) some = true; else every = false; }); });
+    if (!every) { if (some) cut++; return; }                       // angeschnittene Gebäude wären offene Körper
+    const solid = stlSolid(list);
+    if (!solid.faces.length) return;
+    const foot = Math.min.apply(null, solid.verts.map(function (p) { return p[1]; }));
+    const bottom = solid.verts.filter(function (p) { return p[1] <= foot + 0.05; });
+    const under = Math.min.apply(null, bottom.map(function (p) { return ground(toU(p), toV(p)); }));
+    if (foot - under > STL_MAX_GAP) floating++;
+    else {
+      const sunk = Math.min(foot, under - STL_SINK_MM / mm);
+      bottom.forEach(function (p) { p[1] = sunk; });
+    }
+    const out = solid.verts.map(function (p) { return [(toU(p) - r.u0) * mm, (r.v1 - toV(p)) * mm, Math.max(0, zOf(p[1]))]; });
+    solid.faces.forEach(function (f) { tris.push([out[f[0]], out[f[1]], out[f[2]]]); });
+    buildings++;
+    if (!solid.closed) open++;
+  });
+
+  let zmax = zOf(high);
+  const data = new ArrayBuffer(84 + tris.length * 50);
+  const view = new DataView(data);
+  const head = 'Quick-Site-Design EPSG:' + TERRAIN.epsg + ' 1:' + Math.round(n) + ' mm';
+  for (let i = 0; i < head.length && i < 80; i++) view.setUint8(i, head.charCodeAt(i) & 127);
+  view.setUint32(80, tris.length, true);
+  tris.forEach(function (t, k) {
+    const nrm = triNormal(t[0], t[1], t[2]);
+    let at = 84 + k * 50;
+    [nrm, t[0], t[1], t[2]].forEach(function (p) {
+      for (let c = 0; c < 3; c++) { view.setFloat32(at, p[c], true); at += 4; }
+    });
+    zmax = Math.max(zmax, t[0][2], t[1][2], t[2][2]);
+  });
+  return { data: data, scale: n, size: [w * mm, d * mm, zmax], buildings: buildings, cut: cut, floating: floating, open: open, triangles: tris.length };
+}
+
+/* =========================================================
    IFC-Import
    Ein Bauwerk als IFC-Datei auf dem Gelände platzieren. Gelesen wird mit
    web-ifc (lib/, MPL-2.0, erst beim ersten Import nachgeladen). web-ifc liefert
@@ -9498,7 +9769,7 @@ const STRINGS = {
     helpS6T: '6. Mengen und Prüfungen',
     helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
     helpS7T: '7. Karte und Export',
-    helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- Export: In der Draufsicht ein Rechteck aufziehen, dann Format wählen: IFC, DXF-Lageplan (mit Höhenlinien) oder DXF 3D; Gelände, Gebäude und auf Wunsch die Bausteine, auch in einem anderen Koordinatensystem. Ein geladenes IFC-Bauwerk ist nicht dabei.',
+    helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- Export: In der Draufsicht ein Rechteck aufziehen, dann Format wählen: IFC, DXF-Lageplan (mit Höhenlinien) oder DXF 3D; Gelände, Gebäude und auf Wunsch die Bausteine, auch in einem anderen Koordinatensystem. STL für den 3D-Druck: nur Gelände und Gebäude, Maßstab oder Modellgröße eingeben. Ein geladenes IFC-Bauwerk ist nicht dabei.',
     helpS8T: 'Tastatur',
     helpS8B: '- Esc: abbrechen und Auswahl aufheben.\n- Leertaste: Straße oder Baugrube abschließen.\n- Entf oder Rücktaste: ausgewählte Objekte löschen (nicht beim Tippen in Feldern).',
     addrPlaceholder: 'Wo ist deine Baustelle?',
@@ -9571,10 +9842,10 @@ const STRINGS = {
     rulerDone: 'Messung beendet · ein Klick beginnt eine neue · Esc beendet das Messen',
     rulerTitle: 'Messen', rulerPts: 'Punkte', rulerH: 'Horizontal', rulerS: 'Schräg (im Raum)', rulerDz: 'Höhenunterschied',
     rulerSlope: 'Gefälle', rulerZ0: 'Höhe Start', rulerZ1: 'Höhe Ende', rulerNew: 'Neu messen', rulerClose: 'Beenden',
-    tIfc: 'Export', tIfcHint: 'Rechteck aufziehen, Gelände, Gebäude und Bausteine als IFC oder DXF', ifcExportHint: 'Rechteck auf dem Gelände ziehen. Esc bricht ab.',
+    tIfc: 'Export', tIfcHint: 'Rechteck aufziehen und als IFC, DXF oder STL (3D-Druck) speichern', ifcExportHint: 'Rechteck auf dem Gelände ziehen. Esc bricht ab.',
     ifcCoords: 'Koordinaten', ifcCoordsAbs: 'absolut im Bezugssystem', ifcCoordsLocal: 'lokal (mit IfcMapConversion)',
     ifcCoordsNote: 'Absolut: Rechtswert, Hochwert und Höhe stehen direkt im Modell. Lokal: kleine Zahlen, die Lage steckt in der Georeferenz (IfcMapConversion).',
-    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D-Modell)', expDxf2d: 'DXF Lageplan (2D)', expDxf3d: 'DXF 3D-Modell', expContour: 'Höhenlinien alle (m)', expContourBad: 'Abstand der Höhenlinien zwischen 0,1 und 20 m wählen.', expDxfNote: 'DXF (AutoCAD R12), Einheit Meter, je Art ein Layer.', expLocalDxf: 'lokal (Nullpunkt Nordwestecke)', msgDxfExported: 'DXF exportiert.', ifcExtent: 'Ausdehnung', ifcCrs: 'Koordinatenbezug',
+    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D-Modell)', expDxf2d: 'DXF Lageplan (2D)', expDxf3d: 'DXF 3D-Modell', expContour: 'Höhenlinien alle (m)', expContourBad: 'Abstand der Höhenlinien zwischen 0,1 und 20 m wählen.', expDxfNote: 'DXF (AutoCAD R12), Einheit Meter, je Art ein Layer.', expLocalDxf: 'lokal (Nullpunkt Nordwestecke)', msgDxfExported: 'DXF exportiert.', expStl: 'STL für 3D-Druck', stlScaleLabel: 'Maßstab 1:', stlWidth: 'Längste Seite (mm)', stlBase: 'Sockel (mm)', stlNote: 'Modell {x} × {y} mm. Nur Gelände und Gebäude, ohne Überhöhung.', stlOutside: 'Das Rechteck muss im Gelände liegen (gedreht: vollständig).', stlBadScale: 'Maßstab so wählen, dass die längste Seite 10 bis 5000 mm misst.', stlBadBase: 'Sockel zwischen 0,5 und 100 mm wählen.', msgStlExported: 'STL exportiert: {x} × {y} × {z} mm, Maßstab 1:{n}, Gebäude: {b}.', stlCut: 'Am Rand angeschnitten und weggelassen: {c}.', stlFloating: 'Nicht auf dem Gelände (im Slicer prüfen): {c}.', stlOpen: 'Nicht geschlossen (im Slicer reparieren): {c}.', ifcExtent: 'Ausdehnung', ifcCrs: 'Koordinatenbezug',
     ifcTarget: 'Bezugssystem der Datei', ifcTargetSame: 'wie Gelände', ifcObjects: 'Straßen, Baugruben und Bausteine mitnehmen',
     ifcTargetNote: 'Die Punkte werden umgerechnet und absolut geschrieben.',
     ifcExportAction: 'Exportieren', cancel: 'Abbrechen', msgIfcExported: 'IFC-Datei heruntergeladen.',
@@ -9707,7 +9978,7 @@ const STRINGS = {
     helpS6T: '6. Quantities and checks',
     helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
     helpS7T: '7. Map and export',
-    helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- Export: drag a rectangle in the top view, then choose the format: IFC, DXF site plan (with contour lines) or DXF 3D; terrain, buildings and optionally the blocks, also in another coordinate system. A loaded IFC structure is not included.',
+    helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- Export: drag a rectangle in the top view, then choose the format: IFC, DXF site plan (with contour lines) or DXF 3D; terrain, buildings and optionally the blocks, also in another coordinate system. STL for 3D printing: terrain and buildings only, enter scale or model size. A loaded IFC structure is not included.',
     helpS8T: 'Keyboard',
     helpS8B: '- Esc: cancel and clear the selection.\n- Space: finish a road or excavation.\n- Delete or Backspace: delete selected objects (not while typing in fields).',
     addrPlaceholder: 'Where is your construction site?',
@@ -9780,10 +10051,10 @@ const STRINGS = {
     rulerDone: 'Measurement finished · a click starts a new one · Esc ends measuring',
     rulerTitle: 'Measure', rulerPts: 'Points', rulerH: 'Horizontal', rulerS: 'Slope distance (3D)', rulerDz: 'Height difference',
     rulerSlope: 'Slope', rulerZ0: 'Height start', rulerZ1: 'Height end', rulerNew: 'Measure again', rulerClose: 'End',
-    tIfc: 'Export', tIfcHint: 'Draw a rectangle, export terrain, buildings and blocks as IFC or DXF', ifcExportHint: 'Drag a rectangle over the terrain. Esc cancels.',
+    tIfc: 'Export', tIfcHint: 'Draw a rectangle and save it as IFC, DXF or STL (3D printing)', ifcExportHint: 'Drag a rectangle over the terrain. Esc cancels.',
     ifcCoords: 'Coordinates', ifcCoordsAbs: 'absolute in the CRS', ifcCoordsLocal: 'local (with IfcMapConversion)',
     ifcCoordsNote: 'Absolute: easting, northing and height are written directly into the model. Local: small numbers, the position is in the georeference (IfcMapConversion).',
-    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D model)', expDxf2d: 'DXF site plan (2D)', expDxf3d: 'DXF 3D model', expContour: 'Contours every (m)', expContourBad: 'Choose a contour interval between 0.1 and 20 m.', expDxfNote: 'DXF (AutoCAD R12), unit metres, one layer per kind.', expLocalDxf: 'local (origin at the northwest corner)', msgDxfExported: 'DXF exported.', ifcExtent: 'Extent', ifcCrs: 'Coordinate reference',
+    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D model)', expDxf2d: 'DXF site plan (2D)', expDxf3d: 'DXF 3D model', expContour: 'Contours every (m)', expContourBad: 'Choose a contour interval between 0.1 and 20 m.', expDxfNote: 'DXF (AutoCAD R12), unit metres, one layer per kind.', expLocalDxf: 'local (origin at the northwest corner)', msgDxfExported: 'DXF exported.', expStl: 'STL for 3D printing', stlScaleLabel: 'Scale 1:', stlWidth: 'Longest side (mm)', stlBase: 'Base (mm)', stlNote: 'Model {x} × {y} mm. Terrain and buildings only, no vertical exaggeration.', stlOutside: 'The rectangle must lie on the terrain (if rotated: completely).', stlBadScale: 'Choose a scale so that the longest side is 10 to 5000 mm.', stlBadBase: 'Choose a base between 0.5 and 100 mm.', msgStlExported: 'STL exported: {x} × {y} × {z} mm, scale 1:{n}, buildings: {b}.', stlCut: 'Cut by the edge and left out: {c}.', stlFloating: 'Not resting on the terrain (check in the slicer): {c}.', stlOpen: 'Not closed (repair in the slicer): {c}.', ifcExtent: 'Extent', ifcCrs: 'Coordinate reference',
     ifcTarget: 'CRS of the file', ifcTargetSame: 'same as terrain', ifcObjects: 'Include roads, excavations and blocks',
     ifcTargetNote: 'Points are converted and written as absolute coordinates.',
     ifcExportAction: 'Export', cancel: 'Cancel', msgIfcExported: 'IFC file downloaded.',
@@ -13823,20 +14094,70 @@ function isRectSelectActive() { return rectSelectActive; }
 function getExportRect() { return exportRect; }
 function getExportGeometry() { return exportGeometry; }
 
-/* Format im Export-Fenster: IFC, DXF-Lageplan oder DXF 3D; was nur zu einem Format gehört, wird ein- und ausgeblendet */
+/* Format im Export-Fenster: IFC, DXF-Lageplan, DXF 3D oder STL; was nur zu einem Format gehört, wird ein- und ausgeblendet */
 function exportFormat() {
   const el = document.getElementById('ifc-format');
-  return el && (el.value === 'dxf2d' || el.value === 'dxf3d') ? el.value : 'ifc';
+  const v = el && el.value;
+  return v === 'dxf2d' || v === 'dxf3d' || v === 'stl' ? v : 'ifc';
 }
 
 function updateExportFormatUi() {
-  const dxf = exportFormat() !== 'ifc';
-  document.getElementById('dxf-contour-row').style.display = exportFormat() === 'dxf2d' ? '' : 'none';
-  document.getElementById('dxf-note').style.display = dxf ? '' : 'none';
-  document.getElementById('ifc-coords-note').style.display = dxf ? 'none' : '';
+  const format = exportFormat(), stl = format === 'stl', dxf = format === 'dxf2d' || format === 'dxf3d';
+  const show = function (id, on) { document.getElementById(id).style.display = on ? '' : 'none'; };
+  const def = TERRAIN ? crsGeoDefinition(TERRAIN.epsg) : null;
+  show('dxf-contour-row', format === 'dxf2d');
+  show('dxf-note', dxf);
+  show('stl-rows', stl);
+  show('ifc-crs-row', !stl);
+  show('ifc-target-row', !stl && !!def && !def.merc);
+  show('ifc-target-note', !stl);
+  show('ifc-coords-row', !stl);
+  show('ifc-coords-note', format === 'ifc');
+  show('ifc-objects-row', !stl);
   const local = document.getElementById('ifc-coords-local');
   if (local) local.textContent = T(dxf ? 'expLocalDxf' : 'ifcCoordsLocal');
   document.getElementById('ifc-error').textContent = '';
+  if (stl) updateStlFields();
+}
+
+/* STL: Maßstab und Modellgröße hängen zusammen; die zuletzt eingegebene Angabe gilt, die andere folgt dem Rechteck */
+let stlBy = 'width';
+
+function numberOf(id) { return parseFloat(String(document.getElementById(id).value).replace(',', '.')); }
+
+function stlSpec() { return { by: stlBy, value: numberOf(stlBy === 'scale' ? 'stl-scale' : 'stl-width') }; }
+
+function stlFill(text, values) {
+  return Object.keys(values).reduce(function (out, k) { return out.replace('{' + k + '}', values[k]); }, text);
+}
+
+function updateStlFields(changed) {
+  if (changed) stlBy = changed;
+  const note = document.getElementById('stl-note');
+  if (!exportRect || !TERRAIN) return;
+  let r;
+  try { r = stlRect(exportRect); } catch (e) { note.textContent = T(e.message); return; }
+  const n = stlScale(r, stlSpec());
+  const other = document.getElementById(stlBy === 'scale' ? 'stl-width' : 'stl-scale');
+  if (!(n > 0)) { other.value = ''; note.textContent = T('stlBadScale'); return; }
+  const w = (r.u1 - r.u0) * 1000 / n, d = (r.v1 - r.v0) * 1000 / n;
+  other.value = String(Math.round(stlBy === 'scale' ? Math.max(w, d) : n));
+  note.textContent = stlFill(T('stlNote'), { x: Math.round(w), y: Math.round(d) });
+}
+
+function runStlExport(r) {
+  let res;
+  try {
+    res = buildStl(r, { scale: stlSpec(), base: numberOf('stl-base'), rings: lastGmlRings });
+  } catch (err) {
+    throw new Error(T(err.message));                          // Schlüssel (stlOutside ...), sonst bleibt der Text
+  }
+  downloadText(res.data, 'quick-site-design-1-' + Math.round(res.scale) + '.stl', 'model/stl');
+  let text = stlFill(T('msgStlExported'), { x: Math.round(res.size[0]), y: Math.round(res.size[1]), z: Math.round(res.size[2]), n: Math.round(res.scale), b: res.buildings });
+  if (res.cut) text += ' ' + stlFill(T('stlCut'), { c: res.cut });
+  if (res.floating) text += ' ' + stlFill(T('stlFloating'), { c: res.floating });
+  if (res.open) text += ' ' + stlFill(T('stlOpen'), { c: res.open });
+  setStatus(text);
 }
 
 function runDxfExport(r, options) {
@@ -13854,6 +14175,11 @@ function runIfcExport() {
     const modeEl = document.getElementById('ifc-coords');
     const objEl = document.getElementById('ifc-objects'), r = exportRect;
     const targetEl = document.getElementById('ifc-target');
+    if (exportFormat() === 'stl') {
+      runStlExport(r);
+      errEl.textContent = '';
+      return;
+    }
     if (exportFormat() !== 'ifc') {
       runDxfExport(r, { coords: modeEl && modeEl.value === 'local' ? 'local' : 'abs', targetEpsg: targetEl && targetEl.value ? parseInt(targetEl.value, 10) : 0,
                         withObjects: !!(objEl && objEl.checked) });
@@ -14501,6 +14827,8 @@ function initUI() {
   document.getElementById('ifc-clear').addEventListener('click', removeIfc);
   document.getElementById('ifc-element-close').addEventListener('click', hideIfcElement);
   document.getElementById('ifc-format').addEventListener('change', updateExportFormatUi);
+  document.getElementById('stl-scale').addEventListener('input', function () { updateStlFields('scale'); });
+  document.getElementById('stl-width').addEventListener('input', function () { updateStlFields('width'); });
   document.getElementById('tut-ok').addEventListener('click', closeTutorial);
   document.getElementById('tut-de').addEventListener('click', function () { setLanguage('de'); });
   document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });

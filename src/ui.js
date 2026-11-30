@@ -104,7 +104,7 @@ const STRINGS = {
     helpS6T: '6. Mengen und Prüfungen',
     helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
     helpS7T: '7. Karte und Export',
-    helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- Export: In der Draufsicht ein Rechteck aufziehen, dann Format wählen: IFC, DXF-Lageplan (mit Höhenlinien) oder DXF 3D; Gelände, Gebäude und auf Wunsch die Bausteine, auch in einem anderen Koordinatensystem. Ein geladenes IFC-Bauwerk ist nicht dabei.',
+    helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- Export: In der Draufsicht ein Rechteck aufziehen, dann Format wählen: IFC, DXF-Lageplan (mit Höhenlinien) oder DXF 3D; Gelände, Gebäude und auf Wunsch die Bausteine, auch in einem anderen Koordinatensystem. STL für den 3D-Druck: nur Gelände und Gebäude, Maßstab oder Modellgröße eingeben. Ein geladenes IFC-Bauwerk ist nicht dabei.',
     helpS8T: 'Tastatur',
     helpS8B: '- Esc: abbrechen und Auswahl aufheben.\n- Leertaste: Straße oder Baugrube abschließen.\n- Entf oder Rücktaste: ausgewählte Objekte löschen (nicht beim Tippen in Feldern).',
     addrPlaceholder: 'Wo ist deine Baustelle?',
@@ -177,10 +177,10 @@ const STRINGS = {
     rulerDone: 'Messung beendet · ein Klick beginnt eine neue · Esc beendet das Messen',
     rulerTitle: 'Messen', rulerPts: 'Punkte', rulerH: 'Horizontal', rulerS: 'Schräg (im Raum)', rulerDz: 'Höhenunterschied',
     rulerSlope: 'Gefälle', rulerZ0: 'Höhe Start', rulerZ1: 'Höhe Ende', rulerNew: 'Neu messen', rulerClose: 'Beenden',
-    tIfc: 'Export', tIfcHint: 'Rechteck aufziehen, Gelände, Gebäude und Bausteine als IFC oder DXF', ifcExportHint: 'Rechteck auf dem Gelände ziehen. Esc bricht ab.',
+    tIfc: 'Export', tIfcHint: 'Rechteck aufziehen und als IFC, DXF oder STL (3D-Druck) speichern', ifcExportHint: 'Rechteck auf dem Gelände ziehen. Esc bricht ab.',
     ifcCoords: 'Koordinaten', ifcCoordsAbs: 'absolut im Bezugssystem', ifcCoordsLocal: 'lokal (mit IfcMapConversion)',
     ifcCoordsNote: 'Absolut: Rechtswert, Hochwert und Höhe stehen direkt im Modell. Lokal: kleine Zahlen, die Lage steckt in der Georeferenz (IfcMapConversion).',
-    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D-Modell)', expDxf2d: 'DXF Lageplan (2D)', expDxf3d: 'DXF 3D-Modell', expContour: 'Höhenlinien alle (m)', expContourBad: 'Abstand der Höhenlinien zwischen 0,1 und 20 m wählen.', expDxfNote: 'DXF (AutoCAD R12), Einheit Meter, je Art ein Layer.', expLocalDxf: 'lokal (Nullpunkt Nordwestecke)', msgDxfExported: 'DXF exportiert.', ifcExtent: 'Ausdehnung', ifcCrs: 'Koordinatenbezug',
+    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D-Modell)', expDxf2d: 'DXF Lageplan (2D)', expDxf3d: 'DXF 3D-Modell', expContour: 'Höhenlinien alle (m)', expContourBad: 'Abstand der Höhenlinien zwischen 0,1 und 20 m wählen.', expDxfNote: 'DXF (AutoCAD R12), Einheit Meter, je Art ein Layer.', expLocalDxf: 'lokal (Nullpunkt Nordwestecke)', msgDxfExported: 'DXF exportiert.', expStl: 'STL für 3D-Druck', stlScaleLabel: 'Maßstab 1:', stlWidth: 'Längste Seite (mm)', stlBase: 'Sockel (mm)', stlNote: 'Modell {x} × {y} mm. Nur Gelände und Gebäude, ohne Überhöhung.', stlOutside: 'Das Rechteck muss im Gelände liegen (gedreht: vollständig).', stlBadScale: 'Maßstab so wählen, dass die längste Seite 10 bis 5000 mm misst.', stlBadBase: 'Sockel zwischen 0,5 und 100 mm wählen.', msgStlExported: 'STL exportiert: {x} × {y} × {z} mm, Maßstab 1:{n}, Gebäude: {b}.', stlCut: 'Am Rand angeschnitten und weggelassen: {c}.', stlFloating: 'Nicht auf dem Gelände (im Slicer prüfen): {c}.', stlOpen: 'Nicht geschlossen (im Slicer reparieren): {c}.', ifcExtent: 'Ausdehnung', ifcCrs: 'Koordinatenbezug',
     ifcTarget: 'Bezugssystem der Datei', ifcTargetSame: 'wie Gelände', ifcObjects: 'Straßen, Baugruben und Bausteine mitnehmen',
     ifcTargetNote: 'Die Punkte werden umgerechnet und absolut geschrieben.',
     ifcExportAction: 'Exportieren', cancel: 'Abbrechen', msgIfcExported: 'IFC-Datei heruntergeladen.',
@@ -313,7 +313,7 @@ const STRINGS = {
     helpS6T: '6. Quantities and checks',
     helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
     helpS7T: '7. Map and export',
-    helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- Export: drag a rectangle in the top view, then choose the format: IFC, DXF site plan (with contour lines) or DXF 3D; terrain, buildings and optionally the blocks, also in another coordinate system. A loaded IFC structure is not included.',
+    helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- Export: drag a rectangle in the top view, then choose the format: IFC, DXF site plan (with contour lines) or DXF 3D; terrain, buildings and optionally the blocks, also in another coordinate system. STL for 3D printing: terrain and buildings only, enter scale or model size. A loaded IFC structure is not included.',
     helpS8T: 'Keyboard',
     helpS8B: '- Esc: cancel and clear the selection.\n- Space: finish a road or excavation.\n- Delete or Backspace: delete selected objects (not while typing in fields).',
     addrPlaceholder: 'Where is your construction site?',
@@ -386,10 +386,10 @@ const STRINGS = {
     rulerDone: 'Measurement finished · a click starts a new one · Esc ends measuring',
     rulerTitle: 'Measure', rulerPts: 'Points', rulerH: 'Horizontal', rulerS: 'Slope distance (3D)', rulerDz: 'Height difference',
     rulerSlope: 'Slope', rulerZ0: 'Height start', rulerZ1: 'Height end', rulerNew: 'Measure again', rulerClose: 'End',
-    tIfc: 'Export', tIfcHint: 'Draw a rectangle, export terrain, buildings and blocks as IFC or DXF', ifcExportHint: 'Drag a rectangle over the terrain. Esc cancels.',
+    tIfc: 'Export', tIfcHint: 'Draw a rectangle and save it as IFC, DXF or STL (3D printing)', ifcExportHint: 'Drag a rectangle over the terrain. Esc cancels.',
     ifcCoords: 'Coordinates', ifcCoordsAbs: 'absolute in the CRS', ifcCoordsLocal: 'local (with IfcMapConversion)',
     ifcCoordsNote: 'Absolute: easting, northing and height are written directly into the model. Local: small numbers, the position is in the georeference (IfcMapConversion).',
-    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D model)', expDxf2d: 'DXF site plan (2D)', expDxf3d: 'DXF 3D model', expContour: 'Contours every (m)', expContourBad: 'Choose a contour interval between 0.1 and 20 m.', expDxfNote: 'DXF (AutoCAD R12), unit metres, one layer per kind.', expLocalDxf: 'local (origin at the northwest corner)', msgDxfExported: 'DXF exported.', ifcExtent: 'Extent', ifcCrs: 'Coordinate reference',
+    ifcPanelTitle: 'Export', expFormat: 'Format', expIfc: 'IFC (3D model)', expDxf2d: 'DXF site plan (2D)', expDxf3d: 'DXF 3D model', expContour: 'Contours every (m)', expContourBad: 'Choose a contour interval between 0.1 and 20 m.', expDxfNote: 'DXF (AutoCAD R12), unit metres, one layer per kind.', expLocalDxf: 'local (origin at the northwest corner)', msgDxfExported: 'DXF exported.', expStl: 'STL for 3D printing', stlScaleLabel: 'Scale 1:', stlWidth: 'Longest side (mm)', stlBase: 'Base (mm)', stlNote: 'Model {x} × {y} mm. Terrain and buildings only, no vertical exaggeration.', stlOutside: 'The rectangle must lie on the terrain (if rotated: completely).', stlBadScale: 'Choose a scale so that the longest side is 10 to 5000 mm.', stlBadBase: 'Choose a base between 0.5 and 100 mm.', msgStlExported: 'STL exported: {x} × {y} × {z} mm, scale 1:{n}, buildings: {b}.', stlCut: 'Cut by the edge and left out: {c}.', stlFloating: 'Not resting on the terrain (check in the slicer): {c}.', stlOpen: 'Not closed (repair in the slicer): {c}.', ifcExtent: 'Extent', ifcCrs: 'Coordinate reference',
     ifcTarget: 'CRS of the file', ifcTargetSame: 'same as terrain', ifcObjects: 'Include roads, excavations and blocks',
     ifcTargetNote: 'Points are converted and written as absolute coordinates.',
     ifcExportAction: 'Export', cancel: 'Cancel', msgIfcExported: 'IFC file downloaded.',
@@ -4429,20 +4429,70 @@ function isRectSelectActive() { return rectSelectActive; }
 function getExportRect() { return exportRect; }
 function getExportGeometry() { return exportGeometry; }
 
-/* Format im Export-Fenster: IFC, DXF-Lageplan oder DXF 3D; was nur zu einem Format gehört, wird ein- und ausgeblendet */
+/* Format im Export-Fenster: IFC, DXF-Lageplan, DXF 3D oder STL; was nur zu einem Format gehört, wird ein- und ausgeblendet */
 function exportFormat() {
   const el = document.getElementById('ifc-format');
-  return el && (el.value === 'dxf2d' || el.value === 'dxf3d') ? el.value : 'ifc';
+  const v = el && el.value;
+  return v === 'dxf2d' || v === 'dxf3d' || v === 'stl' ? v : 'ifc';
 }
 
 function updateExportFormatUi() {
-  const dxf = exportFormat() !== 'ifc';
-  document.getElementById('dxf-contour-row').style.display = exportFormat() === 'dxf2d' ? '' : 'none';
-  document.getElementById('dxf-note').style.display = dxf ? '' : 'none';
-  document.getElementById('ifc-coords-note').style.display = dxf ? 'none' : '';
+  const format = exportFormat(), stl = format === 'stl', dxf = format === 'dxf2d' || format === 'dxf3d';
+  const show = function (id, on) { document.getElementById(id).style.display = on ? '' : 'none'; };
+  const def = TERRAIN ? crsGeoDefinition(TERRAIN.epsg) : null;
+  show('dxf-contour-row', format === 'dxf2d');
+  show('dxf-note', dxf);
+  show('stl-rows', stl);
+  show('ifc-crs-row', !stl);
+  show('ifc-target-row', !stl && !!def && !def.merc);
+  show('ifc-target-note', !stl);
+  show('ifc-coords-row', !stl);
+  show('ifc-coords-note', format === 'ifc');
+  show('ifc-objects-row', !stl);
   const local = document.getElementById('ifc-coords-local');
   if (local) local.textContent = T(dxf ? 'expLocalDxf' : 'ifcCoordsLocal');
   document.getElementById('ifc-error').textContent = '';
+  if (stl) updateStlFields();
+}
+
+/* STL: Maßstab und Modellgröße hängen zusammen; die zuletzt eingegebene Angabe gilt, die andere folgt dem Rechteck */
+let stlBy = 'width';
+
+function numberOf(id) { return parseFloat(String(document.getElementById(id).value).replace(',', '.')); }
+
+function stlSpec() { return { by: stlBy, value: numberOf(stlBy === 'scale' ? 'stl-scale' : 'stl-width') }; }
+
+function stlFill(text, values) {
+  return Object.keys(values).reduce(function (out, k) { return out.replace('{' + k + '}', values[k]); }, text);
+}
+
+function updateStlFields(changed) {
+  if (changed) stlBy = changed;
+  const note = document.getElementById('stl-note');
+  if (!exportRect || !TERRAIN) return;
+  let r;
+  try { r = stlRect(exportRect); } catch (e) { note.textContent = T(e.message); return; }
+  const n = stlScale(r, stlSpec());
+  const other = document.getElementById(stlBy === 'scale' ? 'stl-width' : 'stl-scale');
+  if (!(n > 0)) { other.value = ''; note.textContent = T('stlBadScale'); return; }
+  const w = (r.u1 - r.u0) * 1000 / n, d = (r.v1 - r.v0) * 1000 / n;
+  other.value = String(Math.round(stlBy === 'scale' ? Math.max(w, d) : n));
+  note.textContent = stlFill(T('stlNote'), { x: Math.round(w), y: Math.round(d) });
+}
+
+function runStlExport(r) {
+  let res;
+  try {
+    res = buildStl(r, { scale: stlSpec(), base: numberOf('stl-base'), rings: lastGmlRings });
+  } catch (err) {
+    throw new Error(T(err.message));                          // Schlüssel (stlOutside ...), sonst bleibt der Text
+  }
+  downloadText(res.data, 'quick-site-design-1-' + Math.round(res.scale) + '.stl', 'model/stl');
+  let text = stlFill(T('msgStlExported'), { x: Math.round(res.size[0]), y: Math.round(res.size[1]), z: Math.round(res.size[2]), n: Math.round(res.scale), b: res.buildings });
+  if (res.cut) text += ' ' + stlFill(T('stlCut'), { c: res.cut });
+  if (res.floating) text += ' ' + stlFill(T('stlFloating'), { c: res.floating });
+  if (res.open) text += ' ' + stlFill(T('stlOpen'), { c: res.open });
+  setStatus(text);
 }
 
 function runDxfExport(r, options) {
@@ -4460,6 +4510,11 @@ function runIfcExport() {
     const modeEl = document.getElementById('ifc-coords');
     const objEl = document.getElementById('ifc-objects'), r = exportRect;
     const targetEl = document.getElementById('ifc-target');
+    if (exportFormat() === 'stl') {
+      runStlExport(r);
+      errEl.textContent = '';
+      return;
+    }
     if (exportFormat() !== 'ifc') {
       runDxfExport(r, { coords: modeEl && modeEl.value === 'local' ? 'local' : 'abs', targetEpsg: targetEl && targetEl.value ? parseInt(targetEl.value, 10) : 0,
                         withObjects: !!(objEl && objEl.checked) });
@@ -5107,6 +5162,8 @@ function initUI() {
   document.getElementById('ifc-clear').addEventListener('click', removeIfc);
   document.getElementById('ifc-element-close').addEventListener('click', hideIfcElement);
   document.getElementById('ifc-format').addEventListener('change', updateExportFormatUi);
+  document.getElementById('stl-scale').addEventListener('input', function () { updateStlFields('scale'); });
+  document.getElementById('stl-width').addEventListener('input', function () { updateStlFields('width'); });
   document.getElementById('tut-ok').addEventListener('click', closeTutorial);
   document.getElementById('tut-de').addEventListener('click', function () { setLanguage('de'); });
   document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });
@@ -5348,7 +5405,7 @@ if (typeof module !== 'undefined' && module.exports) {
     showIfcPanel: showIfcPanel,
     hideIfcPanel: hideIfcPanel,
     isIfcPanelOpen: isIfcPanelOpen,
-    runIfcExport: runIfcExport,
+    runIfcExport: runIfcExport, updateStlFields: updateStlFields,
     downloadText: downloadText,
     isRectSelectActive: isRectSelectActive,
     getExportRect: getExportRect,

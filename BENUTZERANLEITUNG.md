@@ -17,7 +17,7 @@ Seite, ist die Planung weg.
 5. [Container, Krane, Baustraße, Baugrube im Einzelnen](#5-die-bausteine-im-einzelnen)
 6. [Mengen und Prüfungen](#6-mengen-und-prüfungen)
 7. [Karte (OpenStreetMap)](#7-karte-openstreetmap)
-8. [IFC-Import und Export (IFC, DXF)](#8-ifc-import-und-export-ifc-dxf)
+8. [IFC-Import und Export (IFC, DXF, STL)](#8-ifc-import-und-export-ifc-dxf-stl)
 9. [Tastatur](#9-tastatur)
 10. [Grenzen und Hinweise](#10-grenzen-und-hinweise)
 11. [Wenn etwas nicht klappt](#11-wenn-etwas-nicht-klappt)
@@ -298,7 +298,7 @@ Gelände. Er ist **standardmäßig aus**. Beim Einschalten lädt dein Browser Ka
 
 ---
 
-## 8. IFC-Import und Export (IFC, DXF)
+## 8. IFC-Import und Export (IFC, DXF, STL)
 
 ### Bauwerk als IFC einlesen
 
@@ -338,16 +338,16 @@ Dateien ohne Georeferenz gelten im System der anderen. Dateien in einem anderen 
 
 **Alles anzeigen** (im Fenster **Bauteil** und in der Zeile **Bauwerk · IFC**) zeigt wieder alles. **Schließen** lässt den Zustand stehen; **Esc** zeigt erst alles und schließt beim zweiten Mal das Fenster.
 
-### Export als IFC oder DXF
+### Export als IFC, DXF oder STL
 
-Die Karte **Export** (unten bei den Bausteinen) gibt **Gelände und Gebäude** als IFC- oder DXF-Datei aus,
+Die Karte **Export** (unten bei den Bausteinen) gibt **Gelände und Gebäude** als IFC-, DXF- oder STL-Datei aus,
 auf Wunsch mit **Straßen, Baugruben, Kranen und Containern** (Häkchen im Fenster, Voreinstellung an;
 jeder Baustein ist ein eigenes Bauteil). Die Teile tragen **Farben**: Bausteine wie in der Anwendung (gelber Kran, bunte Container, grauer Asphalt, braune Böschung), Gelände grün-braun, Gebäude hellgrau. Gebäude, die über den Rand des Rechtecks ragen, werden dort glatt und gerade abgeschnitten (offene Schnittfläche, kein Deckel). Das Gelände wird nicht ausgeschnitten: eine Baugrube liegt
 unter der Geländefläche.
 
 1. Auf **Export** klicken. Die Ansicht wechselt in die Draufsicht.
 2. Auf dem Gelände ein **Rechteck aufziehen**. Zoomen ist währenddessen möglich. Die Ansicht geht in die Draufsicht, **dreht sich aber nicht nach Norden**, und das Rechteck richtet sich nach dem Bildschirm: Ist die Ansicht gedreht, ist es gegen Norden gedreht, und der Export schneidet genau diese gedrehte Fläche aus (Gelände, Gebäude, Bausteine). Die Koordinaten in der Datei bleiben im Bezugssystem, nur der Ausschnitt ist gedreht; „Ausdehnung“ nennt die Kantenlängen des Rechtecks.
-3. Im Fenster **Export** erscheinen **Format** (IFC, DXF Lageplan oder DXF 3D), Ausdehnung und Koordinatenbezug. Unter **Koordinaten**
+3. Im Fenster **Export** erscheinen **Format** (IFC, DXF Lageplan, DXF 3D oder STL), Ausdehnung und Koordinatenbezug. Unter **Koordinaten**
    wählst du, wie die Lage in die Datei kommt: **absolut im Bezugssystem** (Voreinstellung:
    Rechtswert, Hochwert und Höhe ü. NHN stehen direkt im Modell, sichtbar in jedem Programm)
    oder **lokal** (kleine Zahlen ab der Nordwestecke, die Lage steckt in der Georeferenz
@@ -368,6 +368,18 @@ DXF (AutoCAD R12) in Metern, mit denselben Koordinaten wie beim IFC, je Art ein 
 - **DXF 3D-Modell:** Gelände, Gebäude und Bausteine als Dreiecksflächen. Große Ausschnitte werden beim Gelände ausgedünnt (höchstens rund 120 000 Dreiecke); die Datei kann trotzdem einige zehn MB groß sein.
 
 Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäudedaten. Ein geladenes IFC-Bauwerk ist in keinem Format enthalten.
+
+#### STL für den 3D-Druck
+
+**STL für 3D-Druck** enthält **nur Gelände und Gebäude**, keine Bausteine. Die Datei ist in Millimetern, maßstäblich und ohne Überhöhung.
+
+- **Maßstab 1:** oder **Längste Seite (mm)** eingeben; das jeweils andere Feld rechnet mit. Darunter steht die Modellgröße. Die längste Seite darf 10 bis 5000 mm messen.
+- **Sockel (mm):** Dicke unter dem tiefsten Geländepunkt (Voreinstellung 3 mm).
+- Das Gelände ist ein geschlossener Körper. Jedes Gebäude ist ein eigener geschlossener Körper, der etwas in das Gelände eintaucht; steht es bis zu 3 m über dem Gelände, wird es bis dorthin verlängert. Der Slicer vereinigt die Körper.
+- Gebäude, die über den Rand des Rechtecks ragen, werden **weggelassen**; die Meldung nennt die Anzahl, ebenso Teile, die nicht auf dem Gelände aufliegen oder nicht geschlossen sind.
+- Ein gedrehtes Rechteck muss vollständig im Gelände liegen.
+- Sehr kleine Teile werden beim Maßstab dünner als die Druckdüse (bei 1:1000 ist 1 m nur 1 mm). Vor dem Drucken im Slicer ansehen.
+- **Brücken** kommen nur mit, wenn sie in den Gebäudedaten stehen (oft als flache Fahrbahnplatte). Liegen sie bis 3 m über dem Gelände, wird die Unterseite bis auf dessen Höhe an den Ecken gezogen. Höhere oder weit gespannte Brücken bleiben frei und brauchen im Slicer Stützen. Ein IFC-Bauwerk wird nicht exportiert.
 
 ---
 

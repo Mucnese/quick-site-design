@@ -2809,6 +2809,15 @@ function parseCityGML(text) {
         for (let k = 0; k < inner.length; k++) roofOf.set(inner[k], kind[1]);
       }
     });
+    // Zu welchem Gebäude eine Fläche gehört (für geschlossene Körper beim STL-Export); Bauteile gehen vor
+    const bodyOf = new Map();
+    ['Building', 'BuildingPart'].forEach(function (name) {
+      const solids = doc.getElementsByTagNameNS('*', name);
+      for (let i = 0; i < solids.length; i++) {
+        const inner = solids[i].getElementsByTagNameNS('*', 'Polygon'), body = {};
+        for (let k = 0; k < inner.length; k++) bodyOf.set(inner[k], body);
+      }
+    });
     for (let i = 0; i < polygons.length; i++) {
       const ext = polygons[i].getElementsByTagNameNS('*', 'exterior')[0];
       const ring = readRing(ext || polygons[i]);
@@ -2821,6 +2830,7 @@ function parseCityGML(text) {
       }
       if (holes.length) ring.holes = holes;
       if (roofOf.has(polygons[i])) ring.roof = roofOf.get(polygons[i]);
+      if (bodyOf.has(polygons[i])) ring.body = bodyOf.get(polygons[i]);
       rings.push(ring);
     }
   } else {
@@ -2927,6 +2937,7 @@ function parseCityJSON(text) {
         }
         return flat;
       };
+      const body = {};
       surfaces.forEach(function (surf) {
         const flat = coords(surf.rings[0]);
         if (!flat) return;
@@ -2934,6 +2945,7 @@ function parseCityJSON(text) {
         if (holes.length) flat.holes = holes;
         const kind = sem.surfaces && sem.surfaces[surf.sem];
         if (kind && (kind.type === 'RoofSurface' || kind.type === 'WallSurface')) flat.roof = kind.type === 'RoofSurface';
+        flat.body = body;
         rings.push(flat);
       });
     });
@@ -3007,6 +3019,7 @@ function reprojectRings(rings, src, dst, originE, originN) {
     const out = move(ring);
     if (ring.holes) out.holes = ring.holes.map(move);
     if (ring.roof !== undefined) out.roof = ring.roof;
+    if (ring.body) out.body = ring.body;
     return out;
   });
 }
@@ -3090,7 +3103,7 @@ function triangulateBuildingRings(rings) {
     const holes = ring.holes ? ring.holes.map(local).filter(function (h) { return h.length >= 3; }) : [];
     triangulateFace(pts, holes).forEach(function (f) {
       const isRoof = ring.roof !== undefined ? ring.roof : Math.abs(triNormal(f[0], f[1], f[2])[1]) > 0.55;
-      triangles.push({ a: f[0], b: f[1], c: f[2], isRoof: isRoof });
+      triangles.push({ a: f[0], b: f[1], c: f[2], isRoof: isRoof, body: ring.body });
     });
     used++;
   }
@@ -3934,6 +3947,7 @@ function footprintRings(set, opts) {
       else top = ground + hv;
       if (!isFinite(top) || !isFinite(hv) || top - ground < 0.5) { top = ground + fallback; noHeight++; }
       const E = function (p, y) { return [p.x + t.originE, t.originN - p.z, y]; };
+      const first = rings.length, body = {};
       const wall = function (a, b) {
         const A = E(a, ground), B = E(b, ground), C = E(b, top), D = E(a, top);
         rings.push([A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]]);
@@ -3945,6 +3959,7 @@ function footprintRings(set, opts) {
         const a = E(pts[tri[0]], top), b = E(pts[tri[1]], top), c = E(pts[tri[2]], top);
         rings.push([a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]]);
       });
+      for (let i = first; i < rings.length; i++) rings[i].body = body;
       used++;
     });
   });
@@ -7552,6 +7567,255 @@ function buildDxf(rect, opts) {
 }
 
 /* =========================================================
+   STL-Export für den 3D-Druck (binär, Einheit mm, Z nach oben)
+   Nur Gelände und Gebäude. Das Gelände wird ein geschlossener Körper mit Sockel; jedes Gebäude ist ein eigener
+   geschlossener Körper, der etwas in das Gelände eintaucht (Slicer vereinigen überlappende Körper).
+   Maßstäblich ohne Überhöhung.
+   ========================================================= */
+const STL_GRID = 400;                     // höchstens so viele Geländezellen je Seite
+const STL_SINK_MM = 0.2;                  // so tief tauchen Gebäude ins Gelände ein (im Modell)
+const STL_MAX_GAP = 3;                    // m: bis zu diesem Abstand wird ein Gebäude auf das Gelände verlängert, darüber gilt es als schwebend
+
+/* Rechteck im Gelände; ein achsenparalleles wird auf das Gelände begrenzt, ein gedrehtes muss ganz darin liegen */
+function stlRect(rect) {
+  const t = TERRAIN;
+  if (!t) throw new Error('Bitte zuerst ein Geländemodell laden.');
+  const ux = rect.ux === undefined ? 1 : rect.ux, uz = rect.uz || 0;
+  let u0 = rect.u0, u1 = rect.u1, v0 = rect.v0, v1 = rect.v1;
+  if (u0 === undefined) { u0 = rect.minX; u1 = rect.maxX; v0 = rect.minZ; v1 = rect.maxZ; }
+  const hw = t.w / 2, hd = t.d / 2;
+  if (Math.abs(uz) < 1e-6 && ux > 0) {
+    u0 = Math.max(u0, -hw); u1 = Math.min(u1, hw); v0 = Math.max(v0, -hd); v1 = Math.min(v1, hd);
+  }
+  const r = { ux: ux, uz: uz, u0: u0, u1: u1, v0: v0, v1: v1 };
+  if (!(u1 - u0 > 1) || !(v1 - v0 > 1)) throw new Error('stlOutside');
+  const inside = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].every(function (c) {
+    const x = c[0] * ux - c[1] * uz, z = c[0] * uz + c[1] * ux;
+    return Math.abs(x) <= hw + 0.5 && Math.abs(z) <= hd + 0.5;
+  });
+  if (!inside) throw new Error('stlOutside');
+  return r;
+}
+
+/* Maßstabszahl N (1:N) aus der Vorgabe: { by: 'scale', value: N } oder { by: 'width', value: längste Seite in mm } */
+function stlScale(rect, spec) {
+  const long = Math.max(rect.u1 - rect.u0, rect.v1 - rect.v0);
+  const v = spec && Number(spec.value);
+  if (!(v > 0)) return NaN;
+  return spec.by === 'scale' ? v : long * 1000 / v;
+}
+
+/* Dreiecke je Gebäude: nach ring.body, sonst nach gemeinsamen Eckpunkten */
+function stlBodies(triangles) {
+  const byBody = new Map(), loose = [];
+  triangles.forEach(function (tri) {
+    if (!tri.body) { loose.push(tri); return; }
+    if (!byBody.has(tri.body)) byBody.set(tri.body, []);
+    byBody.get(tri.body).push(tri);
+  });
+  const out = Array.from(byBody.values());
+  if (loose.length) {
+    const parent = new Map();
+    const find = function (k) { while (parent.get(k) !== k) { parent.set(k, parent.get(parent.get(k))); k = parent.get(k); } return k; };
+    const keys = loose.map(function (tri) {
+      const ks = [tri.a, tri.b, tri.c].map(function (p) { const k = stlKey(p); if (!parent.has(k)) parent.set(k, k); return k; });
+      parent.set(find(ks[1]), find(ks[0])); parent.set(find(ks[2]), find(ks[0]));
+      return ks[0];
+    });
+    const groups = new Map();
+    loose.forEach(function (tri, i) { const g = find(keys[i]); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(tri); });
+    groups.forEach(function (g) { out.push(g); });
+  }
+  return out;
+}
+
+function stlKey(p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000) + ',' + Math.round(p[2] * 1000); }
+
+/* Einen Gebäudekörper druckbar machen: Eckpunkte verschweißen, fehlenden Boden schließen, alle Flächen nach außen wenden.
+   Liefert { verts: [[x, y, z]], faces: [[i, j, k]], closed } */
+function stlSolid(triangles) {
+  const ids = new Map(), verts = [], faces = [];
+  const id = function (p) {
+    const k = stlKey(p);
+    if (!ids.has(k)) { ids.set(k, verts.length); verts.push([p[0], p[1], p[2]]); }
+    return ids.get(k);
+  };
+  triangles.forEach(function (tri) {
+    const f = [id(tri.a), id(tri.b), id(tri.c)];
+    if (f[0] !== f[1] && f[1] !== f[2] && f[0] !== f[2]) faces.push(f);
+  });
+  const edgeKey = function (a, b) { return a < b ? a + ';' + b : b + ';' + a; };
+  const edgeMap = function () {
+    const m = new Map();
+    faces.forEach(function (f, i) {
+      for (let k = 0; k < 3; k++) {
+        const key = edgeKey(f[k], f[(k + 1) % 3]);
+        if (!m.has(key)) m.set(key, []);
+        m.get(key).push(i);
+      }
+    });
+    return m;
+  };
+
+  // Offene Kanten zu waagerechten Schleifen verbinden und zudecken (2D-Gebäude haben keinen Boden)
+  const next = new Map();
+  edgeMap().forEach(function (list, key) {
+    if (list.length !== 1) return;
+    const ab = key.split(';').map(Number);
+    [[ab[0], ab[1]], [ab[1], ab[0]]].forEach(function (e) { if (!next.has(e[0])) next.set(e[0], []); next.get(e[0]).push(e[1]); });
+  });
+  const used = new Set();
+  next.forEach(function (targets, start) {
+    targets.forEach(function (second) {
+      if (used.has(edgeKey(start, second))) return;
+      const loop = [start];
+      let prev = start, cur = second;
+      used.add(edgeKey(start, second));
+      while (cur !== start) {
+        loop.push(cur);
+        const step = (next.get(cur) || []).find(function (n) { return n !== prev && !used.has(edgeKey(cur, n)); });
+        if (step === undefined) return;
+        used.add(edgeKey(cur, step));
+        prev = cur; cur = step;
+      }
+      const ys = loop.map(function (i) { return verts[i][1]; });
+      if (loop.length < 3 || Math.max.apply(null, ys) - Math.min.apply(null, ys) > 0.05) return;
+      const pts = loop.map(function (i) { const p = verts[i].slice(); p.vertex = i; return p; });
+      triangulateFace(pts, []).forEach(function (f) { faces.push([f[0].vertex, f[1].vertex, f[2].vertex]); });
+    });
+  });
+
+  // Umlaufsinn angleichen (LOD2-Wände sind uneinheitlich gewickelt), dann nach außen wenden
+  const edges = edgeMap();
+  const done = new Array(faces.length).fill(false);
+  const has = function (f, a, b) { return (f[0] === a && f[1] === b) || (f[1] === a && f[2] === b) || (f[2] === a && f[0] === b); };
+  for (let start = 0; start < faces.length; start++) {
+    if (done[start]) continue;
+    done[start] = true;
+    const part = [start];
+    for (let q = 0; q < part.length; q++) {
+      const f = faces[part[q]];
+      for (let k = 0; k < 3; k++) {
+        const a = f[k], b = f[(k + 1) % 3], list = edges.get(edgeKey(a, b));
+        if (list.length !== 2) continue;
+        const other = list[0] === part[q] ? list[1] : list[0];
+        if (done[other]) continue;
+        if (has(faces[other], a, b)) faces[other] = [faces[other][0], faces[other][2], faces[other][1]];
+        done[other] = true;
+        part.push(other);
+      }
+    }
+    let volume = 0;
+    const o = verts[faces[start][0]];
+    part.forEach(function (i) {
+      const p = faces[i].map(function (v) { return [verts[v][0] - o[0], verts[v][1] - o[1], verts[v][2] - o[2]]; });
+      volume += p[0][0] * (p[1][1] * p[2][2] - p[1][2] * p[2][1]) - p[0][1] * (p[1][0] * p[2][2] - p[1][2] * p[2][0]) +
+                p[0][2] * (p[1][0] * p[2][1] - p[1][1] * p[2][0]);
+    });
+    if (volume < 0) part.forEach(function (i) { faces[i] = [faces[i][0], faces[i][2], faces[i][1]]; });
+  }
+  let closed = true;
+  edges.forEach(function (list) { if (list.length < 2 || list.length % 2) closed = false; });
+  return { verts: verts, faces: faces, closed: closed };
+}
+
+/* opts: { scale: { by, value }, base: Sockeldicke in mm unter dem tiefsten Geländepunkt, rings }
+   Liefert { data: ArrayBuffer, scale: N, size: [X, Y, Z] in mm, buildings, cut, floating, open, triangles } */
+function buildStl(rect, opts) {
+  const r = stlRect(rect);
+  const n = stlScale(r, opts.scale);
+  const mm = 1000 / n;                                              // mm im Modell je Meter in der Natur
+  const w = r.u1 - r.u0, d = r.v1 - r.v0;
+  if (!(mm > 0) || !(Math.max(w, d) * mm >= 10 && Math.max(w, d) * mm <= 5000)) throw new Error('stlBadScale');
+  const base = Number(opts.base);
+  if (!(base >= 0.5 && base <= 100)) throw new Error('stlBadBase');
+
+  // Raster in Rechteckkoordinaten: i nach rechts, j nach oben (am Bildschirm)
+  const step = Math.max(TERRAIN.cell || 1, Math.max(w, d) / STL_GRID);
+  const nx = Math.max(2, Math.ceil(w / step) + 1), ny = Math.max(2, Math.ceil(d / step) + 1);
+  const heights = new Float64Array(nx * ny);
+  let low = Infinity, high = -Infinity;
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const u = r.u0 + w * i / (nx - 1), v = r.v1 - d * j / (ny - 1);
+      const h = getHeightAt(u * r.ux - v * r.uz, u * r.uz + v * r.ux);
+      heights[j * nx + i] = h;
+      low = Math.min(low, h); high = Math.max(high, h);
+    }
+  }
+  const zOf = function (h) { return base + (h - low) * mm; };
+  const top = function (i, j) { return [w * mm * i / (nx - 1), d * mm * j / (ny - 1), zOf(heights[j * nx + i])]; };
+  const tris = [];
+  for (let j = 0; j + 1 < ny; j++) {
+    for (let i = 0; i + 1 < nx; i++) {
+      const a = top(i, j), b = top(i + 1, j), c = top(i + 1, j + 1), e = top(i, j + 1);
+      tris.push([a, b, c], [a, c, e]);
+    }
+  }
+  // Seitenwände und Boden entlang des Randes, gegen den Uhrzeigersinn von oben
+  const edge = [];
+  for (let i = 0; i < nx - 1; i++) edge.push(top(i, 0));
+  for (let j = 0; j < ny - 1; j++) edge.push(top(nx - 1, j));
+  for (let i = nx - 1; i > 0; i--) edge.push(top(i, ny - 1));
+  for (let j = ny - 1; j > 0; j--) edge.push(top(0, j));
+  const middle = [w * mm / 2, d * mm / 2, 0];
+  edge.forEach(function (p, k) {
+    const q = edge[(k + 1) % edge.length], p0 = [p[0], p[1], 0], q0 = [q[0], q[1], 0];
+    tris.push([p0, q0, q], [p0, q, p], [middle, q0, p0]);
+  });
+
+  // Höhe der gedruckten Geländefläche (m über TERRAIN.zmin) an einem Punkt in Rechteckkoordinaten
+  const ground = function (u, v) {
+    const fi = Math.min(Math.max((u - r.u0) / w * (nx - 1), 0), nx - 1.000001), fj = Math.min(Math.max((r.v1 - v) / d * (ny - 1), 0), ny - 1.000001);
+    const i = Math.floor(fi), j = Math.floor(fj), a = fi - i, b = fj - j;
+    const h = function (di, dj) { return heights[(j + dj) * nx + i + di]; };
+    return a >= b ? h(0, 0) + (h(1, 0) - h(0, 0)) * a + (h(1, 1) - h(1, 0)) * b
+                  : h(0, 0) + (h(0, 1) - h(0, 0)) * b + (h(1, 1) - h(0, 1)) * a;
+  };
+
+  let buildings = 0, cut = 0, floating = 0, open = 0;
+  const all = opts.rings && opts.rings.length ? triangulateBuildingRings(opts.rings).triangles : [];
+  const toU = function (p) { return p[0] * r.ux + p[2] * r.uz; };
+  const toV = function (p) { return -p[0] * r.uz + p[2] * r.ux; };
+  const insideRect = function (p) { const u = toU(p), v = toV(p); return u >= r.u0 - 0.01 && u <= r.u1 + 0.01 && v >= r.v0 - 0.01 && v <= r.v1 + 0.01; };
+  stlBodies(all).forEach(function (list) {
+    let some = false, every = true;
+    list.forEach(function (tri) { [tri.a, tri.b, tri.c].forEach(function (p) { if (insideRect(p)) some = true; else every = false; }); });
+    if (!every) { if (some) cut++; return; }                       // angeschnittene Gebäude wären offene Körper
+    const solid = stlSolid(list);
+    if (!solid.faces.length) return;
+    const foot = Math.min.apply(null, solid.verts.map(function (p) { return p[1]; }));
+    const bottom = solid.verts.filter(function (p) { return p[1] <= foot + 0.05; });
+    const under = Math.min.apply(null, bottom.map(function (p) { return ground(toU(p), toV(p)); }));
+    if (foot - under > STL_MAX_GAP) floating++;
+    else {
+      const sunk = Math.min(foot, under - STL_SINK_MM / mm);
+      bottom.forEach(function (p) { p[1] = sunk; });
+    }
+    const out = solid.verts.map(function (p) { return [(toU(p) - r.u0) * mm, (r.v1 - toV(p)) * mm, Math.max(0, zOf(p[1]))]; });
+    solid.faces.forEach(function (f) { tris.push([out[f[0]], out[f[1]], out[f[2]]]); });
+    buildings++;
+    if (!solid.closed) open++;
+  });
+
+  let zmax = zOf(high);
+  const data = new ArrayBuffer(84 + tris.length * 50);
+  const view = new DataView(data);
+  const head = 'Quick-Site-Design EPSG:' + TERRAIN.epsg + ' 1:' + Math.round(n) + ' mm';
+  for (let i = 0; i < head.length && i < 80; i++) view.setUint8(i, head.charCodeAt(i) & 127);
+  view.setUint32(80, tris.length, true);
+  tris.forEach(function (t, k) {
+    const nrm = triNormal(t[0], t[1], t[2]);
+    let at = 84 + k * 50;
+    [nrm, t[0], t[1], t[2]].forEach(function (p) {
+      for (let c = 0; c < 3; c++) { view.setFloat32(at, p[c], true); at += 4; }
+    });
+    zmax = Math.max(zmax, t[0][2], t[1][2], t[2][2]);
+  });
+  return { data: data, scale: n, size: [w * mm, d * mm, zmax], buildings: buildings, cut: cut, floating: floating, open: open, triangles: tris.length };
+}
+
+/* =========================================================
    IFC-Import
    Ein Bauwerk als IFC-Datei auf dem Gelände platzieren. Gelesen wird mit
    web-ifc (lib/, MPL-2.0, erst beim ersten Import nachgeladen). web-ifc liefert
@@ -8506,6 +8770,7 @@ if (typeof module !== 'undefined' && module.exports) {
     ifcRemoveModel: ifcRemoveModel,
     axisDragParam: axisDragParam,
     ringDragAngle: ringDragAngle,
+    buildStl: buildStl, stlScale: stlScale, stlSolid: stlSolid,
     buildDxf: buildDxf, dxfWriter: dxfWriter, contourLines: contourLines, clipPolyline: clipPolyline, rectPlanes: rectPlanes,
     buildingWallLines: buildingWallLines, convexHull2d: convexHull2d,
     canonicalEpsg: canonicalEpsg,
