@@ -2,7 +2,7 @@
 
 # Quick-Site-Design
 
-*[Deutsche Fassung](README.md)* · *[User guide](USER-GUIDE.en.md)* ([PDF](docs/Quick-Site-Design_User-Guide.pdf)) · *[Project overview, German (PDF)](docs/Quick-Site-Design_Projektvorstellung.pdf)*
+*[Deutsche Fassung](README.md)* · *[User guide](USER-GUIDE.en.md)* ([PDF](docs/Quick-Site-Design_User-Guide.pdf))
 
 A tool for the early stage of construction site layout. The official terrain
 model of the site is loaded and populated with what actually goes on it: site

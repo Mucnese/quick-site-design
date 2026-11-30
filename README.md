@@ -2,7 +2,7 @@
 
 # Quick-Site-Design
 
-*[English version](README.en.md)* · *[Benutzeranleitung](BENUTZERANLEITUNG.md)* ([PDF](docs/Quick-Site-Design_Benutzeranleitung.pdf)) · *[Projektvorstellung (PDF)](docs/Quick-Site-Design_Projektvorstellung.pdf)*
+*[English version](README.en.md)* · *[Benutzeranleitung](BENUTZERANLEITUNG.md)* ([PDF](docs/Quick-Site-Design_Benutzeranleitung.pdf))
 
 Werkzeug für die frühe Phase der Baustelleneinrichtung. Das amtliche
 Geländemodell des Bauplatzes wird geladen und darauf gestellt, was wirklich

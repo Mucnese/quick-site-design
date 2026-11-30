@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-# Erzeugt die PDF-Dateien im Ordner docs: Projektvorstellung (aus projektvorstellung.html) und die
-# Benutzeranleitung auf Deutsch und Englisch (aus den Markdown-Dateien im Hauptordner).
+# Erzeugt im Ordner docs die Benutzeranleitung als PDF, deutsch und englisch, aus den Markdown-Dateien im Hauptordner.
 # Braucht nur Python und Google Chrome (zum Drucken), keine Pakete. Aufruf: python3 docs/make_pdfs.py
 # Der Umwandler versteht genau das Markdown, das die Anleitungen benutzen.
 import html
@@ -167,6 +166,5 @@ def guide(source, target, title, lang):
 
 
 if __name__ == '__main__':
-    to_pdf(DOCS / 'projektvorstellung.html', DOCS / 'Quick-Site-Design_Projektvorstellung.pdf')
     guide('BENUTZERANLEITUNG.md', 'Quick-Site-Design_Benutzeranleitung.pdf', 'Quick-Site-Design – Benutzeranleitung', 'de')
     guide('USER-GUIDE.en.md', 'Quick-Site-Design_User-Guide.pdf', 'Quick-Site-Design – User guide', 'en')
