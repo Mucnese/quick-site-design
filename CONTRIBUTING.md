@@ -26,7 +26,7 @@ Geodaten genügt der Name der Datenquelle.
 
 ### Code beitragen
 
-Das Projekt ist bewusst klein gehalten: eine HTML-Datei, vier Bibliotheken in `lib/`, kein Server, kein Framework.
+Das Projekt ist bewusst klein gehalten: eine HTML-Datei, fünf Bibliotheken in `lib/`, kein Server, kein Framework.
 
 1. Repository forken, Zweig anlegen.
 2. Änderungen in `src/` machen. **`index.html` nie von Hand ändern**, sie entsteht aus `src/`.
@@ -85,7 +85,7 @@ personal data or confidential planning data**; for geodata the name of the data 
 
 ### Contributing code
 
-The project is deliberately small: one HTML file, four libraries in `lib/`, no server, no framework.
+The project is deliberately small: one HTML file, five libraries in `lib/`, no server, no framework.
 
 1. Fork the repository and create a branch.
 2. Make changes in `src/`. **Never edit `index.html` by hand**; it is generated from `src/`.

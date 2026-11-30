@@ -2,7 +2,7 @@
 
 Copyright © 2026 Haoran Li · GNU GPL v3 oder später
 
-Kurzreferenz für die Weiterarbeit. Alles Weitere steht im Code.
+Kurzreferenz für die Weiterarbeit. Die verbindlichen Regeln und die Einzelheiten je Funktion stehen in [CLAUDE.md](CLAUDE.md).
 
 ---
 
@@ -12,7 +12,7 @@ Kurzreferenz für die Weiterarbeit. Alles Weitere steht im Code.
 
 | Datei | Inhalt |
 |---|---|
-| `src/shell_head.html` | HTML-Gerüst, komplettes CSS, CDN-Skripte |
+| `src/shell_head.html` | HTML-Gerüst, komplettes CSS, Einbindung von `lib/` |
 | `src/app.js` | Szene, Gelände, Bausteine, Geometrie, Objektverwaltung |
 | `src/ui.js` | Bedienoberfläche, Formulare, Dateiimport, Sprachen |
 | `src/boot.js` | Startsequenz und Renderschleife |
@@ -26,10 +26,10 @@ Beide Dateien liegen im Browser deshalb im selben Scope und teilen sich ihre
 Variablen (`scene`, `TERRAIN`, `objects`, `activeTool`, `SETTINGS`).
 
 **Bibliotheken** liegen lokal in `lib/`: three.js r128, OrbitControls r128,
-geotiff.js 2.1.3, web-ifc 0.0.79 (nur IFC-Import, lazy geladen, MPL-2.0). Alle mit der GPLv3 verträglich. Bewusst kein CDN, damit
+geotiff.js 2.1.3, web-ifc 0.0.79 (nur IFC-Import, lazy geladen, MPL-2.0), laz-perf 0.0.7 (nur LAZ, Apache-2.0); dazu das BeTA2007-Gitter als Daten. Alle mit der GPLv3 verträglich. Bewusst kein CDN, damit
 beim Aufruf keine Besucherdaten an Dritte gehen — das hält die
-Datenschutzerklärung kurz. Die Dateien sind nicht im Repository; Bezugsquellen
-in `lib/LIESMICH.txt`. **Version nicht wechseln**, die Anwendung ist gegen
+Datenschutzerklärung kurz. Die Dateien liegen unverändert im Repository; Herkunft
+in `lib/LIESMICH.txt`, Prüfsummen in `lib/SHA256SUMS`. **Version nicht wechseln**, die Anwendung ist gegen
 three.js r128 gebaut.
 
 **Rechtliche Seiten** `impressum.html` und `datenschutz.html` liegen neben
@@ -63,8 +63,7 @@ node test/validate-html.js   # fertige Datei: Struktur, IDs, Syntax, Laufzeit
 
 Alle drei müssen grün sein. `test/three-stub.js` bildet die genutzte
 Three.js-Teilmenge nach und wirft bei Fehlbedienung, `test/xml-stub.js` ist ein
-`DOMParser`-Ersatz. `test/demo-check.js` prüft die Beispieldaten gegen die
-echte Verarbeitungskette.
+`DOMParser`-Ersatz.
 
 ---
 
@@ -116,6 +115,10 @@ Kurzschluss macht daraus 9. Deshalb `fieldRank()`.
 app.js
   buildTerrain / gridTiles            Gelände aufbauen und rastern
   readTiffTiles / parseCityGML        Dateien einlesen
+  triangulateBuildingRings            Gebäudeflächen (konkav, mit Löchern) zerlegen
+  reprojectTerrain / reprojectRings   Umrechnen ins Bezugssystem des Projekts
+  buildIfc / buildDxf / buildStl      Export (IFC, DXF, STL für den 3D-Druck)
+  ifcReadModel / ifcCombine / ifcElementProps   IFC-Import, mehrere Dateien, Bauteilangaben
   readLasTile / lasHeader             Punktwolken (LAS, LAZ) zu einem Höhenraster
   parseGeoJsonFootprints / parseShapefileSet / readGpkgFootprints
                                       2D-Gebäude (GeoJSON, Shapefile, GeoPackage) mit Attributen
@@ -154,16 +157,9 @@ ui.js
 
 ## Datenlage Krane
 
-Alle Werte aus den Original-Datenblättern, extrahiert mit `pdfplumber`.
-
-- **34 Turmdrehkrane:** 18 Liebherr (85 EC-B 5 bis 1188 EC-H 40, dazu 91 K und
-  125 K), 16 WOLFFKRAN (4518 bis 7534.16 clear)
-- **9 Mobilkrane:** Liebherr LTM 1050-3.1 bis 1750-9.1
-
-Nicht belegte Felder stehen auf `null`; die Oberfläche lässt den Reglerbereich
-dann offen, statt einen Anschlag zu erfinden. Betrifft vor allem die
-WOLFF-Hakenhöhen (turmabhängig) und vier Spitzenlasten, deren Tabelle nur als
-Grafik vorliegt.
+- **Mobilkrane:** 24 Liebherr LTM von 35 t bis 750 t, alle Werte aus den Original-Datenblättern. Nicht belegte Felder stehen
+  auf `null`; die Oberfläche lässt den Reglerbereich dann offen, statt einen Anschlag zu erfinden.
+- **Turmdrehkran:** ein generisches Modell (`TOWER_LIMITS`), kein Herstellerkatalog.
 
 Abstützmaße und Fahrzeuglängen sind schematisch und dienen der Darstellung.
 
@@ -172,10 +168,8 @@ Abstützmaße und Fahrzeuglängen sind schematisch und dienen der Darstellung.
 ## Bekannte Grenzen
 
 - Gebäude (CityGML, CityJSON, 2D) lassen sich erst nach dem Geländemodell laden
-- Löcher in CityGML-Flächen (Innenhöfe) werden ignoriert, nur der äußere Ring zählt; bei 2D-Grundrissen bleiben Innenhöfe frei
 - 2D-Gebäude sind reines LoD1 (Quader mit Flachdach); Shapefile und GeoJSON werden ganz gelesen (höchstens 300 MB), GeoPackage nur im Ausschnitt um das Gelände
-- Fächertriangulierung kann bei stark konkaven Dachflächen unsauber aussehen;
-  Ear-Clipping wäre der nächste Schritt
+- STL: nur Gelände und Gebäude; Brücken fehlen, am Rand angeschnittene Gebäude entfallen; Gebäude mit größeren Lücken in den Daten bleiben offen
 - Das Gelände wird auf höchstens `GRID_MAX` (1400) Stützpunkte je Achse gerastert;
   gezeichnet wird je nach Zoom gröber (Kachel-LOD, `updateTerrainLod`)
 - Einstellungen überleben kein Neuladen

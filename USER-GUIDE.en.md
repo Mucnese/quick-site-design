@@ -2,7 +2,7 @@
 
 Quick-Site-Design plans a construction site in the browser: load terrain and buildings, place
 containers, cranes, haul roads and excavations, read off quantities, check roads against the
-swept path of a semi-trailer truck, and export the result as an IFC file. Everything runs in the
+swept path of a semi-trailer truck, and export the result as an IFC, DXF or STL file (3D printing). Everything runs in the
 browser, there is no login and no save: when you close the page, the plan is gone.
 
 [Deutsche Fassung](BENUTZERANLEITUNG.md) · [Project home](README.en.md)
@@ -336,12 +336,12 @@ Files without a georeference are taken to be in the system of the others. Files 
 
 The **Export** card (at the bottom, among the blocks) writes **terrain and buildings** to an
 IFC, DXF or STL file, optionally with **roads, excavations, cranes and containers** (checkbox in the window,
-on by default; every block is a building element of its own). The parts carry **colours**: blocks as in the application (yellow crane, coloured containers, grey asphalt, brown embankment), terrain green-brown, buildings light grey. Buildings that reach beyond the rectangle are cut off there with a clean straight edge (open cut surface, no cap). The terrain is not cut out: an
+on by default; every block is a building element of its own; STL has no blocks, see below). In IFC the parts carry **colours**: blocks as in the application (yellow crane, coloured containers, grey asphalt, brown embankment), terrain green-brown, buildings light grey. In IFC and DXF, buildings that reach beyond the rectangle are cut off there with a clean straight edge (open cut surface, no cap). The terrain is not cut out: an
 excavation lies below the terrain surface.
 
 1. Click **Export**. The view switches to the top view.
 2. **Drag a rectangle** on the terrain. Zooming is possible meanwhile. The view goes to the top view but **does not turn to north**, and the rectangle follows the screen: if the view is turned, it is turned against north, and the export cuts out exactly this turned area (terrain, buildings, blocks). The coordinates in the file stay in the coordinate system, only the cut-out is turned; “Extent” gives the edge lengths of the rectangle.
-3. The **Export** window shows the **format** (IFC, DXF site plan, DXF 3D or STL), the extent and the coordinate reference. Under **Coordinates**
+3. The **Export** window shows the **format** (IFC, DXF site plan, DXF 3D or STL) and the extent, for IFC and DXF also the coordinate reference and the following settings (the STL fields are described further down). Under **Coordinates**
    you choose how the position gets into the file: **absolute in the CRS** (default: easting,
    northing and height above sea level are written directly into the model, visible in any
    program) or **local** (small numbers from the north-west corner, the position is in the
@@ -392,12 +392,12 @@ The building outlines in the site plan come from the vertical walls of the build
 - **No structural design.** The application does not replace a structural check, a stability
   check or a load-capacity calculation. For cranes only the manufacturer’s load chart counts.
 - **No warranty, no liability.** All results (quantities, distances, crane radii, swept paths,
-  coordinates, IFC files) are rough aids and must be checked by a qualified person before any use.
+  coordinates, exported files) are rough aids and must be checked by a qualified person before any use.
   The operator's liability is excluded to the extent permitted by law (see the
   [legal notice](impressum.html), in German).
 - **Data.** The quality of the quantities depends on the terrain model. Coarse grids smooth
   embankments.
-- **No saving.** There is no save. The IFC model contains terrain, buildings and, optionally, the blocks.
+- **No saving.** There is no save. IFC and DXF contain terrain, buildings and, optionally, the blocks, STL only terrain and buildings.
 - **Privacy.** All data stays in the browser. Two functions connect to the outside, both only on
   your input: the **address bar** (suggestions from `photon.komoot.io`) and the **map** (the start map too, only after “Load map”; tiles from
   `tile.openstreetmap.org`). Details in the [privacy statement](datenschutz.html) (German).
@@ -421,6 +421,9 @@ The building outlines in the site plan come from the vertical walls of the build
 | A structure (for example a bridge) is not found | It is missing or named differently in OpenStreetMap: search the place name or street, or type the coordinates |
 | Road curve tighter than wanted | The radius slider is coloured: set the points further apart or reduce the radius |
 | Excavation: “too narrow” | Widen the pit, make it shallower or set a steeper angle |
+| STL: “The rectangle must lie on the terrain” | Drag a rotated rectangle completely onto the terrain or turn the view to north |
+| STL: the message names buildings that are not closed | The building data has larger gaps there: let the slicer repair them |
+| STL: a bridge or a building at the edge is missing | Bridges are never included; cut buildings are left out, so drag a larger rectangle |
 
 Please report errors and wishes as an issue on GitHub:
 [github.com/Mucnese/quick-site-design](https://github.com/Mucnese/quick-site-design).

@@ -2,7 +2,7 @@
 
 Quick-Site-Design plant eine Baustelle im Browser: Gelände und Gebäude laden,
 Container, Krane, Baustraßen und Baugruben setzen, Mengen ablesen, Straßen mit der
-Schleppkurve eines Sattelzugs prüfen und das Ergebnis als IFC-Datei ausgeben. Alles
+Schleppkurve eines Sattelzugs prüfen und das Ergebnis als IFC-, DXF- oder STL-Datei (3D-Druck) ausgeben. Alles
 läuft im Browser, es gibt keine Anmeldung und keinen Speicherstand: Schließt du die
 Seite, ist die Planung weg.
 
@@ -342,12 +342,12 @@ Dateien ohne Georeferenz gelten im System der anderen. Dateien in einem anderen 
 
 Die Karte **Export** (unten bei den Bausteinen) gibt **Gelände und Gebäude** als IFC-, DXF- oder STL-Datei aus,
 auf Wunsch mit **Straßen, Baugruben, Kranen und Containern** (Häkchen im Fenster, Voreinstellung an;
-jeder Baustein ist ein eigenes Bauteil). Die Teile tragen **Farben**: Bausteine wie in der Anwendung (gelber Kran, bunte Container, grauer Asphalt, braune Böschung), Gelände grün-braun, Gebäude hellgrau. Gebäude, die über den Rand des Rechtecks ragen, werden dort glatt und gerade abgeschnitten (offene Schnittfläche, kein Deckel). Das Gelände wird nicht ausgeschnitten: eine Baugrube liegt
+jeder Baustein ist ein eigenes Bauteil; beim STL gibt es keine Bausteine, siehe unten). Beim IFC tragen die Teile **Farben**: Bausteine wie in der Anwendung (gelber Kran, bunte Container, grauer Asphalt, braune Böschung), Gelände grün-braun, Gebäude hellgrau. Bei IFC und DXF werden Gebäude, die über den Rand des Rechtecks ragen, dort glatt und gerade abgeschnitten (offene Schnittfläche, kein Deckel). Das Gelände wird nicht ausgeschnitten: eine Baugrube liegt
 unter der Geländefläche.
 
 1. Auf **Export** klicken. Die Ansicht wechselt in die Draufsicht.
 2. Auf dem Gelände ein **Rechteck aufziehen**. Zoomen ist währenddessen möglich. Die Ansicht geht in die Draufsicht, **dreht sich aber nicht nach Norden**, und das Rechteck richtet sich nach dem Bildschirm: Ist die Ansicht gedreht, ist es gegen Norden gedreht, und der Export schneidet genau diese gedrehte Fläche aus (Gelände, Gebäude, Bausteine). Die Koordinaten in der Datei bleiben im Bezugssystem, nur der Ausschnitt ist gedreht; „Ausdehnung“ nennt die Kantenlängen des Rechtecks.
-3. Im Fenster **Export** erscheinen **Format** (IFC, DXF Lageplan, DXF 3D oder STL), Ausdehnung und Koordinatenbezug. Unter **Koordinaten**
+3. Im Fenster **Export** erscheinen das **Format** (IFC, DXF Lageplan, DXF 3D oder STL) und die Ausdehnung, bei IFC und DXF auch Koordinatenbezug und die folgenden Einstellungen (die Felder für STL stehen weiter unten). Unter **Koordinaten**
    wählst du, wie die Lage in die Datei kommt: **absolut im Bezugssystem** (Voreinstellung:
    Rechtswert, Hochwert und Höhe ü. NHN stehen direkt im Modell, sichtbar in jedem Programm)
    oder **lokal** (kleine Zahlen ab der Nordwestecke, die Lage steckt in der Georeferenz
@@ -398,11 +398,11 @@ Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäu
 - **Keine Statik.** Die Anwendung ersetzt keine statische Prüfung, keine Standsicherheits- und
   keine Traglastberechnung. Für Krane gilt allein die Traglasttabelle des Herstellers.
 - **Keine Gewähr, keine Haftung.** Alle Ergebnisse (Mengen, Abstände, Kranradien, Schleppkurven,
-  Koordinaten, IFC-Dateien) sind überschlägige Hilfen und müssen vor jeder Verwendung fachkundig geprüft
+  Koordinaten, exportierte Dateien) sind überschlägige Hilfen und müssen vor jeder Verwendung fachkundig geprüft
   werden. Die Haftung des Betreibers ist ausgeschlossen, soweit gesetzlich zulässig (siehe
   [Impressum](impressum.html)).
 - **Daten.** Die Qualität der Mengen hängt vom Geländemodell ab. Grobe Raster glätten Böschungen.
-- **Kein Speichern.** Es gibt keinen Speicherstand. Das IFC-Modell enthält Gelände, Gebäude und auf Wunsch die Bausteine.
+- **Kein Speichern.** Es gibt keinen Speicherstand. IFC und DXF enthalten Gelände, Gebäude und auf Wunsch die Bausteine, STL nur Gelände und Gebäude.
 - **Datenschutz.** Alle Daten bleiben im Browser. Zwei Funktionen nehmen Verbindung nach außen auf,
   beide nur auf deine Eingabe: die **Adressleiste** (Vorschläge von `photon.komoot.io`) und die
   **Karte** (Kacheln von `tile.openstreetmap.org`, auch die Startkarte erst nach „Karte laden“). Näheres in der [Datenschutzerklärung](datenschutz.html).
@@ -426,6 +426,9 @@ Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäu
 | Ein Bauwerk (zum Beispiel eine Brücke) wird nicht gefunden | In OpenStreetMap fehlt es oder heißt anders: den Ortsnamen oder die Straße suchen oder die Koordinaten eintippen |
 | Straßenkurve wird enger als gewünscht | Der Radiusregler ist rot: Punkte weiter auseinander setzen oder den Radius verkleinern |
 | Grube: „zu schmal“ | Grube verbreitern, flacher machen oder den Winkel steiler stellen |
+| STL: „Das Rechteck muss im Gelände liegen“ | Ein gedrehtes Rechteck ganz ins Gelände ziehen oder die Ansicht nach Norden ausrichten |
+| STL: Meldung nennt nicht geschlossene Gebäude | Die Gebäudedaten haben dort größere Lücken: im Slicer reparieren lassen |
+| STL: eine Brücke oder ein Gebäude am Rand fehlt | Brücken sind nie dabei; angeschnittene Gebäude entfallen, dann das Rechteck größer ziehen |
 
 Fehler und Wünsche bitte als Issue auf GitHub melden:
 [github.com/Mucnese/quick-site-design](https://github.com/Mucnese/quick-site-design).

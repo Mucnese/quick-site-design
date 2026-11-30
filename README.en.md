@@ -14,7 +14,7 @@ visible: whether the radius reaches, whether two crane radii overlap, whether
 the office block fits the available area, and how the haul road sits in the
 terrain. It does not replace detailed design.
 
-Technically one HTML file of roughly 150 KB plus five libraries next to it. No
+Technically one HTML file of roughly 750 KB plus five libraries next to it. No
 server, no installation, no build step. Once opened, all data stays in the
 browser.
 
@@ -37,12 +37,15 @@ browser.
   resolution (up to 1400 grid points per axis), distant parts coarser (tiles of
   64 × 64 cells). There is no slider for it. Height lookups, objects and the IFC
   export always use the same data.
-- Export of an area as **IFC**, **DXF** (2D site plan with contour lines, or 3D model) or **STL** for 3D printing (terrain and buildings).
+- Export of an area as **IFC**, **DXF** (2D site plan with contour lines, or 3D model) or **STL** for 3D printing (closed solids in mm, selectable scale; terrain and buildings only, without bridges).
+- Selectable **project coordinate system**: terrain and buildings are converted (DHDN with the BeTA2007 grid, about 1 m).
+- LoD2 faces are drawn correctly also for concave roofs and with courtyards.
 - The coordinate reference system is read from the GeoKeys.
-- Import a structure as an IFC file: if the file is georeferenced and uses the same CRS as the
-  terrain, it is placed automatically. Otherwise a two-point procedure fixes it (two point pairs: one point on the
-  structure and its match on the
-  terrain; the structure always stays level).
+- Import a structure as IFC, also **several files** together: if the file is georeferenced and uses the same CRS as the
+  terrain, it is placed automatically. Otherwise fix it with two point pairs (one point on the structure and its match on the
+  terrain) or **move and rotate** it with arrows and a rotation ring. The structure always stays level.
+- **Click an element:** properties, filter by any attribute (AND/OR), isolate and hide, quantities; with a structure loaded
+  the view can also turn below it.
 
 **Site elements**
 - Container blocks up to 25 side by side, 2 rows, 5 storeys. With two rows a
@@ -82,7 +85,8 @@ browser.
   into space. The compass shows north and orients to it on click.
 - Warning when crane radii overlap; the haul road radius slider turns red as
   soon as the minimum radius no longer fits between the nodes.
-- Dark interface on a light background, eleven typefaces, German and English.
+- A short guide at the start; help ordered by workflow and the user guide also as PDF.
+- Dark interface on a light background, text and panel size follow the screen, eleven typefaces, German and English.
 
 ---
 
@@ -104,8 +108,8 @@ The data set:
 ETRS89 / UTM zone 32N (EPSG:25832), south-west corner at E 692000 / N 5336000,
 located at roughly 48.153 North and 11.588 East.
 
-Own data goes in through the two file inputs under **Data**: terrain first, then
-buildings.
+Own data goes in through the **Data** panel: terrain first, then buildings and,
+if you like, an IFC structure.
 
 The sample data originates from the Bavarian surveying authority
 ([geodaten.bayern.de](https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1)),
@@ -228,7 +232,7 @@ loading). Licence and resolution come from the providers' statements as listed b
 terrain model are listed below without a link instead of guessing one. Many countries deliver in their own coordinate
 system (for example EPSG:28992 in the Netherlands). The application knows UTM (also REGCAN95 of the Canary Islands), Gauss-Krüger, MGI, ETRS89-LAEA and the national systems of Sweden (EPSG:3006), Finland (3067), Poland (2180, 2176 to 2179), Slovenia (3794), Luxembourg (2169), Portugal (3763), Latvia (3059), Lithuania (3346), Greece (2100), Croatia (3765), Ireland (2157), France (2154), Belgium (3812, 31370), Estonia (3301), the Netherlands (28992, 7415), Czechia and Slovakia (5514) (checked against GDAL/PROJ to a few
 millimetres; for systems with a datum shift, namely Luxembourg, the Netherlands, Belgium (31370), Greece, Czechia and Slovakia, the position is accurate to
-about 1 m). The map and the conversion in the IFC export work for these systems. Not known are for example Hungary (EOV), Romania (Stereo 70),
+about 1 m). The map and the conversion in the IFC and DXF export work for these systems. Not known are for example Hungary (EOV), Romania (Stereo 70),
 Bulgaria and Cyprus; there the map switches itself off with a message.
 
 | Country | Terrain model | Format | Building model | Licence (terrain) |
@@ -385,13 +389,17 @@ quick-site-design/
 │   ├── laz-perf.wasm
 │   ├── LICENSE-web-ifc.txt
 │   ├── LICENSE-laz-perf.txt
+│   ├── de_adv_BETA2007.tif   BeTA2007 grid (DHDN)
+│   ├── SHA256SUMS        checksums
 │   └── LIESMICH.txt      which file comes from where
 ├── demo/
 │   ├── demo_dgm.tif      terrain model for the demo link
 │   ├── demo_lod2.gml     building model for the demo link
 │   └── LIESMICH.txt      source and licence of the sample data
 ├── docs/
-│   └── header.png        header image for the README
+│   ├── header.png        header image for the README
+│   ├── Quick-Site-Design_*.pdf   user guide as PDF (DE, EN)
+│   └── make_pdfs.py      creates the PDF files
 ├── src/
 │   ├── shell_head.html
 │   ├── app.js
@@ -401,7 +409,7 @@ quick-site-design/
     ├── test.js
     ├── test-ui.js
     ├── validate-html.js
-    ├── demo-check.js
+    ├── fixtures/
     ├── three-stub.js
     └── xml-stub.js
 ```
@@ -428,8 +436,8 @@ All five are compatible with the GPLv3 and live in the `lib/` folder. They are
 **not** loaded from a CDN, so opening the page creates no connections to third
 parties and the application also works offline.
 
-The library files themselves are not part of the repository; their sources are
-listed in [`lib/LIESMICH.txt`](lib/LIESMICH.txt) (German).
+The files are included unmodified in the repository; their origin and download
+addresses are listed in [`lib/LIESMICH.txt`](lib/LIESMICH.txt) (German).
 
 For operation on a private web space, `index.html` together with the `lib/` and
 `demo/` folders in the web directory is sufficient. The `demo/` folder is only

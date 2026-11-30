@@ -15,7 +15,7 @@ Kranradien überschneiden, ob die Containeranlage auf die verfügbare Fläche pa
 und wie die Baustraße im Gelände liegt. Eine Ausführungsplanung ersetzt das
 nicht.
 
-Technisch eine HTML-Datei von rund 150 KB und fünf Bibliotheken daneben. Kein
+Technisch eine HTML-Datei von rund 750 KB und fünf Bibliotheken daneben. Kein
 Server, keine Installation, kein Build. Nach dem Öffnen bleiben alle Daten im
 Browser.
 
@@ -38,11 +38,15 @@ Browser.
   Datenauflösung (bis 1400 Stützpunkte je Achse), ferne gröber (Kacheln zu
   64 × 64 Zellen). Es gibt keinen Regler dafür. Höhenabfragen, Objekte und
   IFC-Export nutzen immer dieselben Daten.
-- Export eines Ausschnitts als **IFC**, **DXF** (2D-Lageplan mit Höhenlinien oder 3D-Modell) oder **STL** für den 3D-Druck (Gelände und Gebäude).
+- Export eines Ausschnitts als **IFC**, **DXF** (2D-Lageplan mit Höhenlinien oder 3D-Modell) oder **STL** für den 3D-Druck (geschlossene Körper in mm, Maßstab wählbar; nur Gelände und Gebäude, ohne Brücken).
+- **Bezugssystem des Projekts** wählbar: Gelände und Gebäude werden umgerechnet (DHDN mit dem BeTA2007-Gitter, etwa 1 m).
+- LoD2-Flächen werden auch bei konkaven Dächern und mit Innenhöfen richtig gezeichnet.
 - Koordinatenbezugssystem wird aus den GeoKeys gelesen.
-- Bauwerk als IFC-Datei einlesen: Ist die Datei georeferenziert und hat dasselbe Bezugssystem wie das
-  Gelände, wird sie automatisch platziert. Sonst legt man sie in einem Zwei-Punkt-Verfahren fest
-  (zwei Punktpaare: je ein Punkt am Bauwerk und der zugehörige im Gelände; das Bauwerk steht dabei immer waagerecht).
+- Bauwerk als IFC einlesen, auch **mehrere Dateien** zusammen: Ist die Datei georeferenziert und hat dasselbe Bezugssystem wie das
+  Gelände, wird sie automatisch platziert. Sonst legt man sie mit zwei Punktpaaren fest (je ein Punkt am Bauwerk und der
+  zugehörige im Gelände) oder **schiebt und dreht** sie mit Pfeilen und Drehring. Das Bauwerk steht dabei immer waagerecht.
+- **Bauteil anklicken:** Eigenschaften, Filter nach jedem Attribut (UND/ODER), Isolieren und Ausblenden, Mengen; mit
+  Bauwerk lässt sich die Ansicht auch darunter drehen.
 
 **Bausteine**
 - Containeranlagen bis 25 nebeneinander, 2 Reihen, 5 Stockwerke. Bei zwei Reihen
@@ -82,7 +86,8 @@ Browser.
   danach aus.
 - Warnung bei sich überschneidenden Kranradien; der Radiusregler der Baustraße
   färbt sich, sobald der Mindestradius nicht mehr zwischen die Stützpunkte passt.
-- Dunkle Oberfläche auf hellem Hintergrund, elf Schriftarten, Deutsch und Englisch.
+- Beim Start eine kurze Anleitung; Hilfe nach Arbeitsablauf und die Benutzeranleitung auch als PDF.
+- Dunkle Oberfläche auf hellem Hintergrund, Text- und Fenstergröße passend zum Bildschirm, elf Schriftarten, Deutsch und Englisch.
 
 ---
 
@@ -104,8 +109,8 @@ Der Datensatz:
 ETRS89 / UTM Zone 32N (EPSG:25832), Südwestecke bei E 692000 / N 5336000,
 gelegen bei etwa 48,153 Nord und 11,588 Ost.
 
-Eigene Daten kommen über die beiden Dateifelder unter **Daten** hinein: zuerst
-das Geländemodell, dann die Gebäude.
+Eigene Daten kommen über das Fenster **Daten** hinein: zuerst das
+Geländemodell, dann Gebäude und auf Wunsch ein IFC-Bauwerk.
 
 Die Beispieldaten stammen von der Bayerischen Vermessungsverwaltung
 ([geodaten.bayern.de](https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1)),
@@ -225,7 +230,7 @@ Laden prüfen). Lizenz und Auflösung stammen aus den Angaben der Anbieter laut 
 Geländemodell stehen unten ohne Link, statt einen zu raten. Viele Länder liefern in einem eigenen Bezugssystem
 (zum Beispiel EPSG:28992 in den Niederlanden). Die Anwendung kennt UTM (auch REGCAN95 der Kanaren), Gauß-Krüger, MGI, ETRS89-LAEA und die nationalen Systeme von Schweden (EPSG:3006), Finnland (3067), Polen (2180, 2176 bis 2179), Slowenien (3794), Luxemburg (2169), Portugal (3763), Lettland (3059), Litauen (3346), Griechenland (2100), Kroatien (3765), Irland (2157), Frankreich (2154), Belgien (3812, 31370), Estland (3301), den Niederlanden (28992, 7415), Tschechien und der Slowakei (5514) (an GDAL/PROJ auf wenige
 Millimeter geprüft; bei Systemen mit Datumswechsel, nämlich Luxemburg, Niederlande, Belgien (31370), Griechenland, Tschechien und Slowakei, gilt die
-Lage auf etwa 1 m). Für diese Systeme funktionieren die Karte und die Umrechnung beim IFC-Export. Nicht bekannt sind zum Beispiel Ungarn (EOV),
+Lage auf etwa 1 m). Für diese Systeme funktionieren die Karte und die Umrechnung beim IFC- und DXF-Export. Nicht bekannt sind zum Beispiel Ungarn (EOV),
 Rumänien (Stereo 70), Bulgarien und Zypern; dort schaltet sich die Karte mit einer Meldung ab.
 
 | Land | Geländemodell | Format | Gebäudemodell | Lizenz (Geländemodell) |
@@ -383,13 +388,17 @@ quick-site-design/
 │   ├── laz-perf.wasm
 │   ├── LICENSE-web-ifc.txt
 │   ├── LICENSE-laz-perf.txt
+│   ├── de_adv_BETA2007.tif   BeTA2007-Gitter (DHDN)
+│   ├── SHA256SUMS        Prüfsummen
 │   └── LIESMICH.txt      welche Datei woher kommt
 ├── demo/
 │   ├── demo_dgm.tif      Geländemodell für den Demo-Link
 │   ├── demo_lod2.gml     Gebäudemodell für den Demo-Link
 │   └── LIESMICH.txt      Quelle und Lizenz der Beispieldaten
 ├── docs/
-│   └── header.png        Titelbild für das README
+│   ├── header.png        Titelbild für das README
+│   ├── Quick-Site-Design_*.pdf   Benutzeranleitung als PDF (DE, EN)
+│   └── make_pdfs.py      erzeugt die PDF-Dateien
 ├── src/
 │   ├── shell_head.html
 │   ├── app.js
@@ -399,7 +408,7 @@ quick-site-design/
     ├── test.js
     ├── test-ui.js
     ├── validate-html.js
-    ├── demo-check.js
+    ├── fixtures/
     ├── three-stub.js
     └── xml-stub.js
 ```
@@ -427,8 +436,8 @@ werden **nicht** von einem CDN nachgeladen: so entstehen beim Aufruf keine
 Verbindungen zu fremden Servern, und die Anwendung läuft auch ohne
 Internetverbindung.
 
-Die Bibliotheksdateien selbst sind nicht im Repository enthalten; ihre
-Bezugsquellen stehen in [`lib/LIESMICH.txt`](lib/LIESMICH.txt).
+Sie liegen unverändert im Repository; Herkunft und Bezugsquellen stehen in
+[`lib/LIESMICH.txt`](lib/LIESMICH.txt).
 
 Für den Betrieb auf eigenem Webspace genügt `index.html` mitsamt den Ordnern
 `lib/` und `demo/` im Web-Verzeichnis. Der Ordner `demo/` wird nur für den

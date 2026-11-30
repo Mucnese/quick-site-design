@@ -1,7 +1,7 @@
 # Quick-Site-Design
 
 Baustelleneinrichtungsplanung im Browser auf Grundlage amtlicher Geobasisdaten.
-Eine HTML-Datei plus vier Bibliotheken, kein Server, kein Framework.
+Eine HTML-Datei plus fünf Bibliotheken, kein Server, kein Framework.
 
 **Sprache: Deutsch.** Kommentare, Meldungen, Dokumente und Antworten auf Deutsch.
 
@@ -124,8 +124,8 @@ Datei, 100 Mio. Pixel je Kachel, 150 Mio. Pixel und 2 GB gesamt; Schätzwerte f�
 RAM, nicht gemessen). Teilweises Lesen mit `geotiff.js` (Fenster, Verkleinern beim Lesen)
 wäre der Weg zu größeren COGs, ist aber nicht gebaut.
 
-**Hilfe und Anleitung.** Der Knopf „Hilfe“ (`help-btn`, `toggleHelp`, `buildHelpPanel`) zeigt sieben
-Kurzabschnitte aus `STRINGS` (`helpS1T`..`helpS7B`, beide Sprachen) und verlinkt auf
+**Hilfe und Anleitung.** Der Knopf „Hilfe“ (`help-btn`, `toggleHelp`, `buildHelpPanel`) zeigt acht
+Kurzabschnitte aus `STRINGS` (`helpS1T`..`helpS8B`, beide Sprachen) und verlinkt auf
 `BENUTZERANLEITUNG.md` bzw. `USER-GUIDE.en.md` im Hauptzweig. Wer eine Funktion ändert, die dort
 beschrieben ist, passt Anleitung (beide Sprachen) und Kurzhilfe mit an.
 
@@ -140,7 +140,7 @@ Die Bibliotheken in `lib/` haben Prüfsummen in `lib/SHA256SUMS` (Test); bei ein
 **Open-Source-Dateien.** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `THIRD-PARTY-NOTICES.md`, `CHANGELOG.md`/`CHANGELOG.en.md`,
 `.github/` (Vorlagen). Eine Datei `.github/workflows/ci.yml` darf lokal liegen, wird aber nicht hochgeladen (`.gitignore`). Neue sichtbare Änderung: Eintrag im Änderungsprotokoll (beide Sprachen).
 
-**Keine CDN-Verweise.** Die vier Bibliotheken liegen in `lib/` (web-ifc nur lokal und unverändert, Lizenztext `lib/LICENSE-web-ifc.txt`; es steht nicht als `<script>` im HTML, `getWebIfc` lädt es erst beim ersten IFC-Import). Ein neuer
+**Keine CDN-Verweise.** Die fünf Bibliotheken liegen in `lib/` (web-ifc nur lokal und unverändert, Lizenztext `lib/LICENSE-web-ifc.txt`; es steht nicht als `<script>` im HTML, `getWebIfc` lädt es erst beim ersten IFC-Import). Ein neuer
 `<script src>` auf einen fremden Server würde die Datenschutzerklärung
 unrichtig machen.
 
