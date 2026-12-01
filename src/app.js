@@ -187,6 +187,7 @@ function initSharedResources() {
   MAT.container   = new THREE.MeshLambertMaterial({ color: 0xffffff });
   MAT.linkBlock   = new THREE.MeshLambertMaterial({ color: 0xbfb8ab });
   MAT.steelDark   = new THREE.MeshLambertMaterial({ color: 0x4a5258 });
+  MAT.pumpBody    = new THREE.MeshLambertMaterial({ color: 0xdfe3e6 });
   MAT.craneYellow = new THREE.MeshLambertMaterial({ color: 0xe8b23c });
   MAT.craneRed    = new THREE.MeshLambertMaterial({ color: 0xc4472e });
   MAT.glass       = new THREE.MeshLambertMaterial({ color: 0x1e3a45 });
@@ -4381,6 +4382,137 @@ function buildMobileCrane(p) {
   return g;
 }
 
+/* =========================================================
+   Baustein: Autobetonpumpe
+   Werte aus den Typenblättern der Hersteller (Stand 2026): Putzmeister CT 5128-2, CT 5134-2, CT 4895-3; SANY SY0088-3,
+   SY0039-6, SY0125-3, SY0150-4 und die Beschreibung des SY38 Z5-200. Alle Maße in m. reachH = Reichhöhe, reach =
+   (Netto-)Reichweite waagerecht, reachGross = Brutto-Reichweite (nur Putzmeister), depth = Reichtiefe, unfold = Ausfalthöhe,
+   supF/supR = Abstützbreite vorne/hinten (Mitte der Stützfüße, Standardabstützung), length/width/height = Fahrzeug.
+   width null: das Blatt nennt sie nicht, gezeichnet wird PUMP_BODY_WIDTH wie bei den SANY-Blättern. Beim SY38 gelten die
+   Werte der ersten der drei genannten Fahrgestelle. Nicht belegt, deshalb schematisch: Lage der Drehmitte am Fahrzeug,
+   Achsen, Aufbauten, Sperrbereich über dem Fahrerhaus.
+   ========================================================= */
+const PUMP_BODY_WIDTH = 2.55;
+const PUMP_MODELS = [
+  { id: 'bsf36',  name: 'BSF 36-4.16 H',  maker: 'Putzmeister', arms: 4, fold: 'Z',   reachH: 35.6, reach: 28.5, reachGross: 31.4, depth: 23.1, unfold: 8.5,  hose: 4, supF: 5.5,  supR: 7.0,  length: 11.5,  width: null, height: 3.9,  sheet: 'CT 5128-2 DE (EU)' },
+  { id: 'bsf42',  name: 'BSF 42-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 41.6, reach: 34.5, reachGross: 37.3, depth: 31.0, unfold: 8.6,  hose: 4, supF: 7.5,  supR: 8.3,  length: 11.35, width: null, height: 4.0,  sheet: 'CT 5134-2 DE (EU)' },
+  { id: 'bsf51',  name: 'BSF 51-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 50.1, reach: 40.3, reachGross: 44.9, depth: 34.9, unfold: 10.2, hose: 3, supF: 9.3,  supR: 10.6, length: 13.44, width: null, height: 3.89, sheet: 'CT 4895-3 DE' },
+  { id: 'sy32',   name: 'SY32 Z5-160',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 31.6, reach: 26.9, reachGross: null, depth: 19.2, unfold: 5.56, hose: 3, supF: 6.2,  supR: 4.0,  length: 10.5,  width: 2.55, height: 3.9,  sheet: 'SY0088-3 DE (EU)' },
+  { id: 'sy37',   name: 'SY37 RZ5-160',   maker: 'SANY',        arms: 5, fold: 'RZ',  reachH: 36.5, reach: 31.8, reachGross: null, depth: 23.9, unfold: 7.5,  hose: 3, supF: 6.1,  supR: 7.4,  length: 10.8,  width: 2.55, height: 3.9,  sheet: 'SY0039-6 DE (EU)' },
+  { id: 'sy38',   name: 'SY38 Z5-200',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 38.0, reach: 34.0, reachGross: null, depth: 21.5, unfold: 11.3, hose: 3, supF: 6.2,  supR: 7.13, length: 11.38, width: 2.5,  height: 3.92, sheet: 'SY38 Z5-200 Specification' },
+  { id: 'sy45',   name: 'SY45 RZ5-165',   maker: 'SANY',        arms: 5, fold: 'RZ',  reachH: 44.1, reach: 39.2, reachGross: null, depth: 30.0, unfold: 9.5,  hose: 3, supF: 7.9,  supR: 8.9,  length: 11.92, width: 2.5,  height: 3.95, sheet: 'SY0125-3 EN (ROW_AU)' },
+  { id: 'sy68',   name: 'SY68 RZR6-180',  maker: 'SANY',        arms: 6, fold: 'RZR', reachH: 67.3, reach: 62.2, reachGross: null, depth: 49.2, unfold: 14.8, hose: 3, supF: 12.3, supR: 14.7, length: 15.8,  width: 2.55, height: 4.0,  sheet: 'SY0150-4 EN (ROW)' }
+];
+
+function getPumpModel(id) {
+  for (let i = 0; i < PUMP_MODELS.length; i++) if (PUMP_MODELS[i].id === id) return PUMP_MODELS[i];
+  return PUMP_MODELS[0];
+}
+
+function defaultPumpParams() {
+  return { model: PUMP_MODELS[0].id, baseRot: 0, showRadius: true };
+}
+
+/* Der Ursprung liegt in der Fahrzeugmitte, Fahrerhaus bei +x. Die Drehmitte des Mastes sitzt (schematisch) 30 % der Länge hinter
+   dem Stoßfänger; um sie liegen Reichweite und Reichhöhe. */
+function buildConcretePump(p) {
+  const m = getPumpModel(p.model);
+  const g = new THREE.Group();
+  const L = m.length, W = m.width || PUMP_BODY_WIDTH, H = m.height;
+  const px = L / 2 - 0.3 * L;                        // Drehmitte
+  const xF = px, xR = -L / 2 + 1.3;                  // vordere und hintere Abstützung
+
+  const feet = [[xF, m.supF / 2], [xF, -m.supF / 2], [xR, m.supR / 2], [xR, -m.supR / 2]];
+  const pads = new THREE.InstancedMesh(GEO.box, MAT.steelDark, 4);
+  const d = new THREE.Object3D();
+  feet.forEach(function (f, i) {
+    d.position.set(f[0], 0.2, f[1]);
+    d.scale.set(1.2, 0.4, 1.2);
+    d.rotation.set(0, 0, 0);
+    d.updateMatrix();
+    pads.setMatrixAt(i, d.matrix);
+  });
+  pads.instanceMatrix.needsUpdate = true;
+  pads.castShadow = true; pads.receiveShadow = true;
+  g.add(pads);
+  // Stützbalken vom Fahrzeug zum Fuß
+  [[xF, m.supF], [xR, m.supR]].forEach(function (b) {
+    const len = Math.max(0.1, (b[1] - W) / 2);
+    [1, -1].forEach(function (side) {
+      const beam = new THREE.Mesh(GEO.box, MAT.steelDark);
+      beam.scale.set(0.3, 0.3, len);
+      beam.position.set(b[0], 0.9, side * (W / 2 + len / 2));
+      g.add(beam);
+    });
+  });
+  g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(xF, 0.12, m.supF / 2), new THREE.Vector3(xF, 0.12, -m.supF / 2),
+    new THREE.Vector3(xR, 0.12, -m.supR / 2), new THREE.Vector3(xR, 0.12, m.supR / 2)]), MAT.radiusMax));
+
+  const chassis = new THREE.Mesh(GEO.box, MAT.pumpBody);
+  chassis.scale.set(L - 2.4, 1.0, W);
+  chassis.position.set(-1.2, 1.4, 0);
+  chassis.castShadow = true;
+  g.add(chassis);
+  const cab = new THREE.Mesh(GEO.box, MAT.glass);
+  cab.scale.set(2.2, 2.3, W);
+  cab.position.set(L / 2 - 1.1, 1.9, 0);
+  cab.castShadow = true;
+  g.add(cab);
+  const wheels = new THREE.InstancedMesh(GEO.cyl, MAT.rubber, 6);
+  [L / 2 - 2.0, -L * 0.18, -L * 0.18 - 1.35].forEach(function (wx, a) {
+    [1, -1].forEach(function (side) {
+      d.position.set(wx, 0.55, side * (W / 2 + 0.05));
+      d.rotation.set(Math.PI / 2, 0, 0);
+      d.scale.set(1.1, 0.5, 1.1);
+      d.updateMatrix();
+      wheels.setMatrixAt(a * 2 + (side > 0 ? 0 : 1), d.matrix);
+    });
+  });
+  wheels.instanceMatrix.needsUpdate = true;
+  g.add(wheels);
+  const boom = new THREE.Mesh(GEO.box, MAT.craneYellow);              // eingeklappter Mast, schematisch
+  boom.scale.set(L * 0.62, 0.8, 0.9);
+  boom.position.set(-L * 0.12, Math.min(H, 3.6) - 0.4, 0);
+  boom.castShadow = true;
+  g.add(boom);
+  const hopper = new THREE.Mesh(GEO.box, MAT.steelDark);
+  hopper.scale.set(1.5, 1.4, W * 0.85);
+  hopper.position.set(-L / 2 + 0.9, 2.5, 0);
+  g.add(hopper);
+  const mast = new THREE.Mesh(GEO.box, MAT.craneYellow);
+  mast.scale.set(1.2, 1.5, 1.2);
+  mast.position.set(px, 2.5, 0);
+  g.add(mast);
+
+  // Reichhöhe senkrecht über der Drehmitte
+  const up = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px, 0.2, 0), new THREE.Vector3(px, m.reachH, 0)]), MAT.hookLine);
+  g.add(up);
+  if (p.showRadius !== false) {
+    const ringY = 3.0;
+    const work = makeCircle(m.reach, MAT.radiusWork, ringY);
+    work.position.x = px;
+    g.add(work);
+    if (m.reachGross) {
+      const gross = makeCircle(m.reachGross, MAT.radiusMax, ringY);
+      gross.position.x = px;
+      g.add(gross);
+    }
+    const dl = dropLines(m.reach, ringY, 4);
+    dl.position.x = px;
+    g.add(dl);
+  }
+
+  const extent = Math.max(W, m.supF, m.supR);
+  g.userData.bbox = { w: (m.reachGross || m.reach) * 2, d: extent, h: m.reachH };
+  g.userData.selBox = { w: L, d: extent, h: Math.max(H, 4), cy: Math.max(H, 4) / 2 };
+  g.userData.pump = m;
+  g.userData.pivot = px;
+  g.userData.radius = m.reach;
+  g.rotation.y = (p.baseRot || 0) * Math.PI / 180;
+  return g;
+}
+
 /* ---------- Hilfsgeometrien ---------- */
 function makeCircle(radius, material, y) {
   const pts = [];
@@ -5948,6 +6080,7 @@ function builderFor(type) {
   if (type === 'container') return buildContainer;
   if (type === 'tower') return buildTowerCrane;
   if (type === 'mobile') return buildMobileCrane;
+  if (type === 'pump') return buildConcretePump;
   if (type === 'road') return buildRoad;
   if (type === 'pit') return buildPit;
   throw new Error('Unbekannter Typ: ' + type);
@@ -5957,6 +6090,7 @@ function defaultsFor(type) {
   if (type === 'container') return defaultContainerParams();
   if (type === 'tower') return defaultTowerParams();
   if (type === 'mobile') return defaultMobileParams();
+  if (type === 'pump') return defaultPumpParams();
   if (type === 'road') return defaultRoadParams();
   if (type === 'pit') return defaultPitParams();
   throw new Error('Unbekannter Typ: ' + type);
@@ -5970,6 +6104,7 @@ function labelFor(type, params) {
   }
   if (type === 'tower') return 'Turmdrehkran';
   if (type === 'mobile') return getModel(params.model).name;
+  if (type === 'pump') return 'Autobetonpumpe ' + getPumpModel(params.model).name;
   if (type === 'road') {
     return 'Baustraße ' + Math.round(roadInfo(params).length) + ' m · ' + params.width.toFixed(1) + ' m';
   }
@@ -6675,7 +6810,7 @@ function clearGhost() {
    Kennzahlen
    ========================================================= */
 function computeStats() {
-  let containers = 0, towers = 0, mobiles = 0, roadLength = 0;
+  let containers = 0, towers = 0, mobiles = 0, pumps = 0, roadLength = 0;
   for (let i = 0; i < objects.length; i++) {
     const o = objects[i];
     if (o.type === 'container') {
@@ -6683,9 +6818,10 @@ function computeStats() {
       containers += lay.count;
     } else if (o.type === 'tower') towers++;
     else if (o.type === 'mobile') mobiles++;
+    else if (o.type === 'pump') pumps++;
     else if (o.type === 'road') roadLength += roadInfo(o.params).length;
   }
-  return { containers: containers, towers: towers, mobiles: mobiles,
+  return { containers: containers, towers: towers, mobiles: mobiles, pumps: pumps,
            roadLength: roadLength, total: objects.length };
 }
 
@@ -6895,9 +7031,9 @@ function objectTriangles(root) {
 
 /* Name eines Bausteins im IFC */
 function objectIfcName(obj) {
-  const names = { road: 'Baustraße', pit: 'Baugrube', container: 'Container', tower: 'Turmdrehkran', mobile: 'Mobilkran' };
+  const names = { road: 'Baustraße', pit: 'Baugrube', container: 'Container', tower: 'Turmdrehkran', mobile: 'Mobilkran', pump: 'Autobetonpumpe' };
   const base = names[obj.type] || obj.type;
-  const sub = obj.type === 'mobile' && obj.params && obj.params.model ? ' (' + getModel(obj.params.model).name + ')' : '';
+  const sub = obj.params && obj.params.model ? (obj.type === 'mobile' ? ' (' + getModel(obj.params.model).name + ')' : (obj.type === 'pump' ? ' (' + getPumpModel(obj.params.model).name + ')' : '')) : '';
   return base + sub + ' ' + obj.id;
 }
 
@@ -7253,9 +7389,9 @@ function buildIfc(geo, rectMinX, rectMinZ, epsg, opts) {
 const DXF_LAYERS = [
   ['RAHMEN', 7], ['HOEHENLINIEN', 8], ['HOEHENLINIEN_HAUPT', 30], ['HOEHENZAHLEN', 30], ['GELAENDE', 3], ['GEBAEUDE', 1],
   ['BAUSTRASSE_ACHSE', 2], ['BAUSTRASSE_RAND', 7], ['BAUSTRASSE', 8], ['BAUGRUBE_OK', 40], ['BAUGRUBE_SOHLE', 32], ['BAUGRUBE', 40],
-  ['KRAN', 6], ['KRAN_RADIUS', 4], ['CONTAINER', 5], ['BESCHRIFTUNG', 7]
+  ['KRAN', 6], ['KRAN_RADIUS', 4], ['PUMPE', 6], ['PUMPE_RADIUS', 4], ['CONTAINER', 5], ['BESCHRIFTUNG', 7]
 ];
-const DXF_OBJECT_LAYER = { road: 'BAUSTRASSE', pit: 'BAUGRUBE', container: 'CONTAINER', tower: 'KRAN', mobile: 'KRAN' };
+const DXF_OBJECT_LAYER = { road: 'BAUSTRASSE', pit: 'BAUGRUBE', container: 'CONTAINER', tower: 'KRAN', mobile: 'KRAN', pump: 'PUMPE' };
 const DXF_TERRAIN_CELLS_3D = 60000;       // höchstens so viele Zellen für das 3D-Gelände (sonst zu große Datei)
 const DXF_CONTOUR_SAMPLES = 800;          // Stützpunkte je Achse für die Höhenlinien
 
@@ -7593,10 +7729,20 @@ function buildDxf(rect, opts) {
       return;
     }
     const outline = objectFootprint(o);
-    const layer = o.type === 'container' ? 'CONTAINER' : 'KRAN';
+    const layer = o.type === 'container' ? 'CONTAINER' : (o.type === 'pump' ? 'PUMPE' : 'KRAN');
     if (outline.length) line2d(layer, outline, true);
     if (o.type === 'container') {
       dxf.text('BESCHRIFTUNG', flat(o.x, o.z), size, 'Container');
+      return;
+    }
+    if (o.type === 'pump') {                          // Kreis um die Drehmitte des Mastes, nicht um die Fahrzeugmitte
+      const pm = getPumpModel(p.model), a = (p.baseRot || 0) * Math.PI / 180, off = o.group.userData.pivot || 0;
+      const c = flat(o.x + off * Math.cos(a), o.z - off * Math.sin(a));
+      dxf.line('PUMPE', [c[0] - size, c[1], 0], [c[0] + size, c[1], 0]);
+      dxf.line('PUMPE', [c[0], c[1] - size, 0], [c[0], c[1] + size, 0]);
+      dxf.circle('PUMPE_RADIUS', c, pm.reach);
+      if (pm.reachGross) dxf.circle('PUMPE_RADIUS', c, pm.reachGross);
+      dxf.text('BESCHRIFTUNG', [c[0] + size, c[1] + size, 0], size, 'Autobetonpumpe ' + pm.name + ' R=' + pm.reach.toFixed(1) + ' m');
       return;
     }
     const centre = flat(o.x, o.z);
@@ -8750,7 +8896,7 @@ if (typeof module !== 'undefined' && module.exports) {
     CRANE_MODELS: CRANE_MODELS,
     TOWER_LIMITS: TOWER_LIMITS,
     sheetUrlFor: sheetUrlFor,
-    getModel: getModel,
+    getModel: getModel, PUMP_MODELS: PUMP_MODELS, getPumpModel: getPumpModel, defaultPumpParams: defaultPumpParams, buildConcretePump: buildConcretePump,
 
     // Gelände: Achsen, Höhen, Raster
     worldToUTM: worldToUTM,

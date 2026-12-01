@@ -513,6 +513,37 @@ function boxRings(x, y, size, z0, z1) {
   return rings;
 }
 
+test('Autobetonpumpe: Katalog aus den Typenblättern, Aufbau mit Drehmitte, Reichweite und Abstützung, Stand in der Grube', function () {
+  assert.strictEqual(app.PUMP_MODELS.length, 8);
+  app.PUMP_MODELS.forEach(function (m) {
+    ['reachH', 'reach', 'depth', 'unfold', 'hose', 'supF', 'supR', 'length', 'height'].forEach(function (k) { assert.ok(m[k] > 0, m.id + ' ' + k); });
+    assert.ok(m.reach < m.reachH && (!m.reachGross || m.reachGross > m.reach), m.id);
+    assert.ok(m.width === null || m.width >= 2.5, m.id);
+  });
+  // ein Wert je Typenblatt gegengeprüft
+  const sy68 = app.getPumpModel('sy68');
+  assert.deepStrictEqual([sy68.reachH, sy68.reach, sy68.supF, sy68.supR, sy68.length], [67.3, 62.2, 12.3, 14.7, 15.8]);
+  assert.deepStrictEqual([app.getPumpModel('bsf36').reach, app.getPumpModel('bsf36').reachGross], [28.5, 31.4]);
+  roadTerrain(0);
+  const p = app.addObject('pump', 0, 0, app.defaultsFor('pump'));
+  const ud = p.group.userData;
+  assert.strictEqual(ud.pump.id, 'bsf36');
+  assert.ok(Math.abs(ud.pivot - (ud.pump.length * 0.2)) < 1e-9, 'Drehmitte 30 % hinter dem Stoßfänger');
+  assert.strictEqual(ud.bbox.h, 35.6);
+  assert.strictEqual(ud.bbox.w, 62.8, 'Durchmesser der Brutto-Reichweite');
+  assert.strictEqual(app.labelFor('pump', p.params), 'Autobetonpumpe BSF 36-4.16 H');
+  // Modellwechsel baut neu, ohne Radius: keine Kreise
+  p.params.model = 'sy45'; p.params.showRadius = false;
+  app.rebuildObject(p);
+  assert.strictEqual(p.group.userData.pump.name, 'SY45 RZ5-165');
+  const circles = p.group.children.filter(function (c) { return c.type === 'LineLoop' && c.position.x !== 0; });
+  assert.strictEqual(circles.length, 0);
+  // Stand in einer Grube
+  const pit = app.addObject('pit', 0, 0, pitParams([{ x: -20, z: -20 }, { x: 20, z: -20 }, { x: 20, z: 20 }, { x: -20, z: 20 }], -4));
+  assert.ok(Math.abs(p.group.position.y - pit.group.userData.pit.bottom) < 1e-9);
+  assert.strictEqual(app.computeStats().pumps, 1);
+});
+
 test('Bausteine in der Baugrube stehen auf der Sohle bzw. der Böschung und folgen ihr, wenn sich die Grube ändert', function () {
   roadTerrain(0);                                                    // ebenes Gelände, Höhe 10 m über zmin
   const crane = app.addObject('mobile', 0, 0, app.defaultsFor('mobile'));

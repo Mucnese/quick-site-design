@@ -195,7 +195,7 @@ const STRINGS = {
     loading: 'Lade', reset: 'Zurücksetzen',
     tCont: 'Container', tContHint: 'Ab zwei Reihen liegt die zweite quer',
     tTower: 'Turmdrehkran', tTowerHint: 'Generisches Modell, Parameter frei einstellbar',
-    tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM',
+    tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM', tPump: 'Betonpumpe', tPumpHint: 'Autobetonpumpe: Putzmeister und SANY', pumpNote: 'Werte aus den Typenblättern der Hersteller. Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten sind schematisch; der Sperrbereich über dem Fahrerhaus ist nicht dargestellt. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.', pumpFacts: 'Reichhöhe {h} m · Reichweite {r} m{g} · Reichtiefe {d} m · Abstützung {f} × {b} m · {l} m lang',
     tRoad: 'Baustraße', tRoadHint: 'Stützpunkte setzen, Rechtsklick oder Leertaste schließt ab',
     tPit: 'Baugrube', tPitHint: 'Eckpunkte setzen, Rechtsklick oder Leertaste schließt das Polygon',
     fDepth: 'Tiefe zum mittleren Gelände', fBottomAbs: 'Höhe Unterkante (m ü. NHN)', fPitAngle: 'Böschungswinkel (90° = senkrecht)',
@@ -404,7 +404,7 @@ const STRINGS = {
     loading: 'Loading', reset: 'Reset',
     tCont: 'Containers', tContHint: 'From two rows the second lies crosswise',
     tTower: 'Tower crane', tTowerHint: 'Generic model, freely adjustable parameters',
-    tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM',
+    tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM', tPump: 'Concrete pump', tPumpHint: 'Truck-mounted concrete pump: Putzmeister and SANY', pumpNote: 'Values from the manufacturers’ data sheets. The position of the slew centre on the vehicle, axles and bodywork are schematic; the restricted sector over the cab is not shown. For use, the data sheet and the stability of the outriggers count.', pumpFacts: 'Vertical reach {h} m · horizontal reach {r} m{g} · reach depth {d} m · outriggers {f} × {b} m · {l} m long',
     tRoad: 'Haul road', tRoadHint: 'Set points, right-click or space finishes',
     tPit: 'Excavation', tPitHint: 'Set corner points, right-click or space closes the polygon',
     fDepth: 'Depth below mean ground', fBottomAbs: 'Bottom level (m a.s.l.)', fPitAngle: 'Slope angle (90° = vertical)',
@@ -489,6 +489,11 @@ const SCHEMAS = {
     { key: 'baseRot',    label: 'fVehRot',  type: 'range', min: 0, max: 355, step: 5, unit: '°' },
     { key: 'showRadius', label: 'fShowRadius', type: 'checkbox' }
   ],
+  pump: [
+    { key: 'model',      label: 'fModel',    type: 'select', source: 'pump' },
+    { key: 'baseRot',    label: 'fVehRot',  type: 'range', min: 0, max: 355, step: 5, unit: '°' },
+    { key: 'showRadius', label: 'fShowRadius', type: 'checkbox' }
+  ],
   road: [
     { key: 'width',    label: 'fWidth',       type: 'range', min: 3, max: 14, step: 0.5, unit: 'm' },
     { key: 'radius',   label: 'fMinRadius', type: 'range', min: 5, max: 60, step: 1, unit: 'm' },
@@ -513,6 +518,7 @@ const TOOL_INFO = {
   container: { name: 'tCont',   hint: 'tContHint' },
   tower:     { name: 'tTower',  hint: 'tTowerHint' },
   mobile:    { name: 'tMobile', hint: 'tMobileHint' },
+  pump:      { name: 'tPump',   hint: 'tPumpHint' },
   road:      { name: 'tRoad',   hint: 'tRoadHint' },
   pit:       { name: 'tPit',    hint: 'tPitHint' },
   ifc:       { name: 'tIfc',    hint: 'tIfcHint' },  // keine Platzierung, startet die Rechteckauswahl
@@ -874,11 +880,11 @@ function makeRow(field, value, onChange) {
   let eff = null;
   if (field.type === 'select') {
     input = document.createElement('select');
-    const src = CRANE_MODELS; // nur noch der Mobilkran hat eine Modellauswahl
+    const src = field.source === 'pump' ? PUMP_MODELS : CRANE_MODELS;       // Mobilkran und Autobetonpumpe haben eine Modellauswahl
     src.forEach(function (m) {
       const opt = document.createElement('option');
       opt.value = m.id;
-      opt.textContent = m.name + '  ' + m.cap + ' t';
+      opt.textContent = field.source === 'pump' ? m.maker + ' ' + m.name + '  ' + m.reachH.toFixed(1).replace('.', SETTINGS.language === 'de' ? ',' : '.') + ' m' : m.name + '  ' + m.cap + ' t';
       input.appendChild(opt);
     });
     input.value = value;
@@ -995,6 +1001,7 @@ function syncForm(refs, values) {
    generischen Modell keine Modellauswahl mehr, die "model"-Taste in
    buildForm() löst diese Funktion also nur noch für type "mobile" aus. */
 function applyModelDefaults(values, refs, type) {
+  if (type === 'pump') { if (refs) syncForm(refs, values); return; }         // die Pumpe hat nur feste Werte je Modell
   const m = getModel(values.model);
 
   values.hookHeight = m.hookDef;
@@ -1123,6 +1130,25 @@ function showObjectEditor(id) {
     document.getElementById('param-hint').textContent =
       'R ' + Math.round(utm.e) + '   H ' + Math.round(utm.n) +
       '   Z ' + (standHeightAt(obj.x, obj.z) + (TERRAIN ? TERRAIN.zmin : 0)).toFixed(2) + ' m';
+  }
+
+  // Autobetonpumpe: Kennwerte des Typenblatts, darunter der Hinweis auf das Schematische
+  if (obj.type === 'pump') {
+    const pm = getPumpModel(obj.params.model);
+    const num = function (v) { return String(v).replace('.', SETTINGS.language === 'de' ? ',' : '.'); };
+    const warn = document.createElement('div');
+    warn.className = 'crane-warn';
+    const head = document.createElement('div');
+    head.className = 'crane-warn-head';
+    head.textContent = pm.maker + ' ' + pm.name + ' · ' + pm.sheet;
+    warn.appendChild(head);
+    const facts = document.createElement('div');
+    facts.textContent = stlFill(T('pumpFacts'), { h: num(pm.reachH), r: num(pm.reach), g: pm.reachGross ? ' (' + num(pm.reachGross) + ' brutto)' : '', d: num(pm.depth), f: num(pm.supF), b: num(pm.supR), l: num(pm.length) });
+    warn.appendChild(facts);
+    const body = document.createElement('div');
+    body.textContent = T('pumpNote');
+    warn.appendChild(body);
+    panel.appendChild(warn);
   }
 
   // Der Turmdrehkran ist seit dem generischen Modell kein Herstellerprodukt
@@ -1485,6 +1511,7 @@ function groupKeyFor(o) {
   if (o.type === 'road') return 'Baustraße';
   if (o.type === 'pit') return 'Baugrube';
   if (o.type === 'tower') return 'Turmdrehkran';
+  if (o.type === 'pump') return 'Autobetonpumpe';
   return 'Mobilkran';
 }
 
@@ -5108,7 +5135,7 @@ function onKeyDown(event) {
    ========================================================= */
 function initUI() {
   const palette = document.getElementById('palette');
-  ['container', 'tower', 'mobile', 'road', 'pit', 'ifc', 'ruler'].forEach(function (type) {
+  ['container', 'tower', 'mobile', 'pump', 'road', 'pit', 'ifc', 'ruler'].forEach(function (type) {
     const card = document.createElement('button');
     card.className = 'pal-card';
     card.dataset.tool = type;

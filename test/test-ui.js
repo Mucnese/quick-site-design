@@ -1605,7 +1605,7 @@ await test('IFC Export: Karte in der Werkzeugleiste (hinter Baustraße und Baugr
   const s = newScope();
   s.initUI();
   const tools = Array.prototype.slice.call(s.document.getElementById('palette').children).map(function (c) { return c.dataset.tool; });
-  assert.deepStrictEqual(tools, ['container', 'tower', 'mobile', 'road', 'pit', 'ifc', 'ruler']);
+  assert.deepStrictEqual(tools, ['container', 'tower', 'mobile', 'pump', 'road', 'pit', 'ifc', 'ruler']);
   const card = ifcCard(s);
   assert.strictEqual(card.children[0].className, 'pal-icon ifc');
   assert.strictEqual(card.children[1].textContent, 'Export');
