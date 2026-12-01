@@ -100,7 +100,7 @@ const STRINGS = {
     helpS4T: '4. Bauwerk (IFC)',
     helpS4B: '- Fenster „Daten“, Zeile „Bauwerk · IFC“: eine oder mehrere Dateien wählen; weitere kommen später dazu. „Entfernen“ nimmt alles weg.\n- Georeferenziert im Bezugssystem des Geländes (oder mit passenden Landeskoordinaten) steht das Bauwerk automatisch richtig.\n- Sonst von Hand: „4 Punkte ausrichten“ (je zwei Punkte am Bauwerk und im Gelände) oder „Schieben & Drehen“ (Pfeile X Ost, Y Nord, Z Höhe und Drehring um Z).\n- Bauteil anklicken: rechts Filter („+“ für weitere Bedingungen, UND oder ODER), Isolieren und Ausblenden (Bauteil oder Datei), Mengen und alle Angaben; „Alles anzeigen“ hebt es auf.\n- Mit geladenem Bauwerk lässt sich die Ansicht auch von unten drehen.',
     helpS5T: '5. Bausteine setzen und bearbeiten',
-    helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container, Turmdrehkran, Mobilkran.\n- Baustraße und Baugrube: Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
+    helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container (mit Nutzung Büro, Sanitär, Magazin …), Turmdrehkran, Mobilkran, Betonpumpe.\n- Baustraße, Bauzaun, Baugrube und Fläche (Lager-, Stell-, Arbeitsfläche): Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Checklisten und Online-Informationen der BAuA zur Baustelleneinrichtung: siehe Benutzeranleitung (Abschnitt 5).\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
     helpS6T: '6. Mengen und Prüfungen',
     helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
     helpS7T: '7. Karte und Export',
@@ -195,7 +195,7 @@ const STRINGS = {
     loading: 'Lade', reset: 'Zurücksetzen',
     tCont: 'Container', tContHint: 'Ab zwei Reihen liegt die zweite quer',
     tTower: 'Turmdrehkran', tTowerHint: 'Generisches Modell, Parameter frei einstellbar',
-    tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM', tPump: 'Betonpumpe', tPumpHint: 'Autobetonpumpe: Putzmeister und SANY', pumpNote: 'Werte aus den Typenblättern der Hersteller. Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten sind schematisch; der Sperrbereich über dem Fahrerhaus ist nicht dargestellt. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.', pumpFacts: 'Reichhöhe {h} m · Reichweite {r} m{g} · Reichtiefe {d} m · Abstützung {f} × {b} m · {l} m lang',
+    tFence: 'Bauzaun', tFenceHint: 'Punkte setzen, Rechtsklick oder Leertaste schließt ab', tArea: 'Fläche', tAreaHint: 'Lager-, Stell- oder Arbeitsfläche: Eckpunkte setzen', fFenceHeight: 'Zaunhöhe', fFenceSpacing: 'Feldbreite', fAreaUse: 'Art', areaStore: 'Lagerfläche', areaParking: 'Stellfläche', areaWork: 'Arbeitsfläche', fenceDrawing: 'Bauzaun: Punkte im Gelände setzen', areaDrawing: 'Fläche: Eckpunkte im Gelände setzen', fenceCreated: 'Bauzaun angelegt:', areaCreated: 'Fläche angelegt:', fenceInfo: 'Länge {l} m · {n} Pfosten', areaInfo: 'Fläche {a} m² · Umfang {u} m', fUse: 'Nutzung', useContainer: 'Container', useOffice: 'Büro', useSanitary: 'Sanitär', useBreak: 'Aufenthalt, Pausen', useStore: 'Magazin, Lager', useWagon: 'Bauwagen', useWaste: 'Abfall, Mulde', tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM', tPump: 'Betonpumpe', tPumpHint: 'Autobetonpumpe: Putzmeister und SANY', pumpNote: 'Werte aus den Typenblättern der Hersteller. Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten sind schematisch; der Sperrbereich über dem Fahrerhaus ist nicht dargestellt. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.', pumpFacts: 'Reichhöhe {h} m · Reichweite {r} m{g} · Reichtiefe {d} m · Abstützung {f} × {b} m · {l} m lang',
     tRoad: 'Baustraße', tRoadHint: 'Stützpunkte setzen, Rechtsklick oder Leertaste schließt ab',
     tPit: 'Baugrube', tPitHint: 'Eckpunkte setzen, Rechtsklick oder Leertaste schließt das Polygon',
     fDepth: 'Tiefe zum mittleren Gelände', fBottomAbs: 'Höhe Unterkante (m ü. NHN)', fPitAngle: 'Böschungswinkel (90° = senkrecht)',
@@ -309,7 +309,7 @@ const STRINGS = {
     helpS4T: '4. Structure (IFC)',
     helpS4B: '- “Data” window, row “Structure · IFC”: choose one or several files; further ones are added later. “Remove” takes everything away.\n- Georeferenced in the coordinate system of the terrain (or with matching national coordinates), the structure appears in the right place automatically.\n- Otherwise by hand: “Align 4 points” (two points each on the structure and in the terrain) or “Move & rotate” (arrows X east, Y north, Z height and a ring about Z).\n- Click an element: on the right a filter (“+” for further conditions, AND or OR), isolate and hide (element or file), quantities and all data; “Show all” undoes it.\n- With a structure loaded, the view can also be turned from below.',
     helpS5T: '5. Placing and editing blocks',
-    helpS5B: '- Choose a block at the bottom and click into the terrain: container, tower crane, mobile crane.\n- Haul road and excavation: set point by point, then right click or space. Esc cancels.\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
+    helpS5B: '- Choose a block at the bottom and click into the terrain: container (with use office, sanitary, store …), tower crane, mobile crane, concrete pump.\n- Haul road, site fence, excavation and area (storage, parking, working area): set point by point, then right click or space. Esc cancels.\n- BAuA checklists and online information on site setup: see the user guide (section 5).\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
     helpS6T: '6. Quantities and checks',
     helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
     helpS7T: '7. Map and export',
@@ -404,7 +404,7 @@ const STRINGS = {
     loading: 'Loading', reset: 'Reset',
     tCont: 'Containers', tContHint: 'From two rows the second lies crosswise',
     tTower: 'Tower crane', tTowerHint: 'Generic model, freely adjustable parameters',
-    tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM', tPump: 'Concrete pump', tPumpHint: 'Truck-mounted concrete pump: Putzmeister and SANY', pumpNote: 'Values from the manufacturers’ data sheets. The position of the slew centre on the vehicle, axles and bodywork are schematic; the restricted sector over the cab is not shown. For use, the data sheet and the stability of the outriggers count.', pumpFacts: 'Vertical reach {h} m · horizontal reach {r} m{g} · reach depth {d} m · outriggers {f} × {b} m · {l} m long',
+    tFence: 'Site fence', tFenceHint: 'Set points, right-click or space finishes', tArea: 'Area', tAreaHint: 'Storage, parking or working area: set corner points', fFenceHeight: 'Fence height', fFenceSpacing: 'Panel width', fAreaUse: 'Kind', areaStore: 'Storage area', areaParking: 'Parking area', areaWork: 'Working area', fenceDrawing: 'Site fence: set points on the terrain', areaDrawing: 'Area: set corner points on the terrain', fenceCreated: 'Fence created:', areaCreated: 'Area created:', fenceInfo: 'Length {l} m · {n} posts', areaInfo: 'Area {a} m² · perimeter {u} m', fUse: 'Use', useContainer: 'Container', useOffice: 'Office', useSanitary: 'Sanitary', useBreak: 'Break room', useStore: 'Store, magazine', useWagon: 'Site wagon', useWaste: 'Waste, skip', tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM', tPump: 'Concrete pump', tPumpHint: 'Truck-mounted concrete pump: Putzmeister and SANY', pumpNote: 'Values from the manufacturers’ data sheets. The position of the slew centre on the vehicle, axles and bodywork are schematic; the restricted sector over the cab is not shown. For use, the data sheet and the stability of the outriggers count.', pumpFacts: 'Vertical reach {h} m · horizontal reach {r} m{g} · reach depth {d} m · outriggers {f} × {b} m · {l} m long',
     tRoad: 'Haul road', tRoadHint: 'Set points, right-click or space finishes',
     tPit: 'Excavation', tPitHint: 'Set corner points, right-click or space closes the polygon',
     fDepth: 'Depth below mean ground', fBottomAbs: 'Bottom level (m a.s.l.)', fPitAngle: 'Slope angle (90° = vertical)',
@@ -462,6 +462,7 @@ function applyLanguage() {
 /* ---------- Parameterschemata ---------- */
 const SCHEMAS = {
   container: [
+    { key: 'use',    label: 'fUse', type: 'select', source: 'use' },
     { key: 'cols',   label: 'fCols',  type: 'range', min: 1, max: 25, step: 1, unit: '' },
     { key: 'rows',   label: 'fRows', type: 'range', min: 1, max: 2,  step: 1, unit: '' },
     { key: 'levels', label: 'fLevels',            type: 'range', min: 1, max: 5,  step: 1, unit: '' },
@@ -494,6 +495,13 @@ const SCHEMAS = {
     { key: 'baseRot',    label: 'fVehRot',  type: 'range', min: 0, max: 355, step: 5, unit: '°' },
     { key: 'showRadius', label: 'fShowRadius', type: 'checkbox' }
   ],
+  fence: [
+    { key: 'height',  label: 'fFenceHeight', type: 'range', min: 1, max: 4, step: 0.1, unit: 'm' },
+    { key: 'spacing', label: 'fFenceSpacing', type: 'range', min: 1, max: 6, step: 0.1, unit: 'm' }
+  ],
+  area: [
+    { key: 'use', label: 'fAreaUse', type: 'select', source: 'areaUse' }
+  ],
   road: [
     { key: 'width',    label: 'fWidth',       type: 'range', min: 3, max: 14, step: 0.5, unit: 'm' },
     { key: 'radius',   label: 'fMinRadius', type: 'range', min: 5, max: 60, step: 1, unit: 'm' },
@@ -521,6 +529,8 @@ const TOOL_INFO = {
   pump:      { name: 'tPump',   hint: 'tPumpHint' },
   road:      { name: 'tRoad',   hint: 'tRoadHint' },
   pit:       { name: 'tPit',    hint: 'tPitHint' },
+  fence:     { name: 'tFence',  hint: 'tFenceHint' },
+  area:      { name: 'tArea',   hint: 'tAreaHint' },
   ifc:       { name: 'tIfc',    hint: 'tIfcHint' },  // keine Platzierung, startet die Rechteckauswahl
   ruler:     { name: 'tRuler',  hint: 'tRulerHint' } // keine Platzierung, startet das Messen
 };
@@ -878,7 +888,17 @@ function makeRow(field, value, onChange) {
   let input;
   let num = null;
   let eff = null;
-  if (field.type === 'select') {
+  if (field.type === 'select' && (field.source === 'use' || field.source === 'areaUse')) {
+    input = document.createElement('select');
+    (field.source === 'use' ? ['useContainer', 'useOffice', 'useSanitary', 'useBreak', 'useStore', 'useWagon', 'useWaste'] : ['areaStore', 'areaParking', 'areaWork']).forEach(function (key, i) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = T(key);
+      input.appendChild(opt);
+    });
+    input.value = value === undefined ? 0 : value;
+    input.addEventListener('change', function () { onChange(field.key, parseInt(input.value, 10)); });
+  } else if (field.type === 'select') {
     input = document.createElement('select');
     const src = field.source === 'pump' ? PUMP_MODELS : CRANE_MODELS;       // Mobilkran und Autobetonpumpe haben eine Modellauswahl
     src.forEach(function (m) {
@@ -1032,7 +1052,7 @@ function showPanel(on) {
 /* Werkzeuge, bei denen man Punkt für Punkt zeichnet und mit Rechtsklick oder
    Leertaste abschließt: Baustraße (offen, ab 2 Punkten) und Baugrube
    (geschlossenes Polygon, ab 3 Punkten, höchstens PIT_MAX_POINTS). */
-function isDrawTool(t) { return t === 'road' || t === 'pit'; }
+function isDrawTool(t) { return t === 'road' || t === 'pit' || t === 'fence' || t === 'area'; }
 
 /* ---------- Werkzeugwahl ---------- */
 function selectTool(type) {
@@ -1081,9 +1101,11 @@ function selectTool(type) {
   note.className = 'place-note';
   note.textContent = type === 'road'
     ? 'Stützpunkte nacheinander anklicken, Rechtsklick oder Leertaste schließt die Straße ab. Esc bricht ab.'
-    : (type === 'pit'
+    : (type === 'pit' || type === 'area'
       ? 'Eckpunkte nacheinander anklicken, Rechtsklick oder Leertaste schließt das Polygon. Esc bricht ab.'
-      : 'Klick ins Gelände platziert. Esc bricht ab.');
+      : (type === 'fence'
+        ? 'Punkte nacheinander anklicken, Rechtsklick oder Leertaste schließt den Zaun ab. Esc bricht ab.'
+        : 'Klick ins Gelände platziert. Esc bricht ab.'));
   panel.appendChild(note);
 
   showPanel(true);
@@ -1126,6 +1148,10 @@ function showObjectEditor(id) {
     document.getElementById('param-hint').textContent = roadHintText(obj);
   } else if (obj.type === 'pit') {
     document.getElementById('param-hint').textContent = pitHintText(obj);
+  } else if (obj.type === 'fence') {
+    document.getElementById('param-hint').textContent = stlFill(T('fenceInfo'), { l: Math.round(obj.group.userData.fenceLength), n: obj.group.userData.posts });
+  } else if (obj.type === 'area') {
+    document.getElementById('param-hint').textContent = stlFill(T('areaInfo'), { a: Math.round(obj.group.userData.area), u: Math.round(obj.group.userData.perimeter) });
   } else {
     document.getElementById('param-hint').textContent =
       'R ' + Math.round(utm.e) + '   H ' + Math.round(utm.n) +
@@ -1270,7 +1296,7 @@ function showObjectEditor(id) {
   btnDup.textContent = T('duplicate');
   btnDup.addEventListener('click', function () {
     const dup = JSON.parse(JSON.stringify(obj.params));
-    if (obj.type === 'pit') dup.points = dup.points.map(function (q) { return { x: q.x + 20, z: q.z + 20 }; });
+    if (hasNodes(obj) && obj.type !== 'road') dup.points = dup.points.map(function (q) { return { x: q.x + 20, z: q.z + 20 }; });
     const copy = addObject(obj.type, obj.x + 20, obj.z + 20, dup);
     showObjectEditor(copy.id);
     renderOverview();
@@ -1284,9 +1310,9 @@ function showObjectEditor(id) {
     btnAdd.addEventListener('click', function () {
       moveMode = false;
       addNodeMode = true;
-      setStatus(obj.type === 'pit' && obj.params.points.length >= PIT_MAX_POINTS ? T('msgMaxPoints') : T('nodeAddHint'),
-                obj.type === 'pit' && obj.params.points.length >= PIT_MAX_POINTS);
-      if (obj.type === 'pit' && obj.params.points.length >= PIT_MAX_POINTS) addNodeMode = false;
+      setStatus(isClosedShape(obj.type) && obj.params.points.length >= PIT_MAX_POINTS ? T('msgMaxPoints') : T('nodeAddHint'),
+                isClosedShape(obj.type) && obj.params.points.length >= PIT_MAX_POINTS);
+      if (isClosedShape(obj.type) && obj.params.points.length >= PIT_MAX_POINTS) addNodeMode = false;
     });
     actions.appendChild(btnAdd);
 
@@ -1300,7 +1326,7 @@ function showObjectEditor(id) {
         showObjectEditor(obj.id);
         renderOverview();
       } else {
-        setStatus(T(obj.type === 'pit' ? 'nodeMinThree' : 'nodeMinTwo'), true);
+        setStatus(T(isClosedShape(obj.type) ? 'nodeMinThree' : 'nodeMinTwo'), true);
       }
     });
     actions.appendChild(btnNode);
@@ -1507,9 +1533,11 @@ function markRoadRadius(obj, refs) {
 }
 
 function groupKeyFor(o) {
-  if (o.type === 'container') return 'Containeranlage';
+  if (o.type === 'container') return containerUse(o.params).name === 'Container' ? 'Containeranlage' : containerUse(o.params).name;
   if (o.type === 'road') return 'Baustraße';
   if (o.type === 'pit') return 'Baugrube';
+  if (o.type === 'fence') return 'Bauzaun';
+  if (o.type === 'area') return areaUse(o.params).name;
   if (o.type === 'tower') return 'Turmdrehkran';
   if (o.type === 'pump') return 'Autobetonpumpe';
   return 'Mobilkran';
@@ -1520,10 +1548,12 @@ function buildGroups() {
   const order = [];
   objects.forEach(function (o) {
     const k = groupKeyFor(o);
-    if (!map[k]) { map[k] = { key: k, type: o.type, ids: [], units: 0, meters: 0, cut: 0, fill: 0 }; order.push(k); }
+    if (!map[k]) { map[k] = { key: k, type: o.type, ids: [], units: 0, meters: 0, square: 0, cut: 0, fill: 0 }; order.push(k); }
     map[k].ids.push(o.id);
     map[k].units += o.type === 'container' ? containerLayout(o.params).count : 1;
     if (o.type === 'road') map[k].meters += roadInfo(o.params).length;
+    if (o.type === 'fence') map[k].meters += polylineLength(o.params.points || [], false);
+    if (o.type === 'area') map[k].square += polygonArea(o.params.points || []);
     // Mengen stehen nach dem Neuaufbau in group.userData (Straße: earthworks, Grube: pit)
     const ud = o.group && o.group.userData ? o.group.userData : null;
     const q = ud ? (o.type === 'road' ? ud.earthworks : (o.type === 'pit' ? ud.pit : null)) : null;
@@ -1564,7 +1594,7 @@ function renderOverview() {
       cnt.className = 'grp-count';
       cnt.textContent = g.type === 'container'
         ? g.ids.length + ' / ' + g.units + ' St.'
-        : (g.type === 'road' ? Math.round(g.meters) + ' m' : String(g.ids.length));
+        : (g.type === 'road' || g.type === 'fence' ? Math.round(g.meters) + ' m' : (g.type === 'area' ? Math.round(g.square) + ' m²' : String(g.ids.length)));
       row.appendChild(cnt);
 
       // Baustraße: Abtrag/Auftrag, Baugrube: Aushub/Aufschüttung als Unterzeile
@@ -1610,10 +1640,15 @@ function setRoadHint(on) {
   el.style.display = on ? 'block' : 'none';
   if (!on) return;
   const n = roadPoints.length;
-  if (activeTool === 'pit') {
+  if (activeTool === 'pit' || activeTool === 'area') {
+    const name = activeTool === 'pit' ? 'tPit' : 'tArea';
     el.textContent = n < 3
-      ? T('pitDrawing') + ' · ' + n + ' ' + T('roadSet')
-      : T('tPit') + ': ' + n + ' · ' + T('pitFinish');
+      ? (activeTool === 'pit' ? T('pitDrawing') : T('areaDrawing')) + ' · ' + n + ' ' + T('roadSet')
+      : T(name) + ': ' + n + ' · ' + T('pitFinish');
+  } else if (activeTool === 'fence') {
+    el.textContent = n < 2
+      ? T('fenceDrawing') + ' · ' + n + ' ' + T('roadSet')
+      : T('tFence') + ': ' + n + ' · ' + T('roadFinish');
   } else {
     el.textContent = n < 2
       ? T('roadDrawing') + ' · ' + n + ' ' + T('roadSet')
@@ -1625,9 +1660,9 @@ function setRoadHint(on) {
 function finishDrawing() {
   if (!isDrawTool(activeTool)) return false;
   const tool = activeTool;
-  const need = tool === 'pit' ? 3 : 2;
+  const need = isClosedShape(tool) ? 3 : 2;
   if (roadPoints.length < need) {
-    setStatus(T(tool === 'pit' ? 'msgMinThree' : 'msgMinTwo'), true);
+    setStatus(T(isClosedShape(tool) ? 'msgMinThree' : 'msgMinTwo'), true);
     return false;
   }
   const params = JSON.parse(JSON.stringify(toolParams[tool]));
@@ -1643,6 +1678,10 @@ function finishDrawing() {
   if (tool === 'pit') {
     setStatus(T('pitCreated') + ' ' + Math.round(r.pit.area) + ' m², ' + T('pitCut') + ' ' + formatVolume(r.pit.cut) +
               (r.pit.fill > 0.5 ? ', ' + T('pitFill') + ' ' + formatVolume(r.pit.fill) : '') + '.');
+  } else if (tool === 'fence') {
+    setStatus(T('fenceCreated') + ' ' + Math.round(r.fenceLength) + ' m.');
+  } else if (tool === 'area') {
+    setStatus(T('areaCreated') + ' ' + Math.round(r.area) + ' m².');
   } else if (r.reduced) {
     setStatus(r.reduced + ' Kurve(n) zu eng: Radius dort auf ' +
               r.minRadius.toFixed(1) + ' m verkleinert.', true);
@@ -4768,7 +4807,7 @@ function onCanvasMove(event) {
   }
   if (rulerActive) rulerMove(event, pt);
   if (isDrawTool(activeTool) && roadPoints.length) {
-    if (pt) setRoadPreview(roadPoints, { x: pt.x, z: pt.z }, activeTool === 'pit');
+    if (pt) setRoadPreview(roadPoints, { x: pt.x, z: pt.z }, isClosedShape(activeTool));
   }
   if (ghost) {
     if (pt) {
@@ -4840,9 +4879,9 @@ function onCanvasClick(event) {
   if (isDrawTool(activeTool)) {
     const pt = raycastTerrain(event);
     if (!pt) return;
-    if (activeTool === 'pit' && roadPoints.length >= PIT_MAX_POINTS) { setStatus(T('msgMaxPoints'), true); return; }
+    if (isClosedShape(activeTool) && roadPoints.length >= PIT_MAX_POINTS) { setStatus(T('msgMaxPoints'), true); return; }
     roadPoints.push({ x: pt.x, z: pt.z });
-    setRoadPreview(roadPoints, null, activeTool === 'pit');
+    setRoadPreview(roadPoints, null, isClosedShape(activeTool));
     setRoadHint(true);
     return;
   }
@@ -5135,7 +5174,7 @@ function onKeyDown(event) {
    ========================================================= */
 function initUI() {
   const palette = document.getElementById('palette');
-  ['container', 'tower', 'mobile', 'pump', 'road', 'pit', 'ifc', 'ruler'].forEach(function (type) {
+  ['container', 'tower', 'mobile', 'pump', 'road', 'pit', 'fence', 'area', 'ifc', 'ruler'].forEach(function (type) {
     const card = document.createElement('button');
     card.className = 'pal-card';
     card.dataset.tool = type;

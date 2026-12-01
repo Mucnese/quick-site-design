@@ -188,6 +188,7 @@ function initSharedResources() {
   MAT.linkBlock   = new THREE.MeshLambertMaterial({ color: 0xbfb8ab });
   MAT.steelDark   = new THREE.MeshLambertMaterial({ color: 0x4a5258 });
   MAT.pumpBody    = new THREE.MeshLambertMaterial({ color: 0xdfe3e6 });
+  MAT.fencePanel  = new THREE.MeshLambertMaterial({ color: 0x8a9099, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
   MAT.craneYellow = new THREE.MeshLambertMaterial({ color: 0xe8b23c });
   MAT.craneRed    = new THREE.MeshLambertMaterial({ color: 0xc4472e });
   MAT.glass       = new THREE.MeshLambertMaterial({ color: 0x1e3a45 });
@@ -3995,8 +3996,24 @@ function footprintRings(set, opts) {
    Container stehen mit der langen Seite nebeneinander.
    X-Achse = Containerlänge, Z-Achse = Containerbreite.
    ========================================================= */
+/* Nutzung einer Containeranlage: nur Name und Farbe, die Maße stellt man selbst ein (Voreinstellung ist der 20-Fuß-Container). */
+const CONTAINER_USES = [
+  { name: 'Container',            color: null },
+  { name: 'Bürocontainer',        color: 0xc7d4e6 },
+  { name: 'Sanitärcontainer',     color: 0xbfe0d6 },
+  { name: 'Aufenthaltscontainer', color: 0xe9dcb8 },
+  { name: 'Magazin',              color: 0xd6c9b0 },
+  { name: 'Bauwagen',             color: 0xdcc89a },
+  { name: 'Abfallcontainer',      color: 0x9fb0a6 }
+];
+
+function containerUse(p) {
+  const i = Math.round(p && p.use || 0);
+  return CONTAINER_USES[i >= 0 && i < CONTAINER_USES.length ? i : 0];
+}
+
 function defaultContainerParams() {
-  return { unitL: 6.06, unitB: 2.44, unitH: 2.60, cols: 6, rows: 1, levels: 2, rot: 0 };
+  return { unitL: 6.06, unitB: 2.44, unitH: 2.60, cols: 6, rows: 1, levels: 2, rot: 0, use: 0 };
 }
 
 const CONTAINER_GAP = 0.08;
@@ -4053,6 +4070,7 @@ function buildContainer(p) {
   const g = new THREE.Group();
   const lay = containerLayout(p);
 
+  const use = containerUse(p);
   const inst = new THREE.InstancedMesh(GEO.box, MAT.container, lay.count);
   inst.castShadow = true;
   inst.receiveShadow = true;
@@ -4068,7 +4086,7 @@ function buildContainer(p) {
     dummy.scale.set(p.unitL, p.unitH, p.unitB);
     dummy.updateMatrix();
     inst.setMatrixAt(i, dummy.matrix);
-    color.setHex(palette[(it.idx * 7 + it.level * 23 + it.row * 11) % 5]);
+    color.setHex(use.color !== null ? use.color : palette[(it.idx * 7 + it.level * 23 + it.row * 11) % 5]);
     inst.setColorAt(i, color);
   });
   inst.instanceMatrix.needsUpdate = true;
@@ -4379,6 +4397,170 @@ function buildMobileCrane(p) {
   g.userData.slewDeg = p.rot || 0;
   g.userData.baseDeg = baseDeg;
   g.rotation.y = baseDeg * Math.PI / 180;
+  return g;
+}
+
+/* =========================================================
+   Bausteine Bauzaun (offener Zug) und Fläche (geschlossenes Polygon: Lager-, Stell-, Arbeitsfläche)
+   Beide liegen in Weltkoordinaten wie Straße und Baugrube und folgen dem Gelände. Die Voreinstellungen (Zaunhöhe, Feldbreite)
+   sind frei wählbar und keine Vorgabe aus einer Vorschrift.
+   ========================================================= */
+const AREA_USES = [
+  { name: 'Lagerfläche',   color: 0xd9a441 },
+  { name: 'Stellfläche',   color: 0x6f93b8 },
+  { name: 'Arbeitsfläche', color: 0x7fb069 }
+];
+const FENCE_MAX_POSTS = 4000;
+
+function areaUse(p) {
+  const i = Math.round(p && p.use || 0);
+  return AREA_USES[i >= 0 && i < AREA_USES.length ? i : 0];
+}
+
+function defaultFenceParams() { return { points: [], height: 2.0, spacing: 3.5 }; }
+function defaultAreaParams() { return { points: [], use: 0 }; }
+
+function isClosedShape(type) { return type === 'pit' || type === 'area'; }
+
+/* Waagerechte Länge eines Linienzugs (offen) bzw. der Umfang (geschlossen) */
+function polylineLength(pts, closed) {
+  let len = 0;
+  const n = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; len += Math.hypot(b.x - a.x, b.z - a.z); }
+  return len;
+}
+
+function pointsBox(pts) {
+  let minx = Infinity, maxx = -Infinity, minz = Infinity, maxz = -Infinity;
+  pts.forEach(function (q) {
+    if (q.x < minx) minx = q.x; if (q.x > maxx) maxx = q.x;
+    if (q.z < minz) minz = q.z; if (q.z > maxz) maxz = q.z;
+  });
+  return { minx: minx, maxx: maxx, minz: minz, maxz: maxz, w: maxx - minx, d: maxz - minz, cx: (minx + maxx) / 2, cz: (minz + maxz) / 2 };
+}
+
+const coloredMaterials = {};
+function coloredMaterial(kind, color) {
+  const key = kind + color;
+  if (!coloredMaterials[key]) {
+    coloredMaterials[key] = kind === 'area'
+      ? new THREE.MeshLambertMaterial({ color: color, transparent: true, opacity: 0.55, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+      : new THREE.MeshBasicMaterial({ color: color });
+  }
+  return coloredMaterials[key];
+}
+
+function buildFence(p) {
+  const g = new THREE.Group();
+  const pts = (p.points || []).slice();
+  const h = Math.max(0.5, p.height || 2);
+  const length = pts.length > 1 ? polylineLength(pts, false) : 0;
+  const sp = Math.max(1, p.spacing || 3.5, length / FENCE_MAX_POSTS);
+  const posts = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z);
+    const n = Math.max(1, Math.round(len / sp));
+    for (let k = i === 0 ? 0 : 1; k <= n; k++) {
+      const x = a.x + (b.x - a.x) * k / n, z = a.z + (b.z - a.z) * k / n;
+      posts.push({ x: x, y: getHeightAt(x, z), z: z });
+    }
+  }
+  if (posts.length) {
+    const inst = new THREE.InstancedMesh(GEO.box, MAT.steelDark, posts.length);
+    const d = new THREE.Object3D();
+    posts.forEach(function (q, i) {
+      d.position.set(q.x, q.y + h / 2, q.z);
+      d.scale.set(0.12, h, 0.12);
+      d.rotation.set(0, 0, 0);
+      d.updateMatrix();
+      inst.setMatrixAt(i, d.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    inst.castShadow = true;
+    g.add(inst);
+    const pos = [];
+    for (let i = 0; i + 1 < posts.length; i++) {
+      const a = posts[i], b = posts[i + 1];
+      pos.push(a.x, a.y, a.z, b.x, b.y, b.z, b.x, b.y + h, b.z, a.x, a.y, a.z, b.x, b.y + h, b.z, a.x, a.y + h, a.z);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+    geo.computeVertexNormals();
+    const panels = new THREE.Mesh(geo, MAT.fencePanel);
+    panels.name = 'fencePanels';
+    g.add(panels);
+  }
+  g.userData.fenceLength = length;
+  g.userData.posts = posts.length;
+  if (pts.length) {
+    const b = pointsBox(pts);
+    const base = posts.length ? posts.reduce(function (s, q) { return s + q.y; }, 0) / posts.length : 0;
+    g.userData.bbox = { w: Math.max(b.w, 1), d: Math.max(b.d, 1), h: h };
+    g.userData.selBox = { w: Math.max(b.w, 1), d: Math.max(b.d, 1), h: h, cy: base + h / 2, cx: b.cx, cz: b.cz };
+  } else {
+    g.userData.bbox = { w: 4, d: 4, h: h };
+    g.userData.selBox = { w: 4, d: 4, h: h, cy: h / 2 };
+  }
+  return g;
+}
+
+/* Fläche am Gelände entlang: das Polygon wird zerlegt (Ear-Clipping) und jedes Dreieck so oft geteilt, bis seine Kanten höchstens
+   maxEdge lang sind; jeder Eckpunkt liegt dann auf der Geländehöhe plus lift. */
+function drapedPolygon(pts, maxEdge, lift) {
+  const flat = pts.map(function (q) { return { x: q.x, z: q.z }; });
+  const pos = [];
+  const vert = function (v) { return [v.x, getHeightAt(v.x, v.z) + lift, v.z]; };
+  const mid = function (a, b) { return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; };
+  const split = function (a, b, c, depth) {
+    const lab = Math.hypot(b.x - a.x, b.z - a.z), lbc = Math.hypot(c.x - b.x, c.z - b.z), lca = Math.hypot(a.x - c.x, a.z - c.z);
+    if (depth >= 6 || Math.max(lab, lbc, lca) <= maxEdge) {
+      [a, b, c].forEach(function (v) { const q = vert(v); pos.push(q[0], q[1], q[2]); });
+      return;
+    }
+    const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+    split(a, ab, ca, depth + 1); split(ab, b, bc, depth + 1); split(ca, bc, c, depth + 1); split(ab, bc, ca, depth + 1);
+  };
+  triangulatePolygon(flat).forEach(function (t) { split(flat[t[0]], flat[t[1]], flat[t[2]], 0); });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildArea(p) {
+  const g = new THREE.Group();
+  const pts = (p.points || []).slice(0, PIT_MAX_POINTS);
+  const use = areaUse(p);
+  if (pts.length < 3) {
+    g.userData.bbox = { w: 4, d: 4, h: 1 };
+    g.userData.selBox = { w: 4, d: 4, h: 1, cy: 0.5 };
+    g.userData.area = 0;
+    return g;
+  }
+  const mesh = new THREE.Mesh(drapedPolygon(pts, 3, 0.12), coloredMaterial('area', use.color));
+  mesh.name = 'areaSurface';
+  mesh.receiveShadow = true;
+  g.add(mesh);
+  // Umriss als schmales Band, ebenfalls am Gelände
+  const line = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const steps = Math.max(1, Math.min(200, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2)));
+    for (let k = 0; k < steps; k++) {
+      const x = a.x + (b.x - a.x) * k / steps, z = a.z + (b.z - a.z) * k / steps;
+      line.push(new THREE.Vector3(x, getHeightAt(x, z) + 0.2, z));
+    }
+  }
+  const outline = thickLine(line, 0.4, coloredMaterial('line', use.color), true);
+  outline.traverse(function (o) { o.userData.kind = 'areaOutline'; });
+  g.add(outline);
+
+  const b = pointsBox(pts);
+  const base = pts.reduce(function (s, q) { return s + getHeightAt(q.x, q.z); }, 0) / pts.length;
+  g.userData.area = polygonArea(pts);
+  g.userData.perimeter = polylineLength(pts, true);
+  g.userData.bbox = { w: b.w, d: b.d, h: 1 };
+  g.userData.selBox = { w: b.w, d: b.d, h: 1, cy: base + 0.5, cx: b.cx, cz: b.cz };
   return g;
 }
 
@@ -5999,8 +6181,8 @@ function firstVisibleHit(hits) {
 }
 
 /* Stützpunkte haben Straßen (mindestens 2) und Baugruben (mindestens 3) */
-function hasNodes(obj) { return !!obj && (obj.type === 'road' || obj.type === 'pit'); }
-function minNodes(obj) { return obj.type === 'pit' ? 3 : 2; }
+function hasNodes(obj) { return !!obj && (obj.type === 'road' || obj.type === 'pit' || obj.type === 'fence' || obj.type === 'area'); }
+function minNodes(obj) { return isClosedShape(obj.type) ? 3 : 2; }
 
 function roadCentroid(pts) {
   if (!pts || !pts.length) return { x: 0, z: 0 };
@@ -6081,6 +6263,8 @@ function builderFor(type) {
   if (type === 'tower') return buildTowerCrane;
   if (type === 'mobile') return buildMobileCrane;
   if (type === 'pump') return buildConcretePump;
+  if (type === 'fence') return buildFence;
+  if (type === 'area') return buildArea;
   if (type === 'road') return buildRoad;
   if (type === 'pit') return buildPit;
   throw new Error('Unbekannter Typ: ' + type);
@@ -6091,6 +6275,8 @@ function defaultsFor(type) {
   if (type === 'tower') return defaultTowerParams();
   if (type === 'mobile') return defaultMobileParams();
   if (type === 'pump') return defaultPumpParams();
+  if (type === 'fence') return defaultFenceParams();
+  if (type === 'area') return defaultAreaParams();
   if (type === 'road') return defaultRoadParams();
   if (type === 'pit') return defaultPitParams();
   throw new Error('Unbekannter Typ: ' + type);
@@ -6099,12 +6285,14 @@ function defaultsFor(type) {
 function labelFor(type, params) {
   if (type === 'container') {
     const lay = containerLayout(params);
-    return 'Container ' + lay.count + '× · ' + params.cols + ' neben, ' +
+    return containerUse(params).name + ' ' + lay.count + '× · ' + params.cols + ' neben, ' +
            params.rows + ' Reihe(n), ' + params.levels + ' Eb.';
   }
   if (type === 'tower') return 'Turmdrehkran';
   if (type === 'mobile') return getModel(params.model).name;
   if (type === 'pump') return 'Autobetonpumpe ' + getPumpModel(params.model).name;
+  if (type === 'fence') return 'Bauzaun ' + Math.round(polylineLength(params.points || [], false)) + ' m · ' + (params.height || 2).toFixed(1) + ' m hoch';
+  if (type === 'area') return areaUse(params).name + ' ' + Math.round(polygonArea(params.points || [])) + ' m²';
   if (type === 'road') {
     return 'Baustraße ' + Math.round(roadInfo(params).length) + ' m · ' + params.width.toFixed(1) + ' m';
   }
@@ -6615,9 +6803,9 @@ function addRoadNode(obj, x, z) {
   if (!hasNodes(obj)) return -1;
   const pts = obj.params.points;
   if (!pts || pts.length < 2) return -1;
-  if (obj.type === 'pit' && pts.length >= PIT_MAX_POINTS) return -1;
+  if (isClosedShape(obj.type) && pts.length >= PIT_MAX_POINTS) return -1;
 
-  const closed = obj.type === 'pit';
+  const closed = isClosedShape(obj.type);
   const nSeg = closed ? pts.length : pts.length - 1;
   let best = -1, bestD = Infinity, bestT = 0;
   for (let i = 0; i < nSeg; i++) {
@@ -6763,7 +6951,7 @@ function orbitAround(pivot, dAzimuth, dPolar) {
    ========================================================= */
 function makeGhost(type, params) {
   const g = new THREE.Group();
-  if (type === 'road' || type === 'pit') return g;
+  if (type === 'road' || type === 'pit' || type === 'fence' || type === 'area') return g;
   if (type === 'container') {
     const lay = containerLayout(params);
     const ls = new THREE.LineSegments(
@@ -6810,7 +6998,7 @@ function clearGhost() {
    Kennzahlen
    ========================================================= */
 function computeStats() {
-  let containers = 0, towers = 0, mobiles = 0, pumps = 0, roadLength = 0;
+  let containers = 0, towers = 0, mobiles = 0, pumps = 0, roadLength = 0, fenceLength = 0, areaTotal = 0;
   for (let i = 0; i < objects.length; i++) {
     const o = objects[i];
     if (o.type === 'container') {
@@ -6819,9 +7007,11 @@ function computeStats() {
     } else if (o.type === 'tower') towers++;
     else if (o.type === 'mobile') mobiles++;
     else if (o.type === 'pump') pumps++;
+    else if (o.type === 'fence') fenceLength += polylineLength(o.params.points || [], false);
+    else if (o.type === 'area') areaTotal += polygonArea(o.params.points || []);
     else if (o.type === 'road') roadLength += roadInfo(o.params).length;
   }
-  return { containers: containers, towers: towers, mobiles: mobiles, pumps: pumps,
+  return { containers: containers, towers: towers, mobiles: mobiles, pumps: pumps, fenceLength: fenceLength, areaTotal: areaTotal,
            roadLength: roadLength, total: objects.length };
 }
 
@@ -6978,7 +7168,7 @@ const IFC_COLOR_BUILDING = [0.82, 0.8, 0.76];
 const IFC_COLOR_OBJECT = [0.65, 0.65, 0.65];
 
 /* Darstellungshilfen der Straße (blaue Schleppkurve, Überlagerungen im Abtrag): kein Bauteil, nicht exportieren */
-const IFC_SKIP_KINDS = { roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
+const IFC_SKIP_KINDS = { areaOutline: 1, roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
 
 /* Alle Dreiecke eines Bausteins (Straße, Baugrube, Kran, Container) in Weltkoordinaten [x, y, z].
    Linien (Kranradius, Kanten) und Darstellungshilfen bleiben draußen; bei Instanzen (Container, Kranteile)
@@ -7031,7 +7221,7 @@ function objectTriangles(root) {
 
 /* Name eines Bausteins im IFC */
 function objectIfcName(obj) {
-  const names = { road: 'Baustraße', pit: 'Baugrube', container: 'Container', tower: 'Turmdrehkran', mobile: 'Mobilkran', pump: 'Autobetonpumpe' };
+  const names = { road: 'Baustraße', pit: 'Baugrube', container: obj.type === 'container' ? containerUse(obj.params).name : 'Container', tower: 'Turmdrehkran', mobile: 'Mobilkran', pump: 'Autobetonpumpe', fence: 'Bauzaun', area: obj.type === 'area' ? areaUse(obj.params).name : 'Fläche' };
   const base = names[obj.type] || obj.type;
   const sub = obj.params && obj.params.model ? (obj.type === 'mobile' ? ' (' + getModel(obj.params.model).name + ')' : (obj.type === 'pump' ? ' (' + getPumpModel(obj.params.model).name + ')' : '')) : '';
   return base + sub + ' ' + obj.id;
@@ -7389,9 +7579,9 @@ function buildIfc(geo, rectMinX, rectMinZ, epsg, opts) {
 const DXF_LAYERS = [
   ['RAHMEN', 7], ['HOEHENLINIEN', 8], ['HOEHENLINIEN_HAUPT', 30], ['HOEHENZAHLEN', 30], ['GELAENDE', 3], ['GEBAEUDE', 1],
   ['BAUSTRASSE_ACHSE', 2], ['BAUSTRASSE_RAND', 7], ['BAUSTRASSE', 8], ['BAUGRUBE_OK', 40], ['BAUGRUBE_SOHLE', 32], ['BAUGRUBE', 40],
-  ['KRAN', 6], ['KRAN_RADIUS', 4], ['PUMPE', 6], ['PUMPE_RADIUS', 4], ['CONTAINER', 5], ['BESCHRIFTUNG', 7]
+  ['KRAN', 6], ['KRAN_RADIUS', 4], ['PUMPE', 6], ['PUMPE_RADIUS', 4], ['ZAUN', 1], ['FLAECHE', 3], ['CONTAINER', 5], ['BESCHRIFTUNG', 7]
 ];
-const DXF_OBJECT_LAYER = { road: 'BAUSTRASSE', pit: 'BAUGRUBE', container: 'CONTAINER', tower: 'KRAN', mobile: 'KRAN', pump: 'PUMPE' };
+const DXF_OBJECT_LAYER = { road: 'BAUSTRASSE', pit: 'BAUGRUBE', container: 'CONTAINER', tower: 'KRAN', mobile: 'KRAN', pump: 'PUMPE', fence: 'ZAUN', area: 'FLAECHE' };
 const DXF_TERRAIN_CELLS_3D = 60000;       // höchstens so viele Zellen für das 3D-Gelände (sonst zu große Datei)
 const DXF_CONTOUR_SAMPLES = 800;          // Stützpunkte je Achse für die Höhenlinien
 
@@ -7728,11 +7918,23 @@ function buildDxf(rect, opts) {
       dxf.text('BESCHRIFTUNG', flat(c.x, c.z), size, 'Baugrube Sohle ' + R.bottomAbs.toFixed(2) + ' m');
       return;
     }
+    if (o.type === 'fence') {
+      line2d('ZAUN', p.points.map(function (q) { return [q.x, q.z]; }), false);
+      const m = p.points[Math.floor(p.points.length / 2)];
+      dxf.text('BESCHRIFTUNG', flat(m.x, m.z), size, 'Bauzaun ' + Math.round(polylineLength(p.points, false)) + ' m');
+      return;
+    }
+    if (o.type === 'area') {
+      line2d('FLAECHE', p.points.map(function (q) { return [q.x, q.z]; }), true);
+      const c = roadCentroid(p.points);
+      dxf.text('BESCHRIFTUNG', flat(c.x, c.z), size, areaUse(p).name + ' ' + Math.round(polygonArea(p.points)) + ' m2');
+      return;
+    }
     const outline = objectFootprint(o);
     const layer = o.type === 'container' ? 'CONTAINER' : (o.type === 'pump' ? 'PUMPE' : 'KRAN');
     if (outline.length) line2d(layer, outline, true);
     if (o.type === 'container') {
-      dxf.text('BESCHRIFTUNG', flat(o.x, o.z), size, 'Container');
+      dxf.text('BESCHRIFTUNG', flat(o.x, o.z), size, containerUse(p).name);
       return;
     }
     if (o.type === 'pump') {                          // Kreis um die Drehmitte des Mastes, nicht um die Fahrzeugmitte
@@ -8896,7 +9098,8 @@ if (typeof module !== 'undefined' && module.exports) {
     CRANE_MODELS: CRANE_MODELS,
     TOWER_LIMITS: TOWER_LIMITS,
     sheetUrlFor: sheetUrlFor,
-    getModel: getModel, PUMP_MODELS: PUMP_MODELS, getPumpModel: getPumpModel, defaultPumpParams: defaultPumpParams, buildConcretePump: buildConcretePump,
+    AREA_USES: AREA_USES, areaUse: areaUse, isClosedShape: isClosedShape, polylineLength: polylineLength, defaultFenceParams: defaultFenceParams, defaultAreaParams: defaultAreaParams, buildFence: buildFence, buildArea: buildArea,
+    CONTAINER_USES: CONTAINER_USES, containerUse: containerUse, getModel: getModel, PUMP_MODELS: PUMP_MODELS, getPumpModel: getPumpModel, defaultPumpParams: defaultPumpParams, buildConcretePump: buildConcretePump,
 
     // Gelände: Achsen, Höhen, Raster
     worldToUTM: worldToUTM,

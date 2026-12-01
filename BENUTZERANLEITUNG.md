@@ -118,7 +118,7 @@ lieber selbst vorher einen Ausschnitt schneidet, kann `gdal_translate -projwin <
 | **Daten** | links | Bezugssystem (KBS), Gelände, Gebäude, Bauwerk (IFC) |
 | **Karte** | unten links | Knopf für die OpenStreetMap-Karte |
 | **Eigenschaften** | rechts | Maße und Werte des gewählten Bausteins |
-| **Bausteine** | unten | Container, Turmdrehkran, Mobilkran, Baustraße, Baugrube, Export, Messen |
+| **Bausteine** | unten | Container, Turmdrehkran, Mobilkran, Betonpumpe, Baustraße, Baugrube, Bauzaun, Fläche, Export, Messen |
 | **DE / EN, 2D, Darstellung, Hilfe** | unten rechts | Sprache, Draufsicht, Aussehen, Kurzhilfe |
 | **Kompass** | unten | Nordrichtung, Klick richtet nach Norden aus |
 | **Infoleiste** | unten links | Bezugssystem (KBS), DGM-Rasterung, Einheit |
@@ -151,10 +151,10 @@ gröber. Dafür gibt es keinen Regler, die Höhen für Objekte und Mengen sind d
 
 ### Setzen
 
-- **Container, Turmdrehkran, Mobilkran:** unten den Baustein wählen und ins Gelände klicken.
-  Der Baustein sitzt auf der Geländehöhe.
-- **Baustraße und Baugrube:** Punkt für Punkt ins Gelände klicken, dann **Rechtsklick** oder
-  **Leertaste**, um abzuschließen. Eine Straße braucht mindestens 2 Punkte, eine Baugrube 3
+- **Container, Turmdrehkran, Mobilkran, Betonpumpe:** unten den Baustein wählen und ins Gelände klicken.
+  Der Baustein sitzt auf der Geländehöhe, in einer Baugrube auf deren Sohle.
+- **Baustraße, Bauzaun, Baugrube und Fläche:** Punkt für Punkt ins Gelände klicken, dann **Rechtsklick** oder
+  **Leertaste**, um abzuschließen. Eine Straße und ein Zaun brauchen mindestens 2 Punkte, eine Baugrube und eine Fläche 3
   (höchstens 32 Eckpunkte). **Esc** bricht ab. Beim Zeichnen steht an jeder Strecke ihre
   **waagerechte Länge** in Metern mit zwei Nachkommastellen, auch an der Strecke zur Maus.
 
@@ -186,6 +186,8 @@ Containeranlage mit bis zu 25 Containern nebeneinander, 2 Reihen und 5 Stockwerk
 Reihen bleibt dazwischen ein Gang von einer Containerbreite, ausgefüllt von einem schlichten
 Verbindungsbau. Einstellbar sind Anzahl, Reihen, Stockwerke, Drehwinkel und die Maße je Container.
 
+Die **Nutzung** (Container, Büro, Sanitär, Aufenthalt und Pausen, Magazin und Lager, Bauwagen, Abfall und Mulde) ändert nur Namen und Farbe in Plan, Übersicht und Export. Die Maße stellst du selbst ein; voreingestellt ist der 20-Fuß-Container (6,06 × 2,44 × 2,60 m).
+
 ### Turmdrehkran
 
 Ein **generisches** Modell: Ausladung, Hakenhöhe, Turmbreite und die Drehwinkel von Ausleger und
@@ -202,6 +204,18 @@ zur Quelle. Abstützmaße und Fahrzeuglängen dienen nur der Darstellung.
 **Wichtig:** Die Werte sind Richtwerte. Für die Einsatzplanung zählt allein die **Traglasttabelle**
 des jeweiligen Krans. Überschneiden sich die Arbeitsradien zweier Krane, zeigt die Übersicht eine
 Warnung mit der Überschneidung in Metern.
+
+### Betonpumpe
+
+Die **Autobetonpumpe** gibt es in **8 Modellen** (Putzmeister BSF 36-4, 42-5 und 51-5, SANY SY32, SY37, SY38, SY45 und SY68). Alle Werte stammen aus den **Typenblättern der Hersteller**: Reichhöhe, Reichweite (bei Putzmeister netto und brutto), Reichtiefe, Ausfalthöhe, Abstützbreite vorne und hinten sowie Länge und Höhe des Fahrzeugs; das Fenster nennt sie und das Blatt. Die Drehmitte des Mastes ist der Mittelpunkt der **Reichweitenkreise** (türkis netto, orange brutto); eine senkrechte Linie zeigt die Reichhöhe, die vier Stützfüße die Abstützung. Eingestellt wird das Modell und die Drehung des Fahrzeugs. **Schematisch** sind die Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten; die Fahrzeugbreite ist 2,55 m, wo das Blatt sie nicht nennt. Der Sperrbereich über dem Fahrerhaus ist nicht dargestellt, es gilt der volle Kreis. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.
+
+### Bauzaun
+
+Ein Linienzug (ab 2 Punkten) mit Pfosten und durchsichtigen Feldern, der dem Gelände folgt. **Zaunhöhe** (1 bis 4 m, Voreinstellung 2,0 m) und **Feldbreite** (1 bis 6 m, Voreinstellung 3,5 m) sind frei wählbar; die Voreinstellungen sind keine Vorgabe aus einer Vorschrift. Das Fenster nennt Länge und Zahl der Pfosten, die Übersicht die Gesamtlänge. Stützpunkte lassen sich wie bei der Straße verschieben, hinzufügen und löschen.
+
+### Fläche (Lager-, Stell-, Arbeitsfläche)
+
+Ein Polygon (ab 3 Punkten, höchstens 32) als farbige Fläche auf dem Gelände: **Lagerfläche**, **Stellfläche** oder **Arbeitsfläche**. Fläche und Umfang stehen im Fenster, die Gesamtfläche je Art in der Übersicht. Die Fläche folgt dem Gelände und ändert es nicht (keine Mengen).
 
 ### Baustraße
 
@@ -245,7 +259,11 @@ Ein Polygon mit bis zu 32 Ecken. Im Gelände entsteht ein Loch, in das man hinei
   kleinsten möglichen Winkel (Mindestwinkel) und ein roter Hinweis nennt ihn.
 - Liegt die Sohle teils über dem Gelände, entsteht neben dem Aushub auch **Aufschüttung**.
 
-Container und Krane lassen sich **in die Grube** setzen: Sie stehen auf der Sohle, an einer Böschung auf deren Höhe an dieser Stelle, und folgen der Grube, wenn sich Tiefe oder Lage ändern. Das Gelände selbst bleibt unverändert (Mengen, Höhen und Export). Ein Baustein steht nur mit seinem Mittelpunkt auf der Fläche; ragt er über die Böschung, kippt er nicht.
+Container, Krane und Betonpumpen lassen sich **in die Grube** setzen: Sie stehen auf der Sohle, an einer Böschung auf deren Höhe an dieser Stelle, und folgen der Grube, wenn sich Tiefe oder Lage ändern. Das Gelände selbst bleibt unverändert (Mengen, Höhen und Export). Ein Baustein steht nur mit seinem Mittelpunkt auf der Fläche; ragt er über die Böschung, kippt er nicht.
+
+### Weiterführend: BAuA zur Baustelleneinrichtung
+
+Die Bundesanstalt für Arbeitsschutz und Arbeitsmedizin (BAuA) gliedert die Elemente der Baustelleneinrichtung in fünf Gruppen: Großgeräte, Gebäude und Container, Verkehrs-, Lager- und Stellflächen, Medienversorgung und Entsorgung, Baustellensicherung. Auf der [Seite zur Baustelleneinrichtung](https://www.baua.de/DE/Themen/Arbeitsgestaltung/Arbeitsstaetten/Bauwirtschaft/Baustelleneinrichtung) stehen neun Online-Informationen (zum Beispiel Großgeräte, Container und Bauwagen, Verkehrsflächen, Baustellensicherung, Notfälle) und zwei Checklisten: [Baufeld besichtigen](https://www.baua.de/DE/Angebote/Publikationen/Praxis/pdf/A84-Checkliste-1.pdf?__blob=publicationFile&v=3) und [Elemente der Baustelleneinrichtung planen](https://www.baua.de/DE/Angebote/Publikationen/Praxis/pdf/A84-Checkliste-2.pdf?__blob=publicationFile&v=3). Anwendung und BAuA sind unabhängig voneinander; die Anwendung prüft nichts gegen diese Unterlagen.
 
 ---
 
@@ -364,7 +382,7 @@ unter der Geländefläche.
 
 DXF (AutoCAD R12) in Metern, mit denselben Koordinaten wie beim IFC, je Art ein **Layer**:
 
-- **DXF Lageplan (2D):** **Höhenlinien** im wählbaren Abstand (Voreinstellung 0,5 m; jede fünfte als Hauptlinie mit Höhenzahl), Gebäudeumrisse, Baustraße mit Achse und Rändern, Baugrube mit Ober- und Sohlkante samt Sohlhöhe, Krane mit Standort und Schwenkradius, Container und Beschriftungen. Die Höhenlinien tragen ihre Höhe, alles andere liegt auf 0.
+- **DXF Lageplan (2D):** **Höhenlinien** im wählbaren Abstand (Voreinstellung 0,5 m; jede fünfte als Hauptlinie mit Höhenzahl), Gebäudeumrisse, Baustraße mit Achse und Rändern, Baugrube mit Ober- und Sohlkante samt Sohlhöhe, Krane mit Standort und Schwenkradius, Betonpumpen mit Reichweitenkreisen, Bauzäune, Flächen, Container und Beschriftungen. Die Höhenlinien tragen ihre Höhe, alles andere liegt auf 0.
 - **DXF 3D-Modell:** Gelände, Gebäude und Bausteine als Dreiecksflächen. Große Ausschnitte werden beim Gelände ausgedünnt (höchstens rund 120 000 Dreiecke); die Datei kann trotzdem einige zehn MB groß sein.
 
 Die Gebäudeumrisse im Lageplan entstehen aus den senkrechten Wänden der Gebäudedaten. Ein geladenes IFC-Bauwerk ist in keinem Format enthalten.

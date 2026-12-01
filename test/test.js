@@ -513,6 +513,57 @@ function boxRings(x, y, size, z0, z1) {
   return rings;
 }
 
+test('Bauzaun: Pfosten in Feldbreite entlang des Zugs, auf dem Gelände, Länge und Auswahlkasten', function () {
+  roadTerrain(0.01);                                                  // Anstieg in +x
+  const p = app.defaultFenceParams();
+  p.points = [{ x: -35, z: 0 }, { x: 0, z: 0 }, { x: 0, z: 14 }];
+  const f = app.addObject('fence', 0, 0, p);
+  const ud = f.group.userData;
+  assert.strictEqual(ud.fenceLength, 49);
+  assert.strictEqual(ud.posts, 15, '10 Felder und 4 Felder zu 3,5 m, ein Pfosten mehr');
+  assert.ok(f.group.children.some(function (c) { return c.count === 15; }), 'ein Pfosten je Stelle');
+  assert.ok(ud.selBox.w === 35 && ud.selBox.d === 14 && ud.selBox.h === 2);
+  assert.strictEqual(app.labelFor('fence', p), 'Bauzaun 49 m · 2.0 m hoch');
+  // Feldbreite ändert die Pfostenzahl, Punkt hinzufügen teilt die Strecke
+  p.spacing = 7; app.rebuildObject(f);
+  assert.strictEqual(f.group.userData.posts, 8);
+  assert.ok(app.addRoadNode(f, -17, 0) >= 0);
+  assert.strictEqual(f.params.points.length, 4);
+  assert.strictEqual(app.removeRoadNode(f, 1), true);
+  assert.strictEqual(app.removeRoadNode(f, 1), true);
+  assert.strictEqual(app.removeRoadNode(f, 0), false, 'weniger als zwei Punkte gehen nicht');
+  assert.strictEqual(app.computeStats().fenceLength, app.polylineLength(f.params.points, false));
+});
+
+test('Fläche: dem Gelände folgendes Polygon, Fläche und Umfang, Art, Punkte mit Schlusskante', function () {
+  roadTerrain(0.02);
+  const p = app.defaultAreaParams();
+  p.points = [{ x: -20, z: -10 }, { x: 20, z: -10 }, { x: 20, z: 10 }, { x: -20, z: 10 }];
+  const a = app.addObject('area', 0, 0, p);
+  const ud = a.group.userData;
+  assert.strictEqual(ud.area, 800);
+  assert.strictEqual(ud.perimeter, 120);
+  const surface = a.group.children.find(function (c) { return c.name === 'areaSurface'; });
+  const pos = surface.geometry.getAttribute('position');
+  assert.ok(pos.count > 6 * 3, 'unterteilt, damit es dem Hang folgt');
+  let minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < pos.count; i++) { minY = Math.min(minY, pos.getY(i)); maxY = Math.max(maxY, pos.getY(i)); }
+  assert.ok(maxY - minY > 0.5, 'Höhenunterschied folgt dem Hang: ' + (maxY - minY));
+  assert.strictEqual(app.areaUse({ use: 2 }).name, 'Arbeitsfläche');
+  assert.strictEqual(app.areaUse({ use: 99 }).name, 'Lagerfläche');
+  assert.strictEqual(app.labelFor('area', p), 'Lagerfläche 800 m²');
+  assert.strictEqual(app.isClosedShape('area') && app.isClosedShape('pit') && !app.isClosedShape('fence'), true);
+  // Punkt in die Schlusskante einfügen
+  const before = p.points.length;
+  assert.ok(app.addRoadNode(a, 0, 11) >= 0);
+  assert.strictEqual(a.params.points.length, before + 1);
+  assert.strictEqual(app.computeStats().areaTotal > 800, true);
+  // Container-Nutzung: Name und Farbe
+  const office = app.addObject('container', 40, 40, Object.assign(app.defaultContainerParams(), { use: 1 }));
+  assert.strictEqual(app.labelFor('container', office.params).indexOf('Bürocontainer '), 0);
+  assert.strictEqual(app.containerUse({ use: 99 }).name, 'Container');
+});
+
 test('Autobetonpumpe: Katalog aus den Typenblättern, Aufbau mit Drehmitte, Reichweite und Abstützung, Stand in der Grube', function () {
   assert.strictEqual(app.PUMP_MODELS.length, 8);
   app.PUMP_MODELS.forEach(function (m) {

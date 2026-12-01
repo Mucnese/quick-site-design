@@ -55,6 +55,7 @@ browser.
   freely adjustable within the range of real construction cranes.
 - 24 Liebherr mobile cranes from 35 t to 750 t, all figures taken from the
   manufacturers' original data sheets, with the real axle count from the model name.
+- **Truck-mounted concrete pump** in 8 models (Putzmeister, SANY) with the values from the data sheets: reach circles, vertical reach, outriggers. Container setups with a use (office, sanitary, store, site wagon, waste), **site fence** and **areas** (storage, parking, working area) for the site setup; blocks also stand on the floor of an excavation.
 - Excavation as a polygon (right-click or space closes it): depth below the mean ground
   (default −5 m) and the bottom level are two sliders for the same value. Excavation and
   fill are shown in m³ in the properties window; the terrain gets a hole you can look into.
@@ -449,7 +450,7 @@ needed for the demo link.
 
 Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) (reporting bugs, contributing code, certificate of origin),
 [code of conduct](CODE_OF_CONDUCT.md), [security policy](SECURITY.md), [changelog](CHANGELOG.en.md) and
-[third-party software and trademarks](THIRD-PARTY-NOTICES.md). Manufacturer and model names (for example Liebherr) are used
+[third-party software and trademarks](THIRD-PARTY-NOTICES.md). Manufacturer and model names (for example Liebherr, Putzmeister, SANY) are used
 only for identification; there is no affiliation with the manufacturers.
 
 ---

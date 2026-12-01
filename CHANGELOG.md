@@ -13,6 +13,7 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 - **Anleitung:** neuer Hinweis zur Genauigkeit der Gebäudehöhen (LoD2 etwa 1 m, nur eine Bodenhöhe je Gebäude).
 
 ### Neu
+- **Baustelleneinrichtung nach der BAuA-Gliederung:** **Autobetonpumpe** (8 Modelle von Putzmeister und SANY, Werte aus den Typenblättern; Reichweitenkreise, Reichhöhe, Abstützung), **Bauzaun**, **Flächen** (Lager-, Stell-, Arbeitsfläche) und eine **Nutzung** für Containeranlagen (Büro, Sanitär, Aufenthalt, Magazin, Bauwagen, Abfall). Im DXF eigene Layer; in der Anleitung Verweise auf die Checklisten der BAuA.
 - **Bausteine in der Baugrube:** Container, Mobil- und Turmdrehkran stehen auf der Sohle bzw. Böschung der Grube (bisher auf dem alten Gelände darüber) und folgen ihr, wenn sich die Grube ändert.
 
 ## 2026-11-30

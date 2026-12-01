@@ -115,7 +115,7 @@ to cut out an area yourself first, you can use
 | **Data** | left | coordinate system (CRS), terrain, buildings, structure (IFC) |
 | **Map** | bottom left | button for the OpenStreetMap map |
 | **Properties** | right | sizes and values of the selected block |
-| **Building blocks** | bottom | container, tower crane, mobile crane, haul road, excavation, export, measure |
+| **Building blocks** | bottom | container, tower crane, mobile crane, concrete pump, haul road, excavation, site fence, area, export, measure |
 | **DE / EN, 2D, Appearance, Help** | bottom right | language, top view, looks, short help |
 | **Compass** | bottom | north direction, a click aligns north |
 | **Info bar** | bottom left | coordinate system (CRS), DTM grid, unit |
@@ -148,10 +148,10 @@ There is no slider for it; the heights used for objects and quantities do not de
 
 ### Placing
 
-- **Container, tower crane, mobile crane:** choose the block at the bottom and click into the
-  terrain. The block sits at ground height.
-- **Haul road and excavation:** click point after point into the terrain, then **right-click** or
-  press **space** to finish. A road needs at least 2 points, an excavation 3 (at most 32 corners).
+- **Container, tower crane, mobile crane, concrete pump:** choose the block at the bottom and click into the
+  terrain. The block sits at ground height, in an excavation on its floor.
+- **Haul road, site fence, excavation and area:** click point after point into the terrain, then **right-click** or
+  press **space** to finish. A road and a fence need at least 2 points, an excavation and an area 3 (at most 32 corners).
   **Esc** cancels. While drawing, every segment shows its **horizontal length** in metres with two
   decimals, including the segment to the mouse.
 
@@ -183,6 +183,8 @@ A container setup with up to 25 containers side by side, 2 rows and 5 storeys. W
 an aisle of one container width remains between them, filled by a plain connecting structure.
 You can set the number, rows, storeys, rotation and the size of each container.
 
+The **use** (container, office, sanitary, break room, store and magazine, site wagon, waste and skip) only changes the name and colour in the plan, overview and export. You set the dimensions yourself; the preset is the 20-foot container (6.06 × 2.44 × 2.60 m).
+
 ### Tower crane
 
 A **generic** model: radius, hook height, tower width and the rotation of jib and foundation can
@@ -198,6 +200,18 @@ leads to the source. Outrigger dimensions and carrier lengths serve presentation
 **Important:** the values are guide values. For planning a lift only the **load chart** of the
 respective crane counts. If the working radii of two cranes overlap, the overview shows a warning
 with the overlap in metres.
+
+### Concrete pump
+
+The **truck-mounted concrete pump** is available in **8 models** (Putzmeister BSF 36-4, 42-5 and 51-5, SANY SY32, SY37, SY38, SY45 and SY68). All values come from the **manufacturers' data sheets**: vertical reach, horizontal reach (net and gross for Putzmeister), reach depth, unfolding height, outrigger spread front and rear, and the length and height of the vehicle; the window names them and the sheet. The slew centre of the boom is the centre of the **reach circles** (turquoise net, orange gross); a vertical line shows the vertical reach, the four feet the outriggers. You set the model and the rotation of the vehicle. **Schematic** are the position of the slew centre on the vehicle, axles and bodywork; the vehicle width is 2.55 m where the sheet does not give it. The restricted sector over the cab is not shown, the full circle applies. For use, the data sheet and the stability of the outriggers count.
+
+### Site fence
+
+A polyline (from 2 points) with posts and transparent panels that follows the terrain. **Fence height** (1 to 4 m, preset 2.0 m) and **panel width** (1 to 6 m, preset 3.5 m) are freely selectable; the presets are not a requirement from a regulation. The window gives the length and the number of posts, the overview the total length. Nodes can be moved, added and deleted as with the road.
+
+### Area (storage, parking, working area)
+
+A polygon (from 3 points, at most 32) as a coloured area on the terrain: **storage area**, **parking area** or **working area**. Area and perimeter are shown in the window, the total area per kind in the overview. The area follows the terrain and does not change it (no quantities).
 
 ### Haul road
 
@@ -241,7 +255,11 @@ A polygon with up to 32 corners. The terrain gets a hole you can look into.
   possible angle (minimum angle) and a red note names it.
 - If the floor lies partly above the ground, **fill** arises next to the excavation.
 
-Containers and cranes can be placed **in the pit**: they stand on the floor, on a slope at its height at that spot, and follow the pit when its depth or position changes. The terrain itself stays unchanged (quantities, heights and export). A block stands on the surface only with its centre; if it reaches over the slope it does not tilt.
+Containers, cranes and concrete pumps can be placed **in the pit**: they stand on the floor, on a slope at its height at that spot, and follow the pit when its depth or position changes. The terrain itself stays unchanged (quantities, heights and export). A block stands on the surface only with its centre; if it reaches over the slope it does not tilt.
+
+### Further reading: BAuA on site setup
+
+The Federal Institute for Occupational Safety and Health (BAuA, Germany) groups the elements of a construction site setup into five groups: heavy equipment, buildings and containers, traffic, storage and parking areas, utilities and waste disposal, site security. The [page on site setup](https://www.baua.de/DE/Themen/Arbeitsgestaltung/Arbeitsstaetten/Bauwirtschaft/Baustelleneinrichtung) (German) offers nine online information sheets (for example heavy equipment, containers and site wagons, traffic areas, site security, emergencies) and two checklists: [inspect the site area](https://www.baua.de/DE/Angebote/Publikationen/Praxis/pdf/A84-Checkliste-1.pdf?__blob=publicationFile&v=3) and [plan the elements of the site setup](https://www.baua.de/DE/Angebote/Publikationen/Praxis/pdf/A84-Checkliste-2.pdf?__blob=publicationFile&v=3). The application and the BAuA are independent of each other; the application checks nothing against these documents.
 
 ---
 
@@ -358,7 +376,7 @@ excavation lies below the terrain surface.
 
 DXF (AutoCAD R12) in metres, with the same coordinates as for IFC, one **layer** per kind:
 
-- **DXF site plan (2D):** **contour lines** at a chosen interval (default 0.5 m; every fifth as an index line with its height), building outlines, haul road with axis and edges, excavation with top and bottom edge and bottom level, cranes with position and slew radius, containers and labels. The contour lines carry their height, everything else lies at 0.
+- **DXF site plan (2D):** **contour lines** at a chosen interval (default 0.5 m; every fifth as an index line with its height), building outlines, haul road with axis and edges, excavation with top and bottom edge and bottom level, cranes with position and slew radius, concrete pumps with reach circles, site fences, areas, containers and labels. The contour lines carry their height, everything else lies at 0.
 - **DXF 3D model:** terrain, buildings and blocks as triangular faces. Large areas are thinned for the terrain (at most about 120,000 triangles); the file can still be some tens of MB.
 
 The building outlines in the site plan come from the vertical walls of the building data. A loaded IFC structure is not included in any format.

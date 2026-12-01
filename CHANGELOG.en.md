@@ -12,6 +12,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 - **Guide:** new note on the accuracy of building heights (LoD2 about 1 m, only one ground height per building).
 
 ### Added
+- **Site setup following the BAuA grouping:** **truck-mounted concrete pump** (8 models from Putzmeister and SANY, values from the data sheets; reach circles, vertical reach, outriggers), **site fence**, **areas** (storage, parking, working area) and a **use** for container setups (office, sanitary, break room, store, site wagon, waste). Own layers in DXF; the guide links to the BAuA checklists.
 - **Blocks in the excavation:** containers, mobile and tower cranes stand on the floor or slope of the pit (previously on the old ground above) and follow it when the pit changes.
 
 ## 2026-11-30

@@ -1605,7 +1605,7 @@ await test('IFC Export: Karte in der Werkzeugleiste (hinter Baustraße und Baugr
   const s = newScope();
   s.initUI();
   const tools = Array.prototype.slice.call(s.document.getElementById('palette').children).map(function (c) { return c.dataset.tool; });
-  assert.deepStrictEqual(tools, ['container', 'tower', 'mobile', 'pump', 'road', 'pit', 'ifc', 'ruler']);
+  assert.deepStrictEqual(tools, ['container', 'tower', 'mobile', 'pump', 'road', 'pit', 'fence', 'area', 'ifc', 'ruler']);
   const card = ifcCard(s);
   assert.strictEqual(card.children[0].className, 'pal-icon ifc');
   assert.strictEqual(card.children[1].textContent, 'Export');
@@ -1729,6 +1729,35 @@ await test('Baugrube zeichnen: Leertaste schließt das Polygon, Standardtiefe -5
   assert.strictEqual(s.__bridge.objects[0].type, 'pit');
   assert.strictEqual(s.__bridge.objects[0].params.depth, -5);
   assert.strictEqual(s.__bridge.objects[0].params.points.length, 4);
+});
+
+await test('Bauzaun und Fläche zeichnen: Zaun ab 2, Fläche ab 3 Punkten, Meldung, Übersicht, Editor mit Angaben', async function () {
+  let s = await drawingScope('fence', [[-10, 0], [10, 0], [10, 20]]);
+  s.onKeyDown({ key: ' ', code: 'Space' });
+  const fence = s.__bridge.objects[0];
+  assert.strictEqual(fence.type, 'fence');
+  assert.strictEqual(fence.params.height, 2);
+  assert.ok(Math.abs(fence.group.userData.fenceLength - 40) < 1e-9);
+  assert.ok(s.document.getElementById('param-hint').textContent.indexOf('Länge 40 m') >= 0, s.document.getElementById('param-hint').textContent);
+  assert.ok(s.document.getElementById('status').textContent.indexOf('Bauzaun angelegt: 40 m') >= 0);
+  assert.strictEqual(s.groupKeyFor(fence), 'Bauzaun');
+  assert.strictEqual(s.buildGroups()[0].meters, 40);
+  s = await drawingScope('fence', [[0, 0]]);
+  s.onKeyDown({ key: ' ', code: 'Space' });
+  assert.strictEqual(s.__bridge.objects.length, 0, 'ein Punkt genügt nicht');
+  s = await drawingScope('area', [[-10, -5], [10, -5], [10, 5], [-10, 5]]);
+  s.onKeyDown({ key: ' ', code: 'Space' });
+  const area = s.__bridge.objects[0];
+  assert.strictEqual(area.type, 'area');
+  assert.ok(Math.abs(area.group.userData.area - 200) < 1e-9);
+  assert.ok(s.document.getElementById('status').textContent.indexOf('Fläche angelegt: 200 m²') >= 0);
+  assert.strictEqual(s.buildGroups()[0].square, 200);
+  assert.strictEqual(s.groupKeyFor(area), 'Lagerfläche');
+  area.params.use = 1; s.rebuildObject(area);
+  assert.strictEqual(s.groupKeyFor(area), 'Stellfläche');
+  s = await drawingScope('area', [[0, 0], [5, 0]]);
+  s.onKeyDown({ key: ' ', code: 'Space' });
+  assert.strictEqual(s.__bridge.objects.length, 0, 'eine Fläche braucht drei Punkte');
 });
 
 await test('Baugrube zeichnen: Rechtsklick schließt das Polygon; Ziehen mit rechts (Ansicht verschieben) schließt nicht', async function () {

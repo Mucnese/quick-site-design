@@ -56,6 +56,7 @@ Browser.
   frei einstellbar innerhalb der Bandbreite realer Baukrane.
 - 24 Liebherr-Mobilkrane von 35 t bis 750 t, sämtliche Kennwerte aus den
   Original-Datenblättern, mit der echten Achszahl aus der Modellbezeichnung.
+- **Autobetonpumpe** in 8 Modellen (Putzmeister, SANY) mit den Werten aus den Typenblättern: Reichweitenkreise, Reichhöhe, Abstützung. Containeranlagen mit Nutzung (Büro, Sanitär, Magazin, Bauwagen, Abfall), **Bauzaun** und **Flächen** (Lager-, Stell-, Arbeitsfläche) für die Baustelleneinrichtung; Bausteine stehen auch in der Baugrube auf deren Sohle.
 - Baugrube als Polygon (Rechtsklick oder Leertaste schließt): Tiefe zum mittleren Gelände
   (Standard −5 m) und Höhe der Unterkante sind zwei Regler für denselben Wert. Aushub
   und Aufschüttung stehen in m³ im Eigenschaftsfenster; im Gelände entsteht ein Loch,
@@ -449,7 +450,7 @@ Demo-Link gebraucht.
 
 Beiträge sind willkommen: [CONTRIBUTING.md](CONTRIBUTING.md) (Fehler melden, Code beitragen, Herkunftsnachweis),
 [Verhaltenskodex](CODE_OF_CONDUCT.md), [Sicherheitshinweise](SECURITY.md), [Änderungsprotokoll](CHANGELOG.md) und
-[Drittsoftware und Marken](THIRD-PARTY-NOTICES.md). Hersteller- und Modellnamen (zum Beispiel Liebherr) dienen nur der
+[Drittsoftware und Marken](THIRD-PARTY-NOTICES.md). Hersteller- und Modellnamen (zum Beispiel Liebherr, Putzmeister, SANY) dienen nur der
 Bezeichnung; es besteht keine Verbindung zu den Herstellern.
 
 ---
