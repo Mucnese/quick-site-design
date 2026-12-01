@@ -211,7 +211,7 @@ Die **Autobetonpumpe** gibt es in **8 Modellen** (Putzmeister BSF 36-4, 42-5 und
 
 ### Bauzaun
 
-Ein Linienzug (ab 2 Punkten) mit Pfosten und durchsichtigen Feldern, der dem Gelände folgt. **Zaunhöhe** (1 bis 4 m, Voreinstellung 2,0 m) und **Feldbreite** (1 bis 6 m, Voreinstellung 3,5 m) sind frei wählbar; die Voreinstellungen sind keine Vorgabe aus einer Vorschrift. Das Fenster nennt Länge und Zahl der Pfosten, die Übersicht die Gesamtlänge. Stützpunkte lassen sich wie bei der Straße verschieben, hinzufügen und löschen.
+Ein Linienzug (ab 2 Punkten) mit Pfosten und durchsichtigen Feldern, der dem Gelände folgt. **Zaunhöhe** (1 bis 4 m) und **Feldbreite** (1 bis 6 m) sind frei wählbar; voreingestellt ist das übliche Standardfeld von **3,5 × 2,0 m**. Das Fenster nennt Länge und Zahl der Pfosten, die Übersicht die Gesamtlänge. Stützpunkte lassen sich wie bei der Straße verschieben, hinzufügen und löschen.
 
 ### Fläche (Lager-, Stell-, Arbeitsfläche)
 

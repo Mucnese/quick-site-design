@@ -1731,6 +1731,21 @@ await test('Baugrube zeichnen: Leertaste schließt das Polygon, Standardtiefe -5
   assert.strictEqual(s.__bridge.objects[0].params.points.length, 4);
 });
 
+await test('Autobetonpumpe und Mobilkran: ein Modellwechsel zeigt im Fenster die Kennwerte und den Hinweis des neuen Modells', async function () {
+  const s = await scopeWithTerrain();
+  s.initUI();
+  const g = function (id) { return s.document.getElementById(id); };
+  const pump = s.addObject('pump', 0, 0, s.defaultPumpParams());
+  s.showObjectEditor(pump.id);
+  const panelText = function () { return g('param-panel').textContent; };
+  assert.ok(panelText().indexOf('BSF 36-4.16 H') >= 0 && panelText().indexOf('Reichhöhe 35,6 m') >= 0, panelText().slice(0, 200));
+  s.getFormRefs().model.input.value = 'sy68';
+  s.getFormRefs().model.input.fire('change');
+  assert.ok(panelText().indexOf('SY68 RZR6-180') >= 0 && panelText().indexOf('Reichhöhe 67,3 m') >= 0 && panelText().indexOf('Reichhöhe 35,6 m') < 0, panelText().slice(0, 200));
+  assert.strictEqual(pump.params.model, 'sy68');
+  assert.strictEqual(s.getFormRefs().model.input.value, 'sy68', 'die Auswahl zeigt das neue Modell');
+});
+
 await test('Bauzaun und Fläche zeichnen: Zaun ab 2, Fläche ab 3 Punkten, Meldung, Übersicht, Editor mit Angaben', async function () {
   let s = await drawingScope('fence', [[-10, 0], [10, 0], [10, 20]]);
   s.onKeyDown({ key: ' ', code: 'Space' });

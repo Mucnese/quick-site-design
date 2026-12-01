@@ -27,7 +27,7 @@
 <!-- Content Security Policy: nur eigene Dateien, das eine Programm-Skript über seine Prüfsumme (build.py setzt sie ein),
      keine Inline-Ereignisse. Erlaubte Fremdverbindungen: Kartenkacheln (nur auf Wunsch) und Photon (nur auf Eingabe).
      'wasm-unsafe-eval' braucht web-ifc für das WebAssembly. frame-ancestors lässt sich in einem meta-Element nicht setzen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3JuZTSYqaKZ9MJAGVqSgWEXI2etIiHCXRVnb+jJhV4c=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C0u+GaNpmMIgp3l8t30K0rUBuIw5n9B9yOxxUU+oBdk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Quick-Site-Design</title>
 <style>
   :root {
@@ -11364,6 +11364,8 @@ function showObjectEditor(id) {
     rebuildObject(obj);
     renderOverview();
     document.getElementById('param-title').textContent = labelFor(obj.type, obj.params);
+    // Modellwechsel: Kennwerte und Datenblatt-Hinweis gehören zum neuen Modell, das Fenster neu aufbauen
+    if (key === 'model' && (obj.type === 'pump' || obj.type === 'mobile')) { showObjectEditor(obj.id); return; }
     if (obj.type === 'road') {
       markRoadRadius(obj, form.refs);
       markRoadSlope(obj, form.refs);

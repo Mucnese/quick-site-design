@@ -1234,6 +1234,8 @@ function showObjectEditor(id) {
     rebuildObject(obj);
     renderOverview();
     document.getElementById('param-title').textContent = labelFor(obj.type, obj.params);
+    // Modellwechsel: Kennwerte und Datenblatt-Hinweis gehören zum neuen Modell, das Fenster neu aufbauen
+    if (key === 'model' && (obj.type === 'pump' || obj.type === 'mobile')) { showObjectEditor(obj.id); return; }
     if (obj.type === 'road') {
       markRoadRadius(obj, form.refs);
       markRoadSlope(obj, form.refs);

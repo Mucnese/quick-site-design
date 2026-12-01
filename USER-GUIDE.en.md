@@ -207,7 +207,7 @@ The **truck-mounted concrete pump** is available in **8 models** (Putzmeister BS
 
 ### Site fence
 
-A polyline (from 2 points) with posts and transparent panels that follows the terrain. **Fence height** (1 to 4 m, preset 2.0 m) and **panel width** (1 to 6 m, preset 3.5 m) are freely selectable; the presets are not a requirement from a regulation. The window gives the length and the number of posts, the overview the total length. Nodes can be moved, added and deleted as with the road.
+A polyline (from 2 points) with posts and transparent panels that follows the terrain. **Fence height** (1 to 4 m) and **panel width** (1 to 6 m) are freely selectable; the preset is the usual standard panel of **3.5 × 2.0 m**. The window gives the length and the number of posts, the overview the total length. Nodes can be moved, added and deleted as with the road.
 
 ### Area (storage, parking, working area)
 
