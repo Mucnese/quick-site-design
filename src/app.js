@@ -5660,25 +5660,45 @@ function computePit(p) {
   const n = pts.length;
   for (let k = 0; k < hs.length; k++) {
     let zd = out.bottom;
-    if (isFinite(tanEff)) {
-      // Abstand zur Oberkante und Gelände am nächsten Randpunkt
-      let best = Infinity, qx = 0, qz = 0;
-      for (let i = 0; i < n; i++) {
-        const a = pts[i], b = pts[(i + 1) % n];
-        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
-        const t = l2 > 0 ? Math.max(0, Math.min(1, ((xs[k] - a.x) * dx + (zs[k] - a.z) * dz) / l2)) : 0;
-        const px = a.x + dx * t, pz = a.z + dz * t;
-        const d2 = (xs[k] - px) * (xs[k] - px) + (zs[k] - pz) * (zs[k] - pz);
-        if (d2 < best) { best = d2; qx = px; qz = pz; }
-      }
-      const tRim = getHeightAt(qx, qz), dist = Math.sqrt(best);
-      zd = tRim >= out.bottom ? Math.max(out.bottom, tRim - dist * tanEff) : Math.min(out.bottom, tRim + dist * tanEff);
-    }
+    if (isFinite(tanEff)) zd = pitDesignHeight(pts, out.bottom, tanEff, xs[k], zs[k]);
     if (hs[k] > zd) cut += hs[k] - zd; else fill += zd - hs[k];
   }
   out.cut = cut / hs.length * out.area;
   out.fill = fill / hs.length * out.area;
   return out;
+}
+
+/* Höhe der Entwurfsfläche einer Baugrube an einem Punkt im Polygon: die Sohle, an geböschten Wänden vom Gelände am nächsten
+   Randpunkt aus mit dem Böschungswinkel zur Sohle hin (bei Aufschüttung umgekehrt). tanEff = Infinity: senkrechte Wände. */
+function pitDesignHeight(pts, bottom, tanEff, x, z) {
+  if (!isFinite(tanEff)) return bottom;
+  let best = Infinity, qx = 0, qz = 0;
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)) : 0;
+    const px = a.x + dx * t, pz = a.z + dz * t;
+    const d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+    if (d2 < best) { best = d2; qx = px; qz = pz; }
+  }
+  const tRim = getHeightAt(qx, qz), dist = Math.sqrt(best);
+  return tRim >= bottom ? Math.max(bottom, tRim - dist * tanEff) : Math.min(bottom, tRim + dist * tanEff);
+}
+
+/* Höhe, auf der ein Baustein bei (x, z) steht: in einer Baugrube ihre Sohle bzw. Böschung (bei mehreren die tiefste), sonst
+   das Gelände. Die Höhendaten selbst bleiben unverändert (siehe pitHoleShader). */
+function standHeightAt(x, z) {
+  let best = null;
+  objects.forEach(function (o) {
+    const info = o.type === 'pit' && o.group && o.group.userData.pit;
+    const pts = info && o.params.points;
+    if (!pts || pts.length < 3 || !pointInPolygon(pts, x, z)) return;
+    const vertical = info.angleEff >= PIT_ANGLE_MAX - 0.01;
+    const h = pitDesignHeight(pts, info.bottom, vertical ? Infinity : Math.tan(info.angleEff * Math.PI / 180), x, z);
+    if (best === null || h < best) best = h;
+  });
+  return best === null ? getHeightAt(x, z) : best;
 }
 
 function buildPit(p) {
@@ -5971,7 +5991,7 @@ function placeGroup(obj) {
     const c = roadCentroid(obj.params.points);
     obj.x = c.x; obj.z = c.z;
   } else {
-    obj.group.position.set(obj.x, getHeightAt(obj.x, obj.z), obj.z);
+    obj.group.position.set(obj.x, standHeightAt(obj.x, obj.z), obj.z);
   }
 }
 
@@ -5987,7 +6007,7 @@ function addObject(type, x, z, params) {
   placeGroup(obj);
   group.userData.__objId = obj.id;
   objects.push(obj);
-  if (type === 'pit') updatePitHoles();
+  if (type === 'pit') { updatePitHoles(); reseatAllObjects(); }
   return obj;
 }
 
@@ -5998,7 +6018,7 @@ function rebuildObject(obj) {
   obj.group.userData.__objId = obj.id;
   scene.add(obj.group);
   placeGroup(obj);
-  if (obj.type === 'pit') updatePitHoles();
+  if (obj.type === 'pit') { updatePitHoles(); reseatAllObjects(); }
   if (isSelected(obj.id)) updateSelectionBoxes();
 }
 
@@ -6013,7 +6033,7 @@ function moveObject(obj, x, z) {
     return;
   }
   obj.x = x; obj.z = z;
-  obj.group.position.set(x, getHeightAt(x, z), z);
+  obj.group.position.set(x, standHeightAt(x, z), z);
   // Keine Kamerafahrt: die Stelle wurde eben angeklickt und ist im Bild
   if (isSelected(obj.id)) updateSelectionBoxes();
 }
@@ -6026,7 +6046,7 @@ function removeObject(id) {
   scene.remove(objects[idx].group);
   const wasPit = objects[idx].type === 'pit';
   objects.splice(idx, 1);
-  if (wasPit) updatePitHoles();
+  if (wasPit) { updatePitHoles(); reseatAllObjects(); }
   const si = selectedIds.indexOf(id);
   if (si >= 0) { selectedIds.splice(si, 1); updateSelectionBoxes(); }
   return true;
@@ -6045,10 +6065,12 @@ function disposeGroup(group) {
   });
 }
 
-function reseatAllObjects() {
+/* Setzt alle Bausteine neu auf den Boden; reload: auch Straßen und Gruben neu bauen (neues Gelände). Ohne reload nur die Höhe der
+   Punktbausteine, etwa wenn eine Baugrube sich ändert. */
+function reseatAllObjects(reload) {
   for (let i = 0; i < objects.length; i++) {
-    if (hasNodes(objects[i])) rebuildObject(objects[i]);
-    else objects[i].group.position.y = getHeightAt(objects[i].x, objects[i].z);
+    if (hasNodes(objects[i])) { if (reload) rebuildObject(objects[i]); }
+    else objects[i].group.position.y = standHeightAt(objects[i].x, objects[i].z);
   }
   if (selectedIds.length) updateSelectionBoxes();
 }
@@ -6098,7 +6120,7 @@ function isSelected(id) {
 function focusOnObject(obj) {
   const b = obj.group.userData.selBox || { cy: 5 };
   if (hasNodes(obj)) { frameObjects([obj]); return; }
-  focusGoal = new THREE.Vector3(obj.x, getHeightAt(obj.x, obj.z) + b.cy, obj.z);
+  focusGoal = new THREE.Vector3(obj.x, standHeightAt(obj.x, obj.z) + b.cy, obj.z);
   camGoal = null;
 }
 
@@ -6121,7 +6143,7 @@ function frameObjects(objs) {
     if (o.x + r > maxx) maxx = o.x + r;
     if (o.z - r < minz) minz = o.z - r;
     if (o.z + r > maxz) maxz = o.z + r;
-    const top = getHeightAt(o.x, o.z) + bb.h;
+    const top = (hasNodes(o) ? getHeightAt(o.x, o.z) : standHeightAt(o.x, o.z)) + bb.h;
     if (top > maxy) maxy = top;
   });
 
@@ -7468,7 +7490,7 @@ function convexHull2d(points) {
 /* Umriss eines Bausteins am Boden (alles bis 1,5 m über der Aufstandshöhe: Fundament, Abstützung, unterste Container) */
 function objectFootprint(obj) {
   const tris = objectTriangles(obj.group);
-  const base = getHeightAt(obj.x, obj.z);
+  const base = standHeightAt(obj.x, obj.z);
   const pts = [];
   tris.forEach(function (t) { [t.a, t.b, t.c].forEach(function (q) { if (q[1] <= base + 1.5) pts.push([q[0], q[2]]); }); });
   return pts.length > 2 ? convexHull2d(pts) : [];
@@ -8897,7 +8919,7 @@ if (typeof module !== 'undefined' && module.exports) {
     moveObject: moveObject,
     removeObject: removeObject,
     findObject: findObject,
-    reseatAllObjects: reseatAllObjects,
+    reseatAllObjects: reseatAllObjects, standHeightAt: standHeightAt,
     pruneObjectsOutside: pruneObjectsOutside,
     objects: objects,
 

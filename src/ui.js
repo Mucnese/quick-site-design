@@ -1122,7 +1122,7 @@ function showObjectEditor(id) {
   } else {
     document.getElementById('param-hint').textContent =
       'R ' + Math.round(utm.e) + '   H ' + Math.round(utm.n) +
-      '   Z ' + getAbsoluteHeightAt(obj.x, obj.z).toFixed(2) + ' m';
+      '   Z ' + (standHeightAt(obj.x, obj.z) + (TERRAIN ? TERRAIN.zmin : 0)).toFixed(2) + ' m';
   }
 
   // Der Turmdrehkran ist seit dem generischen Modell kein Herstellerprodukt
@@ -4746,7 +4746,7 @@ function onCanvasMove(event) {
   if (ghost) {
     if (pt) {
       ghost.visible = true;
-      ghost.position.set(pt.x, getHeightAt(pt.x, pt.z), pt.z);
+      ghost.position.set(pt.x, standHeightAt(pt.x, pt.z), pt.z);
     } else {
       ghost.visible = false;
     }
@@ -4890,7 +4890,7 @@ function applyDemTerrain(t, isDemo, crsWarn) {
     refreshIfcAfterTerrain();
     frameTerrain();
     const removed = pruneObjectsOutside();
-    reseatAllObjects();
+    reseatAllObjects(true);
     updateTerrainInfo();
     renderOverview();
 

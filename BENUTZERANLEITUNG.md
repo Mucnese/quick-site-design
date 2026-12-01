@@ -245,7 +245,7 @@ Ein Polygon mit bis zu 32 Ecken. Im Gelände entsteht ein Loch, in das man hinei
   kleinsten möglichen Winkel (Mindestwinkel) und ein roter Hinweis nennt ihn.
 - Liegt die Sohle teils über dem Gelände, entsteht neben dem Aushub auch **Aufschüttung**.
 
-Hinweis: Objekte, die in einer Grube stehen, sitzen auf der Höhe des ursprünglichen Geländes.
+Container und Krane lassen sich **in die Grube** setzen: Sie stehen auf der Sohle, an einer Böschung auf deren Höhe an dieser Stelle, und folgen der Grube, wenn sich Tiefe oder Lage ändern. Das Gelände selbst bleibt unverändert (Mengen, Höhen und Export). Ein Baustein steht nur mit seinem Mittelpunkt auf der Fläche; ragt er über die Böschung, kippt er nicht.
 
 ---
 

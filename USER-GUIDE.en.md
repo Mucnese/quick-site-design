@@ -241,7 +241,7 @@ A polygon with up to 32 corners. The terrain gets a hole you can look into.
   possible angle (minimum angle) and a red note names it.
 - If the floor lies partly above the ground, **fill** arises next to the excavation.
 
-Note: objects standing in a pit sit at the height of the original ground.
+Containers and cranes can be placed **in the pit**: they stand on the floor, on a slope at its height at that spot, and follow the pit when its depth or position changes. The terrain itself stays unchanged (quantities, heights and export). A block stands on the surface only with its centre; if it reaches over the slope it does not tilt.
 
 ---
 

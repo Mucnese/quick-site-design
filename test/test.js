@@ -513,6 +513,41 @@ function boxRings(x, y, size, z0, z1) {
   return rings;
 }
 
+test('Bausteine in der Baugrube stehen auf der Sohle bzw. der Böschung und folgen ihr, wenn sich die Grube ändert', function () {
+  roadTerrain(0);                                                    // ebenes Gelände, Höhe 10 m über zmin
+  const crane = app.addObject('mobile', 0, 0, app.defaultsFor('mobile'));
+  const box = app.addObject('container', 40, 40, app.defaultsFor('container'));
+  const y0 = crane.group.position.y;
+  assert.strictEqual(y0, app.getHeightAt(0, 0));
+  const pit = app.addObject('pit', 0, 0, pitParams([{ x: -20, z: -20 }, { x: 20, z: -20 }, { x: 20, z: 20 }, { x: -20, z: 20 }], -4));
+  const bottom = pit.group.userData.pit.bottom;
+  assert.ok(Math.abs(bottom - (y0 - 4)) < 1e-9);
+  assert.ok(Math.abs(crane.group.position.y - bottom) < 1e-9, 'steht jetzt auf der Sohle: ' + crane.group.position.y);
+  assert.strictEqual(box.group.position.y, y0, 'außerhalb bleibt es beim Gelände');
+  // außerhalb der Grube wieder Gelände, ein Baustein wird beim Setzen in die Grube auf die Sohle gestellt
+  const inside = app.addObject('container', 5, 5, app.defaultsFor('container'));
+  assert.ok(Math.abs(inside.group.position.y - bottom) < 1e-9);
+  app.moveObject(inside, 30, 0);
+  assert.strictEqual(inside.group.position.y, y0);
+  // Tiefe ändern: der Kran folgt
+  pit.params.depth = -7;
+  app.rebuildObject(pit);
+  assert.ok(Math.abs(crane.group.position.y - (y0 - 7)) < 1e-9);
+  // Böschung 45 Grad: in der Wand zwischen Oberkante und Sohle, in der Mitte auf der Sohle
+  pit.params.angle = 45;
+  app.rebuildObject(pit);
+  const wall = app.standHeightAt(19, 0);                              // 1 m von der Oberkante
+  assert.ok(Math.abs(wall - (y0 - 1)) < 1e-6, 'Böschung: ' + wall);
+  assert.ok(Math.abs(app.standHeightAt(0, 0) - (y0 - 7)) < 1e-9);
+  // Grube verschieben und löschen: der Kran steht wieder auf dem Gelände
+  app.moveObject(pit, 100, 100);
+  assert.strictEqual(crane.group.position.y, y0);
+  app.moveObject(pit, 0, 0);
+  assert.ok(crane.group.position.y < y0 - 6);
+  app.removeObject(pit.id);
+  assert.strictEqual(crane.group.position.y, y0);
+});
+
 test('STL: Gelände mit Sockel ist ein geschlossener Körper im gewählten Maßstab', function () {
   terrainForExportTests();
   const rect = { ux: 1, uz: 0, u0: -50, u1: 50, v0: -30, v1: 30 };

@@ -235,8 +235,9 @@ Parameter, sondern folgt aus `computePit(...).bottomAbs`; beide Regler zeigen de
 Wert (der Editor rechnet um). Aushub und Aufschüttung nur aus `computePit`. Das Gelände
 bekommt das Loch per Fragment-Shader (`pitHoleShader`, `pitUniforms`, auch am Sockel);
 die Höhendaten bleiben unverändert, deshalb ändern sich Mengen, Objekthöhen und IFC nicht.
-Raycasts überspringen weggeschnittene Geländestücke (`firstVisibleHit`). Bekannte Grenze:
-Bausteine, die in einer Grube stehen, sitzen auf der Höhe des ursprünglichen Geländes.
+Raycasts überspringen weggeschnittene Geländestücke (`firstVisibleHit`). Punktbausteine (Container, Krane) stehen in einer
+Grube auf deren Entwurfsfläche (`standHeightAt`, `pitDesignHeight`: Sohle, an der Böschung vom Rand aus; bei mehreren Gruben die tiefste), nicht auf `getHeightAt`;
+`reseatAllObjects()` folgt jeder Änderung einer Grube. Bekannte Grenze: nur der Mittelpunkt zählt, der Baustein kippt an der Böschung nicht.
 Böschung der Grube: `params.angle` in Grad (`PIT_ANGLE_MIN` 20 bis `PIT_ANGLE_MAX` 90,
 90 = senkrecht, Standard). Der gezeichnete Umriss bleibt die Oberkante; die Sohle ist ein
 nach innen versetztes Polygon (`polygonInset`, Gehrung), der Abstand je Ecke ist

@@ -7,6 +7,11 @@ Alle nennenswerten Änderungen an Quick-Site-Design, neueste zuerst. Das Format 
 
 Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und Datenschutz**.
 
+## 2026-12-01
+
+### Neu
+- **Bausteine in der Baugrube:** Container, Mobil- und Turmdrehkran stehen auf der Sohle bzw. Böschung der Grube (bisher auf dem alten Gelände darüber) und folgen ihr, wenn sich die Grube ändert.
+
 ## 2026-11-30
 
 ### Neu

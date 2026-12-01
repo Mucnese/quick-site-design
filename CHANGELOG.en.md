@@ -6,6 +6,11 @@ because there are no fixed version numbers. German version: [CHANGELOG.md](CHANG
 
 Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy**.
 
+## 2026-12-01
+
+### Added
+- **Blocks in the excavation:** containers, mobile and tower cranes stand on the floor or slope of the pit (previously on the old ground above) and follow it when the pit changes.
+
 ## 2026-11-30
 
 ### Added
