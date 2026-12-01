@@ -9,6 +9,9 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 
 ## 2026-12-01
 
+### Geändert
+- **Anleitung:** neuer Hinweis zur Genauigkeit der Gebäudehöhen (LoD2 etwa 1 m, nur eine Bodenhöhe je Gebäude).
+
 ### Neu
 - **Bausteine in der Baugrube:** Container, Mobil- und Turmdrehkran stehen auf der Sohle bzw. Böschung der Grube (bisher auf dem alten Gelände darüber) und folgen ihr, wenn sich die Grube ändert.
 

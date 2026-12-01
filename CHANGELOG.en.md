@@ -8,6 +8,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 
 ## 2026-12-01
 
+### Changed
+- **Guide:** new note on the accuracy of building heights (LoD2 about 1 m, only one ground height per building).
+
 ### Added
 - **Blocks in the excavation:** containers, mobile and tower cranes stand on the floor or slope of the pit (previously on the old ground above) and follow it when the pit changes.
 

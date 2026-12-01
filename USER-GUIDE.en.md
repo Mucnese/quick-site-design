@@ -397,6 +397,7 @@ The building outlines in the site plan come from the vertical walls of the build
   [legal notice](impressum.html), in German).
 - **Data.** The quality of the quantities depends on the terrain model. Coarse grids smooth
   embankments.
+- **Building height.** The application takes the heights from the file and does not change them; the accuracy is that of the source. For official **LoD2** data Hesse states about **1 m** for the height ([product sheet](https://hvbg.hessen.de/sites/hvbg.hessen.de/files/2026-05/produktblatt_3d-gebaeudemodell-bf.pdf), German), Rhineland-Palatinate mostly 1 m as well, with gross deviations for complex roof shapes ([product sheet](https://lvermgeo.rlp.de/fileadmin/lvermgeo/pdf/produktblaetter/LoD.pdf), German); for other states see their product sheet. LoD2 has only **one ground height per building**: on a slope it lies below the terrain (in the 612 demo buildings by a median of 0.22 m, for 5 % by more than 1.46 m below the DTM). For **2D data** the height is as accurate as the chosen attribute, and only an estimate for a fixed value. Heights are never converted; if terrain and buildings use different height reference systems, an offset remains.
 - **No saving.** There is no save. IFC and DXF contain terrain, buildings and, optionally, the blocks, STL only terrain and buildings.
 - **Privacy.** All data stays in the browser. Two functions connect to the outside, both only on
   your input: the **address bar** (suggestions from `photon.komoot.io`) and the **map** (the start map too, only after “Load map”; tiles from
