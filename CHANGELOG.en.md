@@ -6,6 +6,11 @@ because there are no fixed version numbers. German version: [CHANGELOG.md](CHANG
 
 Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy**.
 
+## 2026-12-04
+
+### Added
+- **Concrete pump:** transparent **reach sphere** (the half circle of the reach diagram turned around the slew axis), **movable articulated boom** (slew, tip outreach and height; arm lengths from the data sheets where given) and placement **on the IFC structure**, for example on a bridge deck.
+
 ## 2026-12-01
 
 ### Changed

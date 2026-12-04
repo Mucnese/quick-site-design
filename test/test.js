@@ -595,6 +595,42 @@ test('Autobetonpumpe: Katalog aus den Typenblättern, Aufbau mit Drehmitte, Reic
   assert.strictEqual(app.computeStats().pumps, 1);
 });
 
+test('Autobetonpumpe: Reichweitenkugel aus Reichhöhe und Reichweite, Gelenkmast erreicht die Spitze, Stand auf dem Bauwerk', function () {
+  const pg = app.pumpGeometry(app.getPumpModel('bsf36'));
+  assert.ok(Math.abs(pg.R - 31.4) < 1e-9 && Math.abs(pg.hc - 4.2) < 1e-9, 'Kugel: Halbmesser Brutto-Reichweite, Mitte in Reichhöhe minus Reichweite');
+  assert.strictEqual(pg.arms.length, 4);
+  assert.ok(Math.abs(pg.arms.reduce(function (a, b) { return a + b; }, 0) - 31.4) < 1e-9);
+  assert.ok(pg.arms[0] > pg.arms[1], 'Armlängen aus dem Diagramm (8,8 m vor 7,4 m)');
+  const sy32 = app.pumpGeometry(app.getPumpModel('sy32'));
+  assert.ok(Math.abs(sy32.hc - 4.7) < 1e-9 && sy32.arms.length === 5 && Math.abs(sy32.arms[0] - sy32.arms[4]) < 1e-9, 'ohne Armlängen im Blatt: gleich lang');
+  // Stellung: Spitze am Ziel, Arme behalten ihre Länge; außer Reichweite zeigt der Mast so weit wie möglich hin
+  const pose = app.pumpBoomPose(pg.arms, pg.hc, 20, 12);
+  const tip = pose.points[pose.points.length - 1];
+  assert.ok(pose.reached && Math.hypot(tip[0] - 20, tip[1] - 12) < 0.05, JSON.stringify(tip));
+  pose.points.forEach(function (q, i) { if (i) assert.ok(Math.abs(Math.hypot(q[0] - pose.points[i - 1][0], q[1] - pose.points[i - 1][1]) - pg.arms[i - 1]) < 1e-6); });
+  const far = app.pumpBoomPose(pg.arms, pg.hc, 60, 4.2);
+  const ft = far.points[far.points.length - 1];
+  assert.ok(!far.reached && Math.abs(ft[0] - 31.4) < 0.05);
+  roadTerrain(0);
+  const p = app.addObject('pump', 0, 0, app.defaultsFor('pump'));
+  const sphere = p.group.children.find(function (c) { return c.userData && c.userData.kind === 'pumpReach' && c.geometry && c.geometry.kind === 'SphereGeometry'; });
+  assert.ok(sphere, 'Reichweitenkugel');
+  assert.ok(Math.abs(sphere.position.y - 4.2) < 1e-9);
+  assert.strictEqual(app.objectTriangles(p.group).some(function (t) { return Math.hypot(t.a[0], t.a[2]) > 20; }), false, 'Kugel und Ringe nicht im Export');
+  assert.ok(p.group.children.some(function (c) { return c.name === 'boom'; }), 'Mast ausgefahren');
+  p.params.boomOut = false; app.rebuildObject(p);
+  assert.ok(!p.group.children.some(function (c) { return c.name === 'boom'; }));
+  // auf dem Bauwerk: Höhe der Abfrage, ohne Bauwerk wieder das Gelände
+  const ground = p.group.position.y;
+  app.setStructureProbe(function () { return 30; });
+  p.params.onStructure = true; app.rebuildObject(p);
+  assert.strictEqual(p.group.position.y, 30);
+  app.setStructureProbe(function () { return null; });
+  app.reseatAllObjects();
+  assert.strictEqual(p.group.position.y, ground);
+  app.setStructureProbe(null);
+});
+
 test('Bausteine in der Baugrube stehen auf der Sohle bzw. der Böschung und folgen ihr, wenn sich die Grube ändert', function () {
   roadTerrain(0);                                                    // ebenes Gelände, Höhe 10 m über zmin
   const crane = app.addObject('mobile', 0, 0, app.defaultsFor('mobile'));

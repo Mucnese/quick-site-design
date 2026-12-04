@@ -100,7 +100,7 @@ const STRINGS = {
     helpS4T: '4. Bauwerk (IFC)',
     helpS4B: '- Fenster „Daten“, Zeile „Bauwerk · IFC“: eine oder mehrere Dateien wählen; weitere kommen später dazu. „Entfernen“ nimmt alles weg.\n- Georeferenziert im Bezugssystem des Geländes (oder mit passenden Landeskoordinaten) steht das Bauwerk automatisch richtig.\n- Sonst von Hand: „4 Punkte ausrichten“ (je zwei Punkte am Bauwerk und im Gelände) oder „Schieben & Drehen“ (Pfeile X Ost, Y Nord, Z Höhe und Drehring um Z).\n- Bauteil anklicken: rechts Filter („+“ für weitere Bedingungen, UND oder ODER), Isolieren und Ausblenden (Bauteil oder Datei), Mengen und alle Angaben; „Alles anzeigen“ hebt es auf.\n- Mit geladenem Bauwerk lässt sich die Ansicht auch von unten drehen.',
     helpS5T: '5. Bausteine setzen und bearbeiten',
-    helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container (mit Nutzung Büro, Sanitär, Magazin …), Turmdrehkran, Mobilkran, Betonpumpe.\n- Baustraße, Bauzaun, Baugrube und Fläche (Lager-, Stell-, Arbeitsfläche): Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Checklisten und Online-Informationen der BAuA zur Baustelleneinrichtung: siehe Benutzeranleitung (Abschnitt 5).\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
+    helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container (mit Nutzung Büro, Sanitär, Magazin …), Turmdrehkran, Mobilkran, Betonpumpe (Reichweitenkugel, Mast mit Gelenken; ein Klick aufs IFC-Bauwerk stellt sie darauf).\n- Baustraße, Bauzaun, Baugrube und Fläche (Lager-, Stell-, Arbeitsfläche): Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Checklisten und Online-Informationen der BAuA zur Baustelleneinrichtung: siehe Benutzeranleitung (Abschnitt 5).\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
     helpS6T: '6. Mengen und Prüfungen',
     helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
     helpS7T: '7. Karte und Export',
@@ -195,7 +195,7 @@ const STRINGS = {
     loading: 'Lade', reset: 'Zurücksetzen',
     tCont: 'Container', tContHint: 'Ab zwei Reihen liegt die zweite quer',
     tTower: 'Turmdrehkran', tTowerHint: 'Generisches Modell, Parameter frei einstellbar',
-    tFence: 'Bauzaun', tFenceHint: 'Punkte setzen, Rechtsklick oder Leertaste schließt ab', tArea: 'Fläche', tAreaHint: 'Lager-, Stell- oder Arbeitsfläche: Eckpunkte setzen', fFenceHeight: 'Zaunhöhe', fFenceSpacing: 'Feldbreite', fAreaUse: 'Art', areaStore: 'Lagerfläche', areaParking: 'Stellfläche', areaWork: 'Arbeitsfläche', fenceDrawing: 'Bauzaun: Punkte im Gelände setzen', areaDrawing: 'Fläche: Eckpunkte im Gelände setzen', fenceCreated: 'Bauzaun angelegt:', areaCreated: 'Fläche angelegt:', fenceInfo: 'Länge {l} m · {n} Pfosten', areaInfo: 'Fläche {a} m² · Umfang {u} m', fUse: 'Nutzung', useContainer: 'Container', useOffice: 'Büro', useSanitary: 'Sanitär', useBreak: 'Aufenthalt, Pausen', useStore: 'Magazin, Lager', useWagon: 'Bauwagen', useWaste: 'Abfall, Mulde', tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM', tPump: 'Betonpumpe', tPumpHint: 'Autobetonpumpe: Putzmeister und SANY', pumpNote: 'Werte aus den Typenblättern der Hersteller. Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten sind schematisch; der Sperrbereich über dem Fahrerhaus ist nicht dargestellt. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.', pumpFacts: 'Reichhöhe {h} m · Reichweite {r} m{g} · Reichtiefe {d} m · Abstützung {f} × {b} m · {l} m lang',
+    tFence: 'Bauzaun', tFenceHint: 'Punkte setzen, Rechtsklick oder Leertaste schließt ab', tArea: 'Fläche', tAreaHint: 'Lager-, Stell- oder Arbeitsfläche: Eckpunkte setzen', fFenceHeight: 'Zaunhöhe', fFenceSpacing: 'Feldbreite', fAreaUse: 'Art', areaStore: 'Lagerfläche', areaParking: 'Stellfläche', areaWork: 'Arbeitsfläche', fenceDrawing: 'Bauzaun: Punkte im Gelände setzen', areaDrawing: 'Fläche: Eckpunkte im Gelände setzen', fenceCreated: 'Bauzaun angelegt:', areaCreated: 'Fläche angelegt:', fenceInfo: 'Länge {l} m · {n} Pfosten', areaInfo: 'Fläche {a} m² · Umfang {u} m', fBoomRot: 'Mast drehen', fTipDist: 'Ausladung der Spitze', fTipHeight: 'Höhe der Spitze', fBoomOut: 'Mast ausgefahren', fShowReach: 'Reichweite zeigen', fOnStructure: 'Auf dem Bauwerk (IFC)', pumpNoReach: 'Die Spitze erreicht diesen Punkt nicht: der Mast zeigt so weit wie möglich dorthin.', fUse: 'Nutzung', useContainer: 'Container', useOffice: 'Büro', useSanitary: 'Sanitär', useBreak: 'Aufenthalt, Pausen', useStore: 'Magazin, Lager', useWagon: 'Bauwagen', useWaste: 'Abfall, Mulde', tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM', tPump: 'Betonpumpe', tPumpHint: 'Autobetonpumpe: Putzmeister und SANY', pumpNote: 'Werte aus den Typenblättern der Hersteller. Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten sind schematisch; der Sperrbereich über dem Fahrerhaus ist nicht dargestellt. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.', pumpFacts: 'Reichhöhe {h} m · Reichweite {r} m{g} · Reichtiefe {d} m · Abstützung {f} × {b} m · {l} m lang',
     tRoad: 'Baustraße', tRoadHint: 'Stützpunkte setzen, Rechtsklick oder Leertaste schließt ab',
     tPit: 'Baugrube', tPitHint: 'Eckpunkte setzen, Rechtsklick oder Leertaste schließt das Polygon',
     fDepth: 'Tiefe zum mittleren Gelände', fBottomAbs: 'Höhe Unterkante (m ü. NHN)', fPitAngle: 'Böschungswinkel (90° = senkrecht)',
@@ -309,7 +309,7 @@ const STRINGS = {
     helpS4T: '4. Structure (IFC)',
     helpS4B: '- “Data” window, row “Structure · IFC”: choose one or several files; further ones are added later. “Remove” takes everything away.\n- Georeferenced in the coordinate system of the terrain (or with matching national coordinates), the structure appears in the right place automatically.\n- Otherwise by hand: “Align 4 points” (two points each on the structure and in the terrain) or “Move & rotate” (arrows X east, Y north, Z height and a ring about Z).\n- Click an element: on the right a filter (“+” for further conditions, AND or OR), isolate and hide (element or file), quantities and all data; “Show all” undoes it.\n- With a structure loaded, the view can also be turned from below.',
     helpS5T: '5. Placing and editing blocks',
-    helpS5B: '- Choose a block at the bottom and click into the terrain: container (with use office, sanitary, store …), tower crane, mobile crane, concrete pump.\n- Haul road, site fence, excavation and area (storage, parking, working area): set point by point, then right click or space. Esc cancels.\n- BAuA checklists and online information on site setup: see the user guide (section 5).\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
+    helpS5B: '- Choose a block at the bottom and click into the terrain: container (with use office, sanitary, store …), tower crane, mobile crane, concrete pump (reach sphere, articulated boom; a click on the IFC structure places it there).\n- Haul road, site fence, excavation and area (storage, parking, working area): set point by point, then right click or space. Esc cancels.\n- BAuA checklists and online information on site setup: see the user guide (section 5).\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
     helpS6T: '6. Quantities and checks',
     helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
     helpS7T: '7. Map and export',
@@ -404,7 +404,7 @@ const STRINGS = {
     loading: 'Loading', reset: 'Reset',
     tCont: 'Containers', tContHint: 'From two rows the second lies crosswise',
     tTower: 'Tower crane', tTowerHint: 'Generic model, freely adjustable parameters',
-    tFence: 'Site fence', tFenceHint: 'Set points, right-click or space finishes', tArea: 'Area', tAreaHint: 'Storage, parking or working area: set corner points', fFenceHeight: 'Fence height', fFenceSpacing: 'Panel width', fAreaUse: 'Kind', areaStore: 'Storage area', areaParking: 'Parking area', areaWork: 'Working area', fenceDrawing: 'Site fence: set points on the terrain', areaDrawing: 'Area: set corner points on the terrain', fenceCreated: 'Fence created:', areaCreated: 'Area created:', fenceInfo: 'Length {l} m · {n} posts', areaInfo: 'Area {a} m² · perimeter {u} m', fUse: 'Use', useContainer: 'Container', useOffice: 'Office', useSanitary: 'Sanitary', useBreak: 'Break room', useStore: 'Store, magazine', useWagon: 'Site wagon', useWaste: 'Waste, skip', tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM', tPump: 'Concrete pump', tPumpHint: 'Truck-mounted concrete pump: Putzmeister and SANY', pumpNote: 'Values from the manufacturers’ data sheets. The position of the slew centre on the vehicle, axles and bodywork are schematic; the restricted sector over the cab is not shown. For use, the data sheet and the stability of the outriggers count.', pumpFacts: 'Vertical reach {h} m · horizontal reach {r} m{g} · reach depth {d} m · outriggers {f} × {b} m · {l} m long',
+    tFence: 'Site fence', tFenceHint: 'Set points, right-click or space finishes', tArea: 'Area', tAreaHint: 'Storage, parking or working area: set corner points', fFenceHeight: 'Fence height', fFenceSpacing: 'Panel width', fAreaUse: 'Kind', areaStore: 'Storage area', areaParking: 'Parking area', areaWork: 'Working area', fenceDrawing: 'Site fence: set points on the terrain', areaDrawing: 'Area: set corner points on the terrain', fenceCreated: 'Fence created:', areaCreated: 'Area created:', fenceInfo: 'Length {l} m · {n} posts', areaInfo: 'Area {a} m² · perimeter {u} m', fBoomRot: 'Slew boom', fTipDist: 'Tip outreach', fTipHeight: 'Tip height', fBoomOut: 'Boom unfolded', fShowReach: 'Show reach', fOnStructure: 'On the structure (IFC)', pumpNoReach: 'The tip cannot reach this point: the boom points there as far as it can.', fUse: 'Use', useContainer: 'Container', useOffice: 'Office', useSanitary: 'Sanitary', useBreak: 'Break room', useStore: 'Store, magazine', useWagon: 'Site wagon', useWaste: 'Waste, skip', tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM', tPump: 'Concrete pump', tPumpHint: 'Truck-mounted concrete pump: Putzmeister and SANY', pumpNote: 'Values from the manufacturers’ data sheets. The position of the slew centre on the vehicle, axles and bodywork are schematic; the restricted sector over the cab is not shown. For use, the data sheet and the stability of the outriggers count.', pumpFacts: 'Vertical reach {h} m · horizontal reach {r} m{g} · reach depth {d} m · outriggers {f} × {b} m · {l} m long',
     tRoad: 'Haul road', tRoadHint: 'Set points, right-click or space finishes',
     tPit: 'Excavation', tPitHint: 'Set corner points, right-click or space closes the polygon',
     fDepth: 'Depth below mean ground', fBottomAbs: 'Bottom level (m a.s.l.)', fPitAngle: 'Slope angle (90° = vertical)',
@@ -492,8 +492,13 @@ const SCHEMAS = {
   ],
   pump: [
     { key: 'model',      label: 'fModel',    type: 'select', source: 'pump' },
+    { key: 'rot',        label: 'fBoomRot',  type: 'range', min: 0, max: 355, step: 5, unit: '°' },
+    { key: 'tipDist',    label: 'fTipDist',  type: 'range', min: 0, max: 65, step: 0.5, unit: 'm' },
+    { key: 'tipHeight',  label: 'fTipHeight', type: 'range', min: -50, max: 70, step: 0.5, unit: 'm' },
     { key: 'baseRot',    label: 'fVehRot',  type: 'range', min: 0, max: 355, step: 5, unit: '°' },
-    { key: 'showRadius', label: 'fShowRadius', type: 'checkbox' }
+    { key: 'boomOut',    label: 'fBoomOut', type: 'checkbox' },
+    { key: 'showRadius', label: 'fShowReach', type: 'checkbox' },
+    { key: 'onStructure', label: 'fOnStructure', type: 'checkbox' }
   ],
   fence: [
     { key: 'height',  label: 'fFenceHeight', type: 'range', min: 1, max: 4, step: 0.1, unit: 'm' },
@@ -1020,8 +1025,21 @@ function syncForm(refs, values) {
 /* Nur noch für den Mobilkran gebraucht - der Turmdrehkran hat seit dem
    generischen Modell keine Modellauswahl mehr, die "model"-Taste in
    buildForm() löst diese Funktion also nur noch für type "mobile" aus. */
+function pumpRanges(pm, refs) {
+  const pg = pumpGeometry(pm);
+  if (refs.tipDist) refs.tipDist.input.max = Math.ceil(pg.R);
+  if (refs.tipHeight) { refs.tipHeight.input.min = -Math.ceil(pm.depth); refs.tipHeight.input.max = Math.ceil(pm.reachH); }
+}
+
 function applyModelDefaults(values, refs, type) {
-  if (type === 'pump') { if (refs) syncForm(refs, values); return; }         // die Pumpe hat nur feste Werte je Modell
+  if (type === 'pump') {                                    // Spitze in die Mitte des neuen Bereichs, Regler auf Reichweite und Reichtiefe/-höhe
+    const pm = getPumpModel(values.model);
+    Object.assign(values, pumpBoomDefaults(pm));
+    if (!refs) return;
+    pumpRanges(pm, refs);
+    syncForm(refs, values);
+    return;
+  }
   const m = getModel(values.model);
 
   values.hookHeight = m.hookDef;
@@ -1095,6 +1113,7 @@ function selectTool(type) {
     setGhost(type, values);
   });
   formRefs = form.refs;
+  if (type === 'pump') pumpRanges(getPumpModel(values.model), form.refs);
   panel.appendChild(form.element);
 
   const note = document.createElement('div');
@@ -1236,6 +1255,7 @@ function showObjectEditor(id) {
     document.getElementById('param-title').textContent = labelFor(obj.type, obj.params);
     // Modellwechsel: Kennwerte und Datenblatt-Hinweis gehören zum neuen Modell, das Fenster neu aufbauen
     if (key === 'model' && (obj.type === 'pump' || obj.type === 'mobile')) { showObjectEditor(obj.id); return; }
+    if (obj.type === 'pump' && obj.group.userData.pose && !obj.group.userData.pose.reached) setStatus(T('pumpNoReach'), true);
     if (obj.type === 'road') {
       markRoadRadius(obj, form.refs);
       markRoadSlope(obj, form.refs);
@@ -1244,6 +1264,7 @@ function showObjectEditor(id) {
     }
   }, true);
   formRefs = form.refs;
+  if (obj.type === 'pump') pumpRanges(getPumpModel(obj.params.model), form.refs);
   panel.appendChild(form.element);
   if (obj.type === 'road') { markRoadRadius(obj, form.refs); markRoadSlope(obj, form.refs); }
 
@@ -3874,6 +3895,7 @@ function removeIfc() {
   cancelIfcPick(true);
   stopIfcMove(true);
   ifcRemoveModel();
+  reseatOnStructure();                                         // Bausteine auf dem Bauwerk stehen wieder auf dem Gelände
   renderIfcUi();
   setIfcStatus(T('noFile'));
   setStatus(T('ifcRemoved'));
@@ -4821,6 +4843,22 @@ function onCanvasMove(event) {
   }
 }
 
+/* Punkt für eine Betonpumpe: liegt das IFC-Bauwerk vor dem Gelände, steht sie darauf (params.onStructure), sonst auf dem Gelände */
+function structureOrTerrain(event, params) {
+  const ground = raycastTerrain(event);
+  if (ifcModel && ifcModel.placement) {
+    pointerToNDC(event);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObject(ifcModel.group, true)[0];
+    if (hit && (!ground || hit.distance < camera.position.distanceTo(ground))) {
+      params.onStructure = true;
+      return hit.point;
+    }
+  }
+  params.onStructure = false;
+  return ground;
+}
+
 function onCanvasClick(event) {
   // IFC-Platzierung von Hand: jeder Klick gehört dazu
   if (ifcPick) { handleIfcPick(event); return; }
@@ -4867,8 +4905,8 @@ function onCanvasClick(event) {
   }
 
   if (moveMode) {
-    const pt = raycastTerrain(event);
     const obj = findObject(getSelectedId());
+    const pt = obj && obj.type === 'pump' ? structureOrTerrain(event, obj.params) : raycastTerrain(event);
     if (pt && obj) {
       moveObject(obj, pt.x, pt.z);
       moveMode = false;
@@ -4889,9 +4927,9 @@ function onCanvasClick(event) {
   }
 
   if (activeTool) {
-    const pt = raycastTerrain(event);
-    if (!pt) return;
     const params = JSON.parse(JSON.stringify(toolParams[activeTool]));
+    const pt = activeTool === 'pump' ? structureOrTerrain(event, params) : raycastTerrain(event);
+    if (!pt) return;
     const obj = addObject(activeTool, pt.x, pt.z, params);
     setStatus(labelFor(obj.type, obj.params) + ' ' + T('msgPlaced'));
     // Direkt zum Bearbeiten des eben gesetzten Objekts wechseln

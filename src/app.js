@@ -188,6 +188,7 @@ function initSharedResources() {
   MAT.linkBlock   = new THREE.MeshLambertMaterial({ color: 0xbfb8ab });
   MAT.steelDark   = new THREE.MeshLambertMaterial({ color: 0x4a5258 });
   MAT.pumpBody    = new THREE.MeshLambertMaterial({ color: 0xdfe3e6 });
+  MAT.pumpReach   = new THREE.MeshBasicMaterial({ color: 0x5fd4c4, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
   MAT.fencePanel  = new THREE.MeshLambertMaterial({ color: 0x8a9099, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
   MAT.craneYellow = new THREE.MeshLambertMaterial({ color: 0xe8b23c });
   MAT.craneRed    = new THREE.MeshLambertMaterial({ color: 0xc4472e });
@@ -4570,18 +4571,22 @@ function buildArea(p) {
    SY0039-6, SY0125-3, SY0150-4 und die Beschreibung des SY38 Z5-200. Alle Maße in m. reachH = Reichhöhe, reach =
    (Netto-)Reichweite waagerecht, reachGross = Brutto-Reichweite (nur Putzmeister), depth = Reichtiefe, unfold = Ausfalthöhe,
    supF/supR = Abstützbreite vorne/hinten (Mitte der Stützfüße, Standardabstützung), length/width/height = Fahrzeug.
+   armLengths: Armlängen vom Mastbock zur Spitze, wo das Blatt sie nennt (Putzmeister: Maße im Reichweitendiagramm, SY38: Länge je
+   Armabschnitt); sonst gleich lang. Sie werden auf die Reichweite skaliert (die Summe weicht im Blatt um bis zu 3 % ab).
+   Reichweitenkugel: der Halbkreis des Reichweitendiagramms, um die Drehachse gedreht. Ihr Mittelpunkt liegt auf der Drehachse in der
+   Höhe Reichhöhe - Reichweite (brutto bzw. einzige Angabe), unten endet sie bei der Reichtiefe.
    width null: das Blatt nennt sie nicht, gezeichnet wird PUMP_BODY_WIDTH wie bei den SANY-Blättern. Beim SY38 gelten die
    Werte der ersten der drei genannten Fahrgestelle. Nicht belegt, deshalb schematisch: Lage der Drehmitte am Fahrzeug,
    Achsen, Aufbauten, Sperrbereich über dem Fahrerhaus.
    ========================================================= */
 const PUMP_BODY_WIDTH = 2.55;
 const PUMP_MODELS = [
-  { id: 'bsf36',  name: 'BSF 36-4.16 H',  maker: 'Putzmeister', arms: 4, fold: 'Z',   reachH: 35.6, reach: 28.5, reachGross: 31.4, depth: 23.1, unfold: 8.5,  hose: 4, supF: 5.5,  supR: 7.0,  length: 11.5,  width: null, height: 3.9,  sheet: 'CT 5128-2 DE (EU)' },
-  { id: 'bsf42',  name: 'BSF 42-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 41.6, reach: 34.5, reachGross: 37.3, depth: 31.0, unfold: 8.6,  hose: 4, supF: 7.5,  supR: 8.3,  length: 11.35, width: null, height: 4.0,  sheet: 'CT 5134-2 DE (EU)' },
-  { id: 'bsf51',  name: 'BSF 51-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 50.1, reach: 40.3, reachGross: 44.9, depth: 34.9, unfold: 10.2, hose: 3, supF: 9.3,  supR: 10.6, length: 13.44, width: null, height: 3.89, sheet: 'CT 4895-3 DE' },
+  { id: 'bsf36',  name: 'BSF 36-4.16 H',  maker: 'Putzmeister', arms: 4, fold: 'Z',   reachH: 35.6, reach: 28.5, reachGross: 31.4, depth: 23.1, unfold: 8.5,  hose: 4, supF: 5.5,  supR: 7.0,  length: 11.5,  width: null, height: 3.9,  armLengths: [8.8, 7.4, 7.5, 7.9], sheet: 'CT 5128-2 DE (EU)' },
+  { id: 'bsf42',  name: 'BSF 42-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 41.6, reach: 34.5, reachGross: 37.3, depth: 31.0, unfold: 8.6,  hose: 4, supF: 7.5,  supR: 8.3,  length: 11.35, width: null, height: 4.0,  armLengths: [7.6, 6.4, 7.2, 8.1, 8.3], sheet: 'CT 5134-2 DE (EU)' },
+  { id: 'bsf51',  name: 'BSF 51-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 50.1, reach: 40.3, reachGross: 44.9, depth: 34.9, unfold: 10.2, hose: 3, supF: 9.3,  supR: 10.6, length: 13.44, width: null, height: 3.89, armLengths: [10.7, 7.9, 8.0, 9.5, 10.0], sheet: 'CT 4895-3 DE' },
   { id: 'sy32',   name: 'SY32 Z5-160',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 31.6, reach: 26.9, reachGross: null, depth: 19.2, unfold: 5.56, hose: 3, supF: 6.2,  supR: 4.0,  length: 10.5,  width: 2.55, height: 3.9,  sheet: 'SY0088-3 DE (EU)' },
   { id: 'sy37',   name: 'SY37 RZ5-160',   maker: 'SANY',        arms: 5, fold: 'RZ',  reachH: 36.5, reach: 31.8, reachGross: null, depth: 23.9, unfold: 7.5,  hose: 3, supF: 6.1,  supR: 7.4,  length: 10.8,  width: 2.55, height: 3.9,  sheet: 'SY0039-6 DE (EU)' },
-  { id: 'sy38',   name: 'SY38 Z5-200',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 38.0, reach: 34.0, reachGross: null, depth: 21.5, unfold: 11.3, hose: 3, supF: 6.2,  supR: 7.13, length: 11.38, width: 2.5,  height: 3.92, sheet: 'SY38 Z5-200 Specification' },
+  { id: 'sy38',   name: 'SY38 Z5-200',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 38.0, reach: 34.0, reachGross: null, depth: 21.5, unfold: 11.3, hose: 3, supF: 6.2,  supR: 7.13, length: 11.38, width: 2.5,  height: 3.92, armLengths: [8.51, 7.26, 6.0, 6.1, 6.1], sheet: 'SY38 Z5-200 Specification' },
   { id: 'sy45',   name: 'SY45 RZ5-165',   maker: 'SANY',        arms: 5, fold: 'RZ',  reachH: 44.1, reach: 39.2, reachGross: null, depth: 30.0, unfold: 9.5,  hose: 3, supF: 7.9,  supR: 8.9,  length: 11.92, width: 2.5,  height: 3.95, sheet: 'SY0125-3 EN (ROW_AU)' },
   { id: 'sy68',   name: 'SY68 RZR6-180',  maker: 'SANY',        arms: 6, fold: 'RZR', reachH: 67.3, reach: 62.2, reachGross: null, depth: 49.2, unfold: 14.8, hose: 3, supF: 12.3, supR: 14.7, length: 15.8,  width: 2.55, height: 4.0,  sheet: 'SY0150-4 EN (ROW)' }
 ];
@@ -4591,8 +4596,54 @@ function getPumpModel(id) {
   return PUMP_MODELS[0];
 }
 
+/* Kennwerte des Mastes: Halbmesser R der Reichweitenkugel, Höhe hc ihres Mittelpunkts (= erstes Gelenk), Armlängen (Summe R) */
+function pumpGeometry(m) {
+  const R = m.reachGross || m.reach;
+  const raw = m.armLengths || new Array(m.arms).fill(R / m.arms);
+  const sum = raw.reduce(function (a, b) { return a + b; }, 0);
+  return { R: R, hc: m.reachH - R, arms: raw.map(function (l) { return l * R / sum; }) };
+}
+
+function pumpBoomDefaults(m) {
+  const pg = pumpGeometry(m);
+  return { tipDist: Math.round(pg.R * 0.6), tipHeight: Math.round(pg.hc + pg.R * 0.2) };
+}
+
 function defaultPumpParams() {
-  return { model: PUMP_MODELS[0].id, baseRot: 0, showRadius: true };
+  const m = PUMP_MODELS[0];
+  return Object.assign({ model: m.id, baseRot: 0, rot: 0, boomOut: true, showRadius: true, onStructure: false }, pumpBoomDefaults(m));
+}
+
+/* Stellung des Mastes in seiner senkrechten Ebene (x = waagerecht ab der Drehachse, y = Höhe über Grund): Gelenkpunkte vom ersten
+   Gelenk (0, hc) bis zur Spitze, die möglichst nahe an (tipDist, tipHeight) liegt. FABRIK (vorwärts und rückwärts ziehen), Start in
+   einem Bogen nach oben, damit die Arme wie beim Ausfalten geknickt bleiben. Gelenkwinkel werden nicht begrenzt (schematisch). */
+function pumpBoomPose(arms, hc, tipDist, tipHeight) {
+  const base = [0, hc];
+  const pts = [base.slice()];
+  arms.forEach(function (l, i) {                          // Bogen von 80° (steil nach oben) bis -60° an der Spitze
+    const ang = (80 - 140 * i / Math.max(1, arms.length - 1)) * Math.PI / 180;
+    const q = pts[pts.length - 1];
+    pts.push([q[0] + Math.cos(ang) * l, q[1] + Math.sin(ang) * l]);
+  });
+  const total = arms.reduce(function (a, b) { return a + b; }, 0);
+  let t = [Math.max(0, tipDist), tipHeight];
+  const dx = t[0] - base[0], dy = t[1] - base[1], d = Math.hypot(dx, dy);
+  const reached = d <= total;
+  if (!reached) {                                    // außer Reichweite: gestreckt in Richtung des Ziels
+    let run = 0;
+    return { points: [base.slice()].concat(arms.map(function (l) { run += l; return [base[0] + dx / d * run, base[1] + dy / d * run]; })), reached: false };
+  }
+  const pull = function (from, to, len) {
+    const vx = to[0] - from[0], vy = to[1] - from[1], l = Math.hypot(vx, vy) || 1;
+    return [from[0] + vx / l * len, from[1] + vy / l * len];
+  };
+  for (let it = 0; it < 40; it++) {
+    pts[pts.length - 1] = t.slice();
+    for (let i = pts.length - 2; i >= 0; i--) pts[i] = pull(pts[i + 1], pts[i], arms[i]);
+    pts[0] = base.slice();
+    for (let i = 0; i + 1 < pts.length; i++) pts[i + 1] = pull(pts[i], pts[i + 1], arms[i]);
+  }
+  return { points: pts, reached: reached };
 }
 
 /* Der Ursprung liegt in der Fahrzeugmitte, Fahrerhaus bei +x. Die Drehmitte des Mastes sitzt (schematisch) 30 % der Länge hinter
@@ -4653,11 +4704,14 @@ function buildConcretePump(p) {
   });
   wheels.instanceMatrix.needsUpdate = true;
   g.add(wheels);
-  const boom = new THREE.Mesh(GEO.box, MAT.craneYellow);              // eingeklappter Mast, schematisch
-  boom.scale.set(L * 0.62, 0.8, 0.9);
-  boom.position.set(-L * 0.12, Math.min(H, 3.6) - 0.4, 0);
-  boom.castShadow = true;
-  g.add(boom);
+  const pg = pumpGeometry(m);
+  if (p.boomOut === false) {
+    const boom = new THREE.Mesh(GEO.box, MAT.craneYellow);            // eingeklappter Mast, schematisch
+    boom.scale.set(L * 0.62, 0.8, 0.9);
+    boom.position.set(-L * 0.12, Math.min(H, 3.6) - 0.4, 0);
+    boom.castShadow = true;
+    g.add(boom);
+  }
   const hopper = new THREE.Mesh(GEO.box, MAT.steelDark);
   hopper.scale.set(1.5, 1.4, W * 0.85);
   hopper.position.set(-L / 2 + 0.9, 2.5, 0);
@@ -4667,22 +4721,54 @@ function buildConcretePump(p) {
   mast.position.set(px, 2.5, 0);
   g.add(mast);
 
-  // Reichhöhe senkrecht über der Drehmitte
-  const up = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px, 0.2, 0), new THREE.Vector3(px, m.reachH, 0)]), MAT.hookLine);
-  g.add(up);
+  // Ausgefahrener Mast: Arme mit Gelenken in der Ebene des Drehwinkels, Endschlauch senkrecht von der Spitze
+  let pose = null;
+  if (p.boomOut !== false) {
+    const tip = p.tipDist === undefined ? pumpBoomDefaults(m) : { tipDist: p.tipDist, tipHeight: p.tipHeight };
+    pose = pumpBoomPose(pg.arms, pg.hc, tip.tipDist, tip.tipHeight);
+    const boomGroup = new THREE.Group();
+    boomGroup.name = 'boom';
+    boomGroup.position.x = px;
+    boomGroup.rotation.y = ((p.rot || 0) - (p.baseRot || 0)) * Math.PI / 180;
+    pose.points.forEach(function (q, i) {
+      if (i + 1 < pose.points.length) {
+        const r = pose.points[i + 1], len = Math.hypot(r[0] - q[0], r[1] - q[1]);
+        const arm = new THREE.Mesh(GEO.box, MAT.craneYellow);
+        const t = 0.75 - 0.4 * i / Math.max(1, pose.points.length - 2);
+        arm.scale.set(len, t, t);
+        arm.position.set((q[0] + r[0]) / 2, (q[1] + r[1]) / 2, 0);
+        arm.rotation.z = Math.atan2(r[1] - q[1], r[0] - q[0]);
+        arm.castShadow = true;
+        boomGroup.add(arm);
+      }
+      const joint = new THREE.Mesh(GEO.box, MAT.steelDark);
+      joint.scale.set(0.9, 0.9, 0.9);
+      joint.position.set(q[0], q[1], 0);
+      boomGroup.add(joint);
+    });
+    const tipPt = pose.points[pose.points.length - 1];
+    boomGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(tipPt[0], tipPt[1], 0), new THREE.Vector3(tipPt[0], tipPt[1] - m.hose, 0)]), MAT.hookLine));
+    g.add(boomGroup);
+  }
+
+  // Reichweitenkugel (durchsichtig, nicht anklickbar, nicht im Export) und Ringe der Reichweite in der Höhe des ersten Gelenks
   if (p.showRadius !== false) {
-    const ringY = 3.0;
-    const work = makeCircle(m.reach, MAT.radiusWork, ringY);
-    work.position.x = px;
-    g.add(work);
-    if (m.reachGross) {
-      const gross = makeCircle(m.reachGross, MAT.radiusMax, ringY);
-      gross.position.x = px;
-      g.add(gross);
-    }
-    const dl = dropLines(m.reach, ringY, 4);
-    dl.position.x = px;
-    g.add(dl);
+    const cut = Math.max(-1, Math.min(1, (-m.depth - pg.hc) / pg.R));
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(pg.R, 48, 24, 0, Math.PI * 2, 0, Math.acos(cut)), MAT.pumpReach);
+    sphere.position.set(px, pg.hc, 0);
+    sphere.userData.kind = 'pumpReach';
+    sphere.raycast = function () {};
+    sphere.renderOrder = 6;
+    g.add(sphere);
+    [[m.reach, MAT.radiusWork], [m.reachGross, MAT.radiusMax]].forEach(function (c) {
+      if (!c[0]) return;
+      const ring = makeCircle(c[0], c[1], pg.hc);
+      ring.position.x = px;
+      ring.userData.kind = 'pumpReach';
+      ring.raycast = function () {};
+      g.add(ring);
+    });
   }
 
   const extent = Math.max(W, m.supF, m.supR);
@@ -4691,6 +4777,8 @@ function buildConcretePump(p) {
   g.userData.pump = m;
   g.userData.pivot = px;
   g.userData.radius = m.reach;
+  g.userData.reach = pg;
+  g.userData.pose = pose;
   g.rotation.y = (p.baseRot || 0) * Math.PI / 180;
   return g;
 }
@@ -6015,6 +6103,31 @@ function standHeightAt(x, z) {
   return best === null ? getHeightAt(x, z) : best;
 }
 
+/* Oberste Fläche des IFC-Bauwerks bei (x, z) (Szenenhöhe) oder null; ausgeblendete Bauteile zählen mit (volle Netze). */
+function structureHeightAt(x, z) {
+  if (!ifcModel || !ifcModel.placement) return null;
+  const meshes = [];
+  ifcModel.group.updateMatrixWorld(true);
+  ifcModel.parts.forEach(function (part) {
+    (part.fullMeshes || part.group.children).forEach(function (m) { if (m.geometry && m.userData && m.userData.ranges) meshes.push(m); });
+  });
+  if (!meshes.length) return null;
+  const rc = new THREE.Raycaster(new THREE.Vector3(x, 1e5, z), new THREE.Vector3(0, -1, 0));
+  const hits = rc.intersectObjects(meshes, false);
+  return hits.length ? hits[0].point.y : null;
+}
+let structureProbe = structureHeightAt;                 // Tests setzen hier eine eigene Abfrage ein
+function setStructureProbe(fn) { structureProbe = fn || structureHeightAt; }
+
+/* Aufstandshöhe eines Punktbausteins: auf dem Bauwerk (params.onStructure, solange dort eines ist), sonst Grube bzw. Gelände */
+function objectBaseHeight(obj) {
+  if (obj.params && obj.params.onStructure) {
+    const h = structureProbe(obj.x, obj.z);
+    if (h !== null && isFinite(h)) return h;
+  }
+  return standHeightAt(obj.x, obj.z);
+}
+
 function buildPit(p) {
   const g = new THREE.Group();
   const pts = (p.points || []).slice(0, PIT_MAX_POINTS);
@@ -6314,7 +6427,7 @@ function placeGroup(obj) {
     const c = roadCentroid(obj.params.points);
     obj.x = c.x; obj.z = c.z;
   } else {
-    obj.group.position.set(obj.x, standHeightAt(obj.x, obj.z), obj.z);
+    obj.group.position.set(obj.x, objectBaseHeight(obj), obj.z);
   }
 }
 
@@ -6356,7 +6469,7 @@ function moveObject(obj, x, z) {
     return;
   }
   obj.x = x; obj.z = z;
-  obj.group.position.set(x, standHeightAt(x, z), z);
+  obj.group.position.set(x, objectBaseHeight(obj), z);
   // Keine Kamerafahrt: die Stelle wurde eben angeklickt und ist im Bild
   if (isSelected(obj.id)) updateSelectionBoxes();
 }
@@ -6393,7 +6506,7 @@ function disposeGroup(group) {
 function reseatAllObjects(reload) {
   for (let i = 0; i < objects.length; i++) {
     if (hasNodes(objects[i])) { if (reload) rebuildObject(objects[i]); }
-    else objects[i].group.position.y = standHeightAt(objects[i].x, objects[i].z);
+    else objects[i].group.position.y = objectBaseHeight(objects[i]);
   }
   if (selectedIds.length) updateSelectionBoxes();
 }
@@ -6443,7 +6556,7 @@ function isSelected(id) {
 function focusOnObject(obj) {
   const b = obj.group.userData.selBox || { cy: 5 };
   if (hasNodes(obj)) { frameObjects([obj]); return; }
-  focusGoal = new THREE.Vector3(obj.x, standHeightAt(obj.x, obj.z) + b.cy, obj.z);
+  focusGoal = new THREE.Vector3(obj.x, objectBaseHeight(obj) + b.cy, obj.z);
   camGoal = null;
 }
 
@@ -6466,7 +6579,7 @@ function frameObjects(objs) {
     if (o.x + r > maxx) maxx = o.x + r;
     if (o.z - r < minz) minz = o.z - r;
     if (o.z + r > maxz) maxz = o.z + r;
-    const top = (hasNodes(o) ? getHeightAt(o.x, o.z) : standHeightAt(o.x, o.z)) + bb.h;
+    const top = (hasNodes(o) ? getHeightAt(o.x, o.z) : objectBaseHeight(o)) + bb.h;
     if (top > maxy) maxy = top;
   });
 
@@ -7168,7 +7281,7 @@ const IFC_COLOR_BUILDING = [0.82, 0.8, 0.76];
 const IFC_COLOR_OBJECT = [0.65, 0.65, 0.65];
 
 /* Darstellungshilfen der Straße (blaue Schleppkurve, Überlagerungen im Abtrag): kein Bauteil, nicht exportieren */
-const IFC_SKIP_KINDS = { areaOutline: 1, roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
+const IFC_SKIP_KINDS = { pumpReach: 1, areaOutline: 1, roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
 
 /* Alle Dreiecke eines Bausteins (Straße, Baugrube, Kran, Container) in Weltkoordinaten [x, y, z].
    Linien (Kranradius, Kanten) und Darstellungshilfen bleiben draußen; bei Instanzen (Container, Kranteile)
@@ -7816,7 +7929,7 @@ function convexHull2d(points) {
 /* Umriss eines Bausteins am Boden (alles bis 1,5 m über der Aufstandshöhe: Fundament, Abstützung, unterste Container) */
 function objectFootprint(obj) {
   const tris = objectTriangles(obj.group);
-  const base = standHeightAt(obj.x, obj.z);
+  const base = objectBaseHeight(obj);
   const pts = [];
   tris.forEach(function (t) { [t.a, t.b, t.c].forEach(function (q) { if (q[1] <= base + 1.5) pts.push([q[0], q[2]]); }); });
   return pts.length > 2 ? convexHull2d(pts) : [];
@@ -8836,6 +8949,14 @@ function ifcSetShift(model, de, dn, dz, rot) {
     pl.x + de + pl.scale * ((c0 - c1) * cx + (s0 - s1) * cz),
     pl.y + dz,
     pl.z - dn + pl.scale * ((s1 - s0) * cx + (c0 - c1) * cz));
+  reseatOnStructure();
+}
+
+/* Bausteine auf dem Bauwerk folgen ihm (Verschieben, Drehen, Entfernen) */
+function reseatOnStructure() {
+  objects.forEach(function (o) {
+    if (o.params && o.params.onStructure && !hasNodes(o)) o.group.position.y = objectBaseHeight(o);
+  });
 }
 
 /* Mitte des Bauwerks in Szenenkoordinaten */
@@ -9098,6 +9219,7 @@ if (typeof module !== 'undefined' && module.exports) {
     CRANE_MODELS: CRANE_MODELS,
     TOWER_LIMITS: TOWER_LIMITS,
     sheetUrlFor: sheetUrlFor,
+    pumpGeometry: pumpGeometry, pumpBoomPose: pumpBoomPose, pumpBoomDefaults: pumpBoomDefaults, objectBaseHeight: objectBaseHeight, setStructureProbe: setStructureProbe,
     AREA_USES: AREA_USES, areaUse: areaUse, isClosedShape: isClosedShape, polylineLength: polylineLength, defaultFenceParams: defaultFenceParams, defaultAreaParams: defaultAreaParams, buildFence: buildFence, buildArea: buildArea,
     CONTAINER_USES: CONTAINER_USES, containerUse: containerUse, getModel: getModel, PUMP_MODELS: PUMP_MODELS, getPumpModel: getPumpModel, defaultPumpParams: defaultPumpParams, buildConcretePump: buildConcretePump,
 

@@ -7,6 +7,11 @@ Alle nennenswerten Änderungen an Quick-Site-Design, neueste zuerst. Das Format 
 
 Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und Datenschutz**.
 
+## 2026-12-04
+
+### Neu
+- **Autobetonpumpe:** durchsichtige **Reichweitenkugel** (Halbkreis des Reichweitendiagramms um die Drehachse gedreht), **beweglicher Mast mit Gelenken** (Drehung, Ausladung und Höhe der Spitze; Armlängen aus den Typenblättern, wo genannt) und Aufstellen **auf dem IFC-Bauwerk**, zum Beispiel auf einer Brückenfahrbahn.
+
 ## 2026-12-01
 
 ### Geändert

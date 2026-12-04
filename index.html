@@ -27,7 +27,7 @@
 <!-- Content Security Policy: nur eigene Dateien, das eine Programm-Skript über seine Prüfsumme (build.py setzt sie ein),
      keine Inline-Ereignisse. Erlaubte Fremdverbindungen: Kartenkacheln (nur auf Wunsch) und Photon (nur auf Eingabe).
      'wasm-unsafe-eval' braucht web-ifc für das WebAssembly. frame-ancestors lässt sich in einem meta-Element nicht setzen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C0u+GaNpmMIgp3l8t30K0rUBuIw5n9B9yOxxUU+oBdk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dzbGXQPpi55Uo9AVwJmBm/xRBDukRl2Izk4qKy567Yo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Quick-Site-Design</title>
 <style>
   :root {
@@ -1251,6 +1251,7 @@ function initSharedResources() {
   MAT.linkBlock   = new THREE.MeshLambertMaterial({ color: 0xbfb8ab });
   MAT.steelDark   = new THREE.MeshLambertMaterial({ color: 0x4a5258 });
   MAT.pumpBody    = new THREE.MeshLambertMaterial({ color: 0xdfe3e6 });
+  MAT.pumpReach   = new THREE.MeshBasicMaterial({ color: 0x5fd4c4, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
   MAT.fencePanel  = new THREE.MeshLambertMaterial({ color: 0x8a9099, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
   MAT.craneYellow = new THREE.MeshLambertMaterial({ color: 0xe8b23c });
   MAT.craneRed    = new THREE.MeshLambertMaterial({ color: 0xc4472e });
@@ -5633,18 +5634,22 @@ function buildArea(p) {
    SY0039-6, SY0125-3, SY0150-4 und die Beschreibung des SY38 Z5-200. Alle Maße in m. reachH = Reichhöhe, reach =
    (Netto-)Reichweite waagerecht, reachGross = Brutto-Reichweite (nur Putzmeister), depth = Reichtiefe, unfold = Ausfalthöhe,
    supF/supR = Abstützbreite vorne/hinten (Mitte der Stützfüße, Standardabstützung), length/width/height = Fahrzeug.
+   armLengths: Armlängen vom Mastbock zur Spitze, wo das Blatt sie nennt (Putzmeister: Maße im Reichweitendiagramm, SY38: Länge je
+   Armabschnitt); sonst gleich lang. Sie werden auf die Reichweite skaliert (die Summe weicht im Blatt um bis zu 3 % ab).
+   Reichweitenkugel: der Halbkreis des Reichweitendiagramms, um die Drehachse gedreht. Ihr Mittelpunkt liegt auf der Drehachse in der
+   Höhe Reichhöhe - Reichweite (brutto bzw. einzige Angabe), unten endet sie bei der Reichtiefe.
    width null: das Blatt nennt sie nicht, gezeichnet wird PUMP_BODY_WIDTH wie bei den SANY-Blättern. Beim SY38 gelten die
    Werte der ersten der drei genannten Fahrgestelle. Nicht belegt, deshalb schematisch: Lage der Drehmitte am Fahrzeug,
    Achsen, Aufbauten, Sperrbereich über dem Fahrerhaus.
    ========================================================= */
 const PUMP_BODY_WIDTH = 2.55;
 const PUMP_MODELS = [
-  { id: 'bsf36',  name: 'BSF 36-4.16 H',  maker: 'Putzmeister', arms: 4, fold: 'Z',   reachH: 35.6, reach: 28.5, reachGross: 31.4, depth: 23.1, unfold: 8.5,  hose: 4, supF: 5.5,  supR: 7.0,  length: 11.5,  width: null, height: 3.9,  sheet: 'CT 5128-2 DE (EU)' },
-  { id: 'bsf42',  name: 'BSF 42-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 41.6, reach: 34.5, reachGross: 37.3, depth: 31.0, unfold: 8.6,  hose: 4, supF: 7.5,  supR: 8.3,  length: 11.35, width: null, height: 4.0,  sheet: 'CT 5134-2 DE (EU)' },
-  { id: 'bsf51',  name: 'BSF 51-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 50.1, reach: 40.3, reachGross: 44.9, depth: 34.9, unfold: 10.2, hose: 3, supF: 9.3,  supR: 10.6, length: 13.44, width: null, height: 3.89, sheet: 'CT 4895-3 DE' },
+  { id: 'bsf36',  name: 'BSF 36-4.16 H',  maker: 'Putzmeister', arms: 4, fold: 'Z',   reachH: 35.6, reach: 28.5, reachGross: 31.4, depth: 23.1, unfold: 8.5,  hose: 4, supF: 5.5,  supR: 7.0,  length: 11.5,  width: null, height: 3.9,  armLengths: [8.8, 7.4, 7.5, 7.9], sheet: 'CT 5128-2 DE (EU)' },
+  { id: 'bsf42',  name: 'BSF 42-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 41.6, reach: 34.5, reachGross: 37.3, depth: 31.0, unfold: 8.6,  hose: 4, supF: 7.5,  supR: 8.3,  length: 11.35, width: null, height: 4.0,  armLengths: [7.6, 6.4, 7.2, 8.1, 8.3], sheet: 'CT 5134-2 DE (EU)' },
+  { id: 'bsf51',  name: 'BSF 51-5.16 H',  maker: 'Putzmeister', arms: 5, fold: 'RZ',  reachH: 50.1, reach: 40.3, reachGross: 44.9, depth: 34.9, unfold: 10.2, hose: 3, supF: 9.3,  supR: 10.6, length: 13.44, width: null, height: 3.89, armLengths: [10.7, 7.9, 8.0, 9.5, 10.0], sheet: 'CT 4895-3 DE' },
   { id: 'sy32',   name: 'SY32 Z5-160',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 31.6, reach: 26.9, reachGross: null, depth: 19.2, unfold: 5.56, hose: 3, supF: 6.2,  supR: 4.0,  length: 10.5,  width: 2.55, height: 3.9,  sheet: 'SY0088-3 DE (EU)' },
   { id: 'sy37',   name: 'SY37 RZ5-160',   maker: 'SANY',        arms: 5, fold: 'RZ',  reachH: 36.5, reach: 31.8, reachGross: null, depth: 23.9, unfold: 7.5,  hose: 3, supF: 6.1,  supR: 7.4,  length: 10.8,  width: 2.55, height: 3.9,  sheet: 'SY0039-6 DE (EU)' },
-  { id: 'sy38',   name: 'SY38 Z5-200',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 38.0, reach: 34.0, reachGross: null, depth: 21.5, unfold: 11.3, hose: 3, supF: 6.2,  supR: 7.13, length: 11.38, width: 2.5,  height: 3.92, sheet: 'SY38 Z5-200 Specification' },
+  { id: 'sy38',   name: 'SY38 Z5-200',    maker: 'SANY',        arms: 5, fold: 'Z',   reachH: 38.0, reach: 34.0, reachGross: null, depth: 21.5, unfold: 11.3, hose: 3, supF: 6.2,  supR: 7.13, length: 11.38, width: 2.5,  height: 3.92, armLengths: [8.51, 7.26, 6.0, 6.1, 6.1], sheet: 'SY38 Z5-200 Specification' },
   { id: 'sy45',   name: 'SY45 RZ5-165',   maker: 'SANY',        arms: 5, fold: 'RZ',  reachH: 44.1, reach: 39.2, reachGross: null, depth: 30.0, unfold: 9.5,  hose: 3, supF: 7.9,  supR: 8.9,  length: 11.92, width: 2.5,  height: 3.95, sheet: 'SY0125-3 EN (ROW_AU)' },
   { id: 'sy68',   name: 'SY68 RZR6-180',  maker: 'SANY',        arms: 6, fold: 'RZR', reachH: 67.3, reach: 62.2, reachGross: null, depth: 49.2, unfold: 14.8, hose: 3, supF: 12.3, supR: 14.7, length: 15.8,  width: 2.55, height: 4.0,  sheet: 'SY0150-4 EN (ROW)' }
 ];
@@ -5654,8 +5659,54 @@ function getPumpModel(id) {
   return PUMP_MODELS[0];
 }
 
+/* Kennwerte des Mastes: Halbmesser R der Reichweitenkugel, Höhe hc ihres Mittelpunkts (= erstes Gelenk), Armlängen (Summe R) */
+function pumpGeometry(m) {
+  const R = m.reachGross || m.reach;
+  const raw = m.armLengths || new Array(m.arms).fill(R / m.arms);
+  const sum = raw.reduce(function (a, b) { return a + b; }, 0);
+  return { R: R, hc: m.reachH - R, arms: raw.map(function (l) { return l * R / sum; }) };
+}
+
+function pumpBoomDefaults(m) {
+  const pg = pumpGeometry(m);
+  return { tipDist: Math.round(pg.R * 0.6), tipHeight: Math.round(pg.hc + pg.R * 0.2) };
+}
+
 function defaultPumpParams() {
-  return { model: PUMP_MODELS[0].id, baseRot: 0, showRadius: true };
+  const m = PUMP_MODELS[0];
+  return Object.assign({ model: m.id, baseRot: 0, rot: 0, boomOut: true, showRadius: true, onStructure: false }, pumpBoomDefaults(m));
+}
+
+/* Stellung des Mastes in seiner senkrechten Ebene (x = waagerecht ab der Drehachse, y = Höhe über Grund): Gelenkpunkte vom ersten
+   Gelenk (0, hc) bis zur Spitze, die möglichst nahe an (tipDist, tipHeight) liegt. FABRIK (vorwärts und rückwärts ziehen), Start in
+   einem Bogen nach oben, damit die Arme wie beim Ausfalten geknickt bleiben. Gelenkwinkel werden nicht begrenzt (schematisch). */
+function pumpBoomPose(arms, hc, tipDist, tipHeight) {
+  const base = [0, hc];
+  const pts = [base.slice()];
+  arms.forEach(function (l, i) {                          // Bogen von 80° (steil nach oben) bis -60° an der Spitze
+    const ang = (80 - 140 * i / Math.max(1, arms.length - 1)) * Math.PI / 180;
+    const q = pts[pts.length - 1];
+    pts.push([q[0] + Math.cos(ang) * l, q[1] + Math.sin(ang) * l]);
+  });
+  const total = arms.reduce(function (a, b) { return a + b; }, 0);
+  let t = [Math.max(0, tipDist), tipHeight];
+  const dx = t[0] - base[0], dy = t[1] - base[1], d = Math.hypot(dx, dy);
+  const reached = d <= total;
+  if (!reached) {                                    // außer Reichweite: gestreckt in Richtung des Ziels
+    let run = 0;
+    return { points: [base.slice()].concat(arms.map(function (l) { run += l; return [base[0] + dx / d * run, base[1] + dy / d * run]; })), reached: false };
+  }
+  const pull = function (from, to, len) {
+    const vx = to[0] - from[0], vy = to[1] - from[1], l = Math.hypot(vx, vy) || 1;
+    return [from[0] + vx / l * len, from[1] + vy / l * len];
+  };
+  for (let it = 0; it < 40; it++) {
+    pts[pts.length - 1] = t.slice();
+    for (let i = pts.length - 2; i >= 0; i--) pts[i] = pull(pts[i + 1], pts[i], arms[i]);
+    pts[0] = base.slice();
+    for (let i = 0; i + 1 < pts.length; i++) pts[i + 1] = pull(pts[i], pts[i + 1], arms[i]);
+  }
+  return { points: pts, reached: reached };
 }
 
 /* Der Ursprung liegt in der Fahrzeugmitte, Fahrerhaus bei +x. Die Drehmitte des Mastes sitzt (schematisch) 30 % der Länge hinter
@@ -5716,11 +5767,14 @@ function buildConcretePump(p) {
   });
   wheels.instanceMatrix.needsUpdate = true;
   g.add(wheels);
-  const boom = new THREE.Mesh(GEO.box, MAT.craneYellow);              // eingeklappter Mast, schematisch
-  boom.scale.set(L * 0.62, 0.8, 0.9);
-  boom.position.set(-L * 0.12, Math.min(H, 3.6) - 0.4, 0);
-  boom.castShadow = true;
-  g.add(boom);
+  const pg = pumpGeometry(m);
+  if (p.boomOut === false) {
+    const boom = new THREE.Mesh(GEO.box, MAT.craneYellow);            // eingeklappter Mast, schematisch
+    boom.scale.set(L * 0.62, 0.8, 0.9);
+    boom.position.set(-L * 0.12, Math.min(H, 3.6) - 0.4, 0);
+    boom.castShadow = true;
+    g.add(boom);
+  }
   const hopper = new THREE.Mesh(GEO.box, MAT.steelDark);
   hopper.scale.set(1.5, 1.4, W * 0.85);
   hopper.position.set(-L / 2 + 0.9, 2.5, 0);
@@ -5730,22 +5784,54 @@ function buildConcretePump(p) {
   mast.position.set(px, 2.5, 0);
   g.add(mast);
 
-  // Reichhöhe senkrecht über der Drehmitte
-  const up = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px, 0.2, 0), new THREE.Vector3(px, m.reachH, 0)]), MAT.hookLine);
-  g.add(up);
+  // Ausgefahrener Mast: Arme mit Gelenken in der Ebene des Drehwinkels, Endschlauch senkrecht von der Spitze
+  let pose = null;
+  if (p.boomOut !== false) {
+    const tip = p.tipDist === undefined ? pumpBoomDefaults(m) : { tipDist: p.tipDist, tipHeight: p.tipHeight };
+    pose = pumpBoomPose(pg.arms, pg.hc, tip.tipDist, tip.tipHeight);
+    const boomGroup = new THREE.Group();
+    boomGroup.name = 'boom';
+    boomGroup.position.x = px;
+    boomGroup.rotation.y = ((p.rot || 0) - (p.baseRot || 0)) * Math.PI / 180;
+    pose.points.forEach(function (q, i) {
+      if (i + 1 < pose.points.length) {
+        const r = pose.points[i + 1], len = Math.hypot(r[0] - q[0], r[1] - q[1]);
+        const arm = new THREE.Mesh(GEO.box, MAT.craneYellow);
+        const t = 0.75 - 0.4 * i / Math.max(1, pose.points.length - 2);
+        arm.scale.set(len, t, t);
+        arm.position.set((q[0] + r[0]) / 2, (q[1] + r[1]) / 2, 0);
+        arm.rotation.z = Math.atan2(r[1] - q[1], r[0] - q[0]);
+        arm.castShadow = true;
+        boomGroup.add(arm);
+      }
+      const joint = new THREE.Mesh(GEO.box, MAT.steelDark);
+      joint.scale.set(0.9, 0.9, 0.9);
+      joint.position.set(q[0], q[1], 0);
+      boomGroup.add(joint);
+    });
+    const tipPt = pose.points[pose.points.length - 1];
+    boomGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(tipPt[0], tipPt[1], 0), new THREE.Vector3(tipPt[0], tipPt[1] - m.hose, 0)]), MAT.hookLine));
+    g.add(boomGroup);
+  }
+
+  // Reichweitenkugel (durchsichtig, nicht anklickbar, nicht im Export) und Ringe der Reichweite in der Höhe des ersten Gelenks
   if (p.showRadius !== false) {
-    const ringY = 3.0;
-    const work = makeCircle(m.reach, MAT.radiusWork, ringY);
-    work.position.x = px;
-    g.add(work);
-    if (m.reachGross) {
-      const gross = makeCircle(m.reachGross, MAT.radiusMax, ringY);
-      gross.position.x = px;
-      g.add(gross);
-    }
-    const dl = dropLines(m.reach, ringY, 4);
-    dl.position.x = px;
-    g.add(dl);
+    const cut = Math.max(-1, Math.min(1, (-m.depth - pg.hc) / pg.R));
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(pg.R, 48, 24, 0, Math.PI * 2, 0, Math.acos(cut)), MAT.pumpReach);
+    sphere.position.set(px, pg.hc, 0);
+    sphere.userData.kind = 'pumpReach';
+    sphere.raycast = function () {};
+    sphere.renderOrder = 6;
+    g.add(sphere);
+    [[m.reach, MAT.radiusWork], [m.reachGross, MAT.radiusMax]].forEach(function (c) {
+      if (!c[0]) return;
+      const ring = makeCircle(c[0], c[1], pg.hc);
+      ring.position.x = px;
+      ring.userData.kind = 'pumpReach';
+      ring.raycast = function () {};
+      g.add(ring);
+    });
   }
 
   const extent = Math.max(W, m.supF, m.supR);
@@ -5754,6 +5840,8 @@ function buildConcretePump(p) {
   g.userData.pump = m;
   g.userData.pivot = px;
   g.userData.radius = m.reach;
+  g.userData.reach = pg;
+  g.userData.pose = pose;
   g.rotation.y = (p.baseRot || 0) * Math.PI / 180;
   return g;
 }
@@ -7078,6 +7166,31 @@ function standHeightAt(x, z) {
   return best === null ? getHeightAt(x, z) : best;
 }
 
+/* Oberste Fläche des IFC-Bauwerks bei (x, z) (Szenenhöhe) oder null; ausgeblendete Bauteile zählen mit (volle Netze). */
+function structureHeightAt(x, z) {
+  if (!ifcModel || !ifcModel.placement) return null;
+  const meshes = [];
+  ifcModel.group.updateMatrixWorld(true);
+  ifcModel.parts.forEach(function (part) {
+    (part.fullMeshes || part.group.children).forEach(function (m) { if (m.geometry && m.userData && m.userData.ranges) meshes.push(m); });
+  });
+  if (!meshes.length) return null;
+  const rc = new THREE.Raycaster(new THREE.Vector3(x, 1e5, z), new THREE.Vector3(0, -1, 0));
+  const hits = rc.intersectObjects(meshes, false);
+  return hits.length ? hits[0].point.y : null;
+}
+let structureProbe = structureHeightAt;                 // Tests setzen hier eine eigene Abfrage ein
+function setStructureProbe(fn) { structureProbe = fn || structureHeightAt; }
+
+/* Aufstandshöhe eines Punktbausteins: auf dem Bauwerk (params.onStructure, solange dort eines ist), sonst Grube bzw. Gelände */
+function objectBaseHeight(obj) {
+  if (obj.params && obj.params.onStructure) {
+    const h = structureProbe(obj.x, obj.z);
+    if (h !== null && isFinite(h)) return h;
+  }
+  return standHeightAt(obj.x, obj.z);
+}
+
 function buildPit(p) {
   const g = new THREE.Group();
   const pts = (p.points || []).slice(0, PIT_MAX_POINTS);
@@ -7377,7 +7490,7 @@ function placeGroup(obj) {
     const c = roadCentroid(obj.params.points);
     obj.x = c.x; obj.z = c.z;
   } else {
-    obj.group.position.set(obj.x, standHeightAt(obj.x, obj.z), obj.z);
+    obj.group.position.set(obj.x, objectBaseHeight(obj), obj.z);
   }
 }
 
@@ -7419,7 +7532,7 @@ function moveObject(obj, x, z) {
     return;
   }
   obj.x = x; obj.z = z;
-  obj.group.position.set(x, standHeightAt(x, z), z);
+  obj.group.position.set(x, objectBaseHeight(obj), z);
   // Keine Kamerafahrt: die Stelle wurde eben angeklickt und ist im Bild
   if (isSelected(obj.id)) updateSelectionBoxes();
 }
@@ -7456,7 +7569,7 @@ function disposeGroup(group) {
 function reseatAllObjects(reload) {
   for (let i = 0; i < objects.length; i++) {
     if (hasNodes(objects[i])) { if (reload) rebuildObject(objects[i]); }
-    else objects[i].group.position.y = standHeightAt(objects[i].x, objects[i].z);
+    else objects[i].group.position.y = objectBaseHeight(objects[i]);
   }
   if (selectedIds.length) updateSelectionBoxes();
 }
@@ -7506,7 +7619,7 @@ function isSelected(id) {
 function focusOnObject(obj) {
   const b = obj.group.userData.selBox || { cy: 5 };
   if (hasNodes(obj)) { frameObjects([obj]); return; }
-  focusGoal = new THREE.Vector3(obj.x, standHeightAt(obj.x, obj.z) + b.cy, obj.z);
+  focusGoal = new THREE.Vector3(obj.x, objectBaseHeight(obj) + b.cy, obj.z);
   camGoal = null;
 }
 
@@ -7529,7 +7642,7 @@ function frameObjects(objs) {
     if (o.x + r > maxx) maxx = o.x + r;
     if (o.z - r < minz) minz = o.z - r;
     if (o.z + r > maxz) maxz = o.z + r;
-    const top = (hasNodes(o) ? getHeightAt(o.x, o.z) : standHeightAt(o.x, o.z)) + bb.h;
+    const top = (hasNodes(o) ? getHeightAt(o.x, o.z) : objectBaseHeight(o)) + bb.h;
     if (top > maxy) maxy = top;
   });
 
@@ -8231,7 +8344,7 @@ const IFC_COLOR_BUILDING = [0.82, 0.8, 0.76];
 const IFC_COLOR_OBJECT = [0.65, 0.65, 0.65];
 
 /* Darstellungshilfen der Straße (blaue Schleppkurve, Überlagerungen im Abtrag): kein Bauteil, nicht exportieren */
-const IFC_SKIP_KINDS = { areaOutline: 1, roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
+const IFC_SKIP_KINDS = { pumpReach: 1, areaOutline: 1, roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
 
 /* Alle Dreiecke eines Bausteins (Straße, Baugrube, Kran, Container) in Weltkoordinaten [x, y, z].
    Linien (Kranradius, Kanten) und Darstellungshilfen bleiben draußen; bei Instanzen (Container, Kranteile)
@@ -8879,7 +8992,7 @@ function convexHull2d(points) {
 /* Umriss eines Bausteins am Boden (alles bis 1,5 m über der Aufstandshöhe: Fundament, Abstützung, unterste Container) */
 function objectFootprint(obj) {
   const tris = objectTriangles(obj.group);
-  const base = standHeightAt(obj.x, obj.z);
+  const base = objectBaseHeight(obj);
   const pts = [];
   tris.forEach(function (t) { [t.a, t.b, t.c].forEach(function (q) { if (q[1] <= base + 1.5) pts.push([q[0], q[2]]); }); });
   return pts.length > 2 ? convexHull2d(pts) : [];
@@ -9899,6 +10012,14 @@ function ifcSetShift(model, de, dn, dz, rot) {
     pl.x + de + pl.scale * ((c0 - c1) * cx + (s0 - s1) * cz),
     pl.y + dz,
     pl.z - dn + pl.scale * ((s1 - s0) * cx + (c0 - c1) * cz));
+  reseatOnStructure();
+}
+
+/* Bausteine auf dem Bauwerk folgen ihm (Verschieben, Drehen, Entfernen) */
+function reseatOnStructure() {
+  objects.forEach(function (o) {
+    if (o.params && o.params.onStructure && !hasNodes(o)) o.group.position.y = objectBaseHeight(o);
+  });
 }
 
 /* Mitte des Bauwerks in Szenenkoordinaten */
@@ -10230,7 +10351,7 @@ const STRINGS = {
     helpS4T: '4. Bauwerk (IFC)',
     helpS4B: '- Fenster „Daten“, Zeile „Bauwerk · IFC“: eine oder mehrere Dateien wählen; weitere kommen später dazu. „Entfernen“ nimmt alles weg.\n- Georeferenziert im Bezugssystem des Geländes (oder mit passenden Landeskoordinaten) steht das Bauwerk automatisch richtig.\n- Sonst von Hand: „4 Punkte ausrichten“ (je zwei Punkte am Bauwerk und im Gelände) oder „Schieben & Drehen“ (Pfeile X Ost, Y Nord, Z Höhe und Drehring um Z).\n- Bauteil anklicken: rechts Filter („+“ für weitere Bedingungen, UND oder ODER), Isolieren und Ausblenden (Bauteil oder Datei), Mengen und alle Angaben; „Alles anzeigen“ hebt es auf.\n- Mit geladenem Bauwerk lässt sich die Ansicht auch von unten drehen.',
     helpS5T: '5. Bausteine setzen und bearbeiten',
-    helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container (mit Nutzung Büro, Sanitär, Magazin …), Turmdrehkran, Mobilkran, Betonpumpe.\n- Baustraße, Bauzaun, Baugrube und Fläche (Lager-, Stell-, Arbeitsfläche): Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Checklisten und Online-Informationen der BAuA zur Baustelleneinrichtung: siehe Benutzeranleitung (Abschnitt 5).\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
+    helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container (mit Nutzung Büro, Sanitär, Magazin …), Turmdrehkran, Mobilkran, Betonpumpe (Reichweitenkugel, Mast mit Gelenken; ein Klick aufs IFC-Bauwerk stellt sie darauf).\n- Baustraße, Bauzaun, Baugrube und Fläche (Lager-, Stell-, Arbeitsfläche): Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Checklisten und Online-Informationen der BAuA zur Baustelleneinrichtung: siehe Benutzeranleitung (Abschnitt 5).\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
     helpS6T: '6. Mengen und Prüfungen',
     helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
     helpS7T: '7. Karte und Export',
@@ -10325,7 +10446,7 @@ const STRINGS = {
     loading: 'Lade', reset: 'Zurücksetzen',
     tCont: 'Container', tContHint: 'Ab zwei Reihen liegt die zweite quer',
     tTower: 'Turmdrehkran', tTowerHint: 'Generisches Modell, Parameter frei einstellbar',
-    tFence: 'Bauzaun', tFenceHint: 'Punkte setzen, Rechtsklick oder Leertaste schließt ab', tArea: 'Fläche', tAreaHint: 'Lager-, Stell- oder Arbeitsfläche: Eckpunkte setzen', fFenceHeight: 'Zaunhöhe', fFenceSpacing: 'Feldbreite', fAreaUse: 'Art', areaStore: 'Lagerfläche', areaParking: 'Stellfläche', areaWork: 'Arbeitsfläche', fenceDrawing: 'Bauzaun: Punkte im Gelände setzen', areaDrawing: 'Fläche: Eckpunkte im Gelände setzen', fenceCreated: 'Bauzaun angelegt:', areaCreated: 'Fläche angelegt:', fenceInfo: 'Länge {l} m · {n} Pfosten', areaInfo: 'Fläche {a} m² · Umfang {u} m', fUse: 'Nutzung', useContainer: 'Container', useOffice: 'Büro', useSanitary: 'Sanitär', useBreak: 'Aufenthalt, Pausen', useStore: 'Magazin, Lager', useWagon: 'Bauwagen', useWaste: 'Abfall, Mulde', tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM', tPump: 'Betonpumpe', tPumpHint: 'Autobetonpumpe: Putzmeister und SANY', pumpNote: 'Werte aus den Typenblättern der Hersteller. Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten sind schematisch; der Sperrbereich über dem Fahrerhaus ist nicht dargestellt. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.', pumpFacts: 'Reichhöhe {h} m · Reichweite {r} m{g} · Reichtiefe {d} m · Abstützung {f} × {b} m · {l} m lang',
+    tFence: 'Bauzaun', tFenceHint: 'Punkte setzen, Rechtsklick oder Leertaste schließt ab', tArea: 'Fläche', tAreaHint: 'Lager-, Stell- oder Arbeitsfläche: Eckpunkte setzen', fFenceHeight: 'Zaunhöhe', fFenceSpacing: 'Feldbreite', fAreaUse: 'Art', areaStore: 'Lagerfläche', areaParking: 'Stellfläche', areaWork: 'Arbeitsfläche', fenceDrawing: 'Bauzaun: Punkte im Gelände setzen', areaDrawing: 'Fläche: Eckpunkte im Gelände setzen', fenceCreated: 'Bauzaun angelegt:', areaCreated: 'Fläche angelegt:', fenceInfo: 'Länge {l} m · {n} Pfosten', areaInfo: 'Fläche {a} m² · Umfang {u} m', fBoomRot: 'Mast drehen', fTipDist: 'Ausladung der Spitze', fTipHeight: 'Höhe der Spitze', fBoomOut: 'Mast ausgefahren', fShowReach: 'Reichweite zeigen', fOnStructure: 'Auf dem Bauwerk (IFC)', pumpNoReach: 'Die Spitze erreicht diesen Punkt nicht: der Mast zeigt so weit wie möglich dorthin.', fUse: 'Nutzung', useContainer: 'Container', useOffice: 'Büro', useSanitary: 'Sanitär', useBreak: 'Aufenthalt, Pausen', useStore: 'Magazin, Lager', useWagon: 'Bauwagen', useWaste: 'Abfall, Mulde', tMobile: 'Mobilkran', tMobileHint: 'Liebherr LTM', tPump: 'Betonpumpe', tPumpHint: 'Autobetonpumpe: Putzmeister und SANY', pumpNote: 'Werte aus den Typenblättern der Hersteller. Lage der Drehmitte am Fahrzeug, Achsen und Aufbauten sind schematisch; der Sperrbereich über dem Fahrerhaus ist nicht dargestellt. Für den Einsatz zählen Typenblatt und Standsicherheit der Abstützung.', pumpFacts: 'Reichhöhe {h} m · Reichweite {r} m{g} · Reichtiefe {d} m · Abstützung {f} × {b} m · {l} m lang',
     tRoad: 'Baustraße', tRoadHint: 'Stützpunkte setzen, Rechtsklick oder Leertaste schließt ab',
     tPit: 'Baugrube', tPitHint: 'Eckpunkte setzen, Rechtsklick oder Leertaste schließt das Polygon',
     fDepth: 'Tiefe zum mittleren Gelände', fBottomAbs: 'Höhe Unterkante (m ü. NHN)', fPitAngle: 'Böschungswinkel (90° = senkrecht)',
@@ -10439,7 +10560,7 @@ const STRINGS = {
     helpS4T: '4. Structure (IFC)',
     helpS4B: '- “Data” window, row “Structure · IFC”: choose one or several files; further ones are added later. “Remove” takes everything away.\n- Georeferenced in the coordinate system of the terrain (or with matching national coordinates), the structure appears in the right place automatically.\n- Otherwise by hand: “Align 4 points” (two points each on the structure and in the terrain) or “Move & rotate” (arrows X east, Y north, Z height and a ring about Z).\n- Click an element: on the right a filter (“+” for further conditions, AND or OR), isolate and hide (element or file), quantities and all data; “Show all” undoes it.\n- With a structure loaded, the view can also be turned from below.',
     helpS5T: '5. Placing and editing blocks',
-    helpS5B: '- Choose a block at the bottom and click into the terrain: container (with use office, sanitary, store …), tower crane, mobile crane, concrete pump.\n- Haul road, site fence, excavation and area (storage, parking, working area): set point by point, then right click or space. Esc cancels.\n- BAuA checklists and online information on site setup: see the user guide (section 5).\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
+    helpS5B: '- Choose a block at the bottom and click into the terrain: container (with use office, sanitary, store …), tower crane, mobile crane, concrete pump (reach sphere, articulated boom; a click on the IFC structure places it there).\n- Haul road, site fence, excavation and area (storage, parking, working area): set point by point, then right click or space. Esc cancels.\n- BAuA checklists and online information on site setup: see the user guide (section 5).\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
     helpS6T: '6. Quantities and checks',
     helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
     helpS7T: '7. Map and export',
@@ -10534,7 +10655,7 @@ const STRINGS = {
     loading: 'Loading', reset: 'Reset',
     tCont: 'Containers', tContHint: 'From two rows the second lies crosswise',
     tTower: 'Tower crane', tTowerHint: 'Generic model, freely adjustable parameters',
-    tFence: 'Site fence', tFenceHint: 'Set points, right-click or space finishes', tArea: 'Area', tAreaHint: 'Storage, parking or working area: set corner points', fFenceHeight: 'Fence height', fFenceSpacing: 'Panel width', fAreaUse: 'Kind', areaStore: 'Storage area', areaParking: 'Parking area', areaWork: 'Working area', fenceDrawing: 'Site fence: set points on the terrain', areaDrawing: 'Area: set corner points on the terrain', fenceCreated: 'Fence created:', areaCreated: 'Area created:', fenceInfo: 'Length {l} m · {n} posts', areaInfo: 'Area {a} m² · perimeter {u} m', fUse: 'Use', useContainer: 'Container', useOffice: 'Office', useSanitary: 'Sanitary', useBreak: 'Break room', useStore: 'Store, magazine', useWagon: 'Site wagon', useWaste: 'Waste, skip', tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM', tPump: 'Concrete pump', tPumpHint: 'Truck-mounted concrete pump: Putzmeister and SANY', pumpNote: 'Values from the manufacturers’ data sheets. The position of the slew centre on the vehicle, axles and bodywork are schematic; the restricted sector over the cab is not shown. For use, the data sheet and the stability of the outriggers count.', pumpFacts: 'Vertical reach {h} m · horizontal reach {r} m{g} · reach depth {d} m · outriggers {f} × {b} m · {l} m long',
+    tFence: 'Site fence', tFenceHint: 'Set points, right-click or space finishes', tArea: 'Area', tAreaHint: 'Storage, parking or working area: set corner points', fFenceHeight: 'Fence height', fFenceSpacing: 'Panel width', fAreaUse: 'Kind', areaStore: 'Storage area', areaParking: 'Parking area', areaWork: 'Working area', fenceDrawing: 'Site fence: set points on the terrain', areaDrawing: 'Area: set corner points on the terrain', fenceCreated: 'Fence created:', areaCreated: 'Area created:', fenceInfo: 'Length {l} m · {n} posts', areaInfo: 'Area {a} m² · perimeter {u} m', fBoomRot: 'Slew boom', fTipDist: 'Tip outreach', fTipHeight: 'Tip height', fBoomOut: 'Boom unfolded', fShowReach: 'Show reach', fOnStructure: 'On the structure (IFC)', pumpNoReach: 'The tip cannot reach this point: the boom points there as far as it can.', fUse: 'Use', useContainer: 'Container', useOffice: 'Office', useSanitary: 'Sanitary', useBreak: 'Break room', useStore: 'Store, magazine', useWagon: 'Site wagon', useWaste: 'Waste, skip', tMobile: 'Mobile crane', tMobileHint: 'Liebherr LTM', tPump: 'Concrete pump', tPumpHint: 'Truck-mounted concrete pump: Putzmeister and SANY', pumpNote: 'Values from the manufacturers’ data sheets. The position of the slew centre on the vehicle, axles and bodywork are schematic; the restricted sector over the cab is not shown. For use, the data sheet and the stability of the outriggers count.', pumpFacts: 'Vertical reach {h} m · horizontal reach {r} m{g} · reach depth {d} m · outriggers {f} × {b} m · {l} m long',
     tRoad: 'Haul road', tRoadHint: 'Set points, right-click or space finishes',
     tPit: 'Excavation', tPitHint: 'Set corner points, right-click or space closes the polygon',
     fDepth: 'Depth below mean ground', fBottomAbs: 'Bottom level (m a.s.l.)', fPitAngle: 'Slope angle (90° = vertical)',
@@ -10622,8 +10743,13 @@ const SCHEMAS = {
   ],
   pump: [
     { key: 'model',      label: 'fModel',    type: 'select', source: 'pump' },
+    { key: 'rot',        label: 'fBoomRot',  type: 'range', min: 0, max: 355, step: 5, unit: '°' },
+    { key: 'tipDist',    label: 'fTipDist',  type: 'range', min: 0, max: 65, step: 0.5, unit: 'm' },
+    { key: 'tipHeight',  label: 'fTipHeight', type: 'range', min: -50, max: 70, step: 0.5, unit: 'm' },
     { key: 'baseRot',    label: 'fVehRot',  type: 'range', min: 0, max: 355, step: 5, unit: '°' },
-    { key: 'showRadius', label: 'fShowRadius', type: 'checkbox' }
+    { key: 'boomOut',    label: 'fBoomOut', type: 'checkbox' },
+    { key: 'showRadius', label: 'fShowReach', type: 'checkbox' },
+    { key: 'onStructure', label: 'fOnStructure', type: 'checkbox' }
   ],
   fence: [
     { key: 'height',  label: 'fFenceHeight', type: 'range', min: 1, max: 4, step: 0.1, unit: 'm' },
@@ -11150,8 +11276,21 @@ function syncForm(refs, values) {
 /* Nur noch für den Mobilkran gebraucht - der Turmdrehkran hat seit dem
    generischen Modell keine Modellauswahl mehr, die "model"-Taste in
    buildForm() löst diese Funktion also nur noch für type "mobile" aus. */
+function pumpRanges(pm, refs) {
+  const pg = pumpGeometry(pm);
+  if (refs.tipDist) refs.tipDist.input.max = Math.ceil(pg.R);
+  if (refs.tipHeight) { refs.tipHeight.input.min = -Math.ceil(pm.depth); refs.tipHeight.input.max = Math.ceil(pm.reachH); }
+}
+
 function applyModelDefaults(values, refs, type) {
-  if (type === 'pump') { if (refs) syncForm(refs, values); return; }         // die Pumpe hat nur feste Werte je Modell
+  if (type === 'pump') {                                    // Spitze in die Mitte des neuen Bereichs, Regler auf Reichweite und Reichtiefe/-höhe
+    const pm = getPumpModel(values.model);
+    Object.assign(values, pumpBoomDefaults(pm));
+    if (!refs) return;
+    pumpRanges(pm, refs);
+    syncForm(refs, values);
+    return;
+  }
   const m = getModel(values.model);
 
   values.hookHeight = m.hookDef;
@@ -11225,6 +11364,7 @@ function selectTool(type) {
     setGhost(type, values);
   });
   formRefs = form.refs;
+  if (type === 'pump') pumpRanges(getPumpModel(values.model), form.refs);
   panel.appendChild(form.element);
 
   const note = document.createElement('div');
@@ -11366,6 +11506,7 @@ function showObjectEditor(id) {
     document.getElementById('param-title').textContent = labelFor(obj.type, obj.params);
     // Modellwechsel: Kennwerte und Datenblatt-Hinweis gehören zum neuen Modell, das Fenster neu aufbauen
     if (key === 'model' && (obj.type === 'pump' || obj.type === 'mobile')) { showObjectEditor(obj.id); return; }
+    if (obj.type === 'pump' && obj.group.userData.pose && !obj.group.userData.pose.reached) setStatus(T('pumpNoReach'), true);
     if (obj.type === 'road') {
       markRoadRadius(obj, form.refs);
       markRoadSlope(obj, form.refs);
@@ -11374,6 +11515,7 @@ function showObjectEditor(id) {
     }
   }, true);
   formRefs = form.refs;
+  if (obj.type === 'pump') pumpRanges(getPumpModel(obj.params.model), form.refs);
   panel.appendChild(form.element);
   if (obj.type === 'road') { markRoadRadius(obj, form.refs); markRoadSlope(obj, form.refs); }
 
@@ -14004,6 +14146,7 @@ function removeIfc() {
   cancelIfcPick(true);
   stopIfcMove(true);
   ifcRemoveModel();
+  reseatOnStructure();                                         // Bausteine auf dem Bauwerk stehen wieder auf dem Gelände
   renderIfcUi();
   setIfcStatus(T('noFile'));
   setStatus(T('ifcRemoved'));
@@ -14951,6 +15094,22 @@ function onCanvasMove(event) {
   }
 }
 
+/* Punkt für eine Betonpumpe: liegt das IFC-Bauwerk vor dem Gelände, steht sie darauf (params.onStructure), sonst auf dem Gelände */
+function structureOrTerrain(event, params) {
+  const ground = raycastTerrain(event);
+  if (ifcModel && ifcModel.placement) {
+    pointerToNDC(event);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObject(ifcModel.group, true)[0];
+    if (hit && (!ground || hit.distance < camera.position.distanceTo(ground))) {
+      params.onStructure = true;
+      return hit.point;
+    }
+  }
+  params.onStructure = false;
+  return ground;
+}
+
 function onCanvasClick(event) {
   // IFC-Platzierung von Hand: jeder Klick gehört dazu
   if (ifcPick) { handleIfcPick(event); return; }
@@ -14997,8 +15156,8 @@ function onCanvasClick(event) {
   }
 
   if (moveMode) {
-    const pt = raycastTerrain(event);
     const obj = findObject(getSelectedId());
+    const pt = obj && obj.type === 'pump' ? structureOrTerrain(event, obj.params) : raycastTerrain(event);
     if (pt && obj) {
       moveObject(obj, pt.x, pt.z);
       moveMode = false;
@@ -15019,9 +15178,9 @@ function onCanvasClick(event) {
   }
 
   if (activeTool) {
-    const pt = raycastTerrain(event);
-    if (!pt) return;
     const params = JSON.parse(JSON.stringify(toolParams[activeTool]));
+    const pt = activeTool === 'pump' ? structureOrTerrain(event, params) : raycastTerrain(event);
+    if (!pt) return;
     const obj = addObject(activeTool, pt.x, pt.z, params);
     setStatus(labelFor(obj.type, obj.params) + ' ' + T('msgPlaced'));
     // Direkt zum Bearbeiten des eben gesetzten Objekts wechseln
