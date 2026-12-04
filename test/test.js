@@ -631,6 +631,18 @@ test('Autobetonpumpe: Reichweitenkugel aus Reichhöhe und Reichweite, Gelenkmast
   app.setStructureProbe(null);
 });
 
+test('Flächenmessung: waagerechte Fläche und Umfang des Polygons, Fläche am Gelände folgt dem Hang', function () {
+  roadTerrain(0.1);                                                    // 10 % Anstieg in +x
+  const sq = [{ x: -20, y: 0, z: -20 }, { x: 20, y: 0, z: -20 }, { x: 20, y: 0, z: 20 }, { x: -20, y: 0, z: 20 }];
+  const a = app.rulerAreaStats(sq);
+  assert.strictEqual(a.area, 1600);
+  assert.strictEqual(a.perimeter, 160);
+  assert.ok(Math.abs(a.surface - 1600 * Math.sqrt(1.01)) < 1, 'schräge Fläche: ' + a.surface);
+  assert.strictEqual(app.rulerAreaStats(sq.slice(0, 2)).area, 0);
+  const l = [{ x: 0, z: 0 }, { x: 10, z: 0 }, { x: 10, z: 10 }, { x: 5, z: 3 }, { x: 0, z: 10 }];
+  assert.strictEqual(app.rulerAreaStats(l).area, 65, 'konkav');
+});
+
 test('Krane: durchsichtiger Zylinder des Arbeitsbereichs (Radius bis zur Höhe des Radiuskreises), nicht im Export, mit dem Radius aus', function () {
   roadTerrain(0);
   [['tower', 0], ['mobile', 60]].forEach(function (c) {

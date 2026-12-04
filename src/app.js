@@ -6783,6 +6783,33 @@ function rulerStats(points) {
            slopePct: slopePct, zStart: zStart, zEnd: zEnd };
 }
 
+/* Flächenmessung: Polygon aus den Punkten (geschlossen). area = waagerechte Fläche (Grundriss), perimeter = waagerechter Umfang,
+   surface = Fläche am Gelände (Polygon zerlegt und unterteilt, Höhen aus dem Geländemodell; Gebäude zählen nicht) */
+function rulerAreaStats(points) {
+  const n = points.length;
+  const out = { n: n, area: 0, perimeter: 0, surface: 0 };
+  if (n < 3) return out;
+  const flat = points.map(function (p) { return { x: p.x, z: p.z }; });
+  out.area = polygonArea(flat);
+  out.perimeter = polylineLength(flat, true);
+  const cell = TERRAIN && isFinite(TERRAIN.cell) ? TERRAIN.cell : 1;
+  const maxEdge = Math.max(cell, Math.sqrt(out.area) / 200);
+  const P = function (v) { return [v.x, getHeightAt(v.x, v.z), v.z]; };
+  const area3 = function (a, b, c) {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+  };
+  const mid = function (a, b) { return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; };
+  const split = function (a, b, c, depth) {
+    const l = Math.max(Math.hypot(b.x - a.x, b.z - a.z), Math.hypot(c.x - b.x, c.z - b.z), Math.hypot(a.x - c.x, a.z - c.z));
+    if (depth >= 9 || l <= maxEdge) { out.surface += area3(P(a), P(b), P(c)); return; }
+    const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+    split(a, ab, ca, depth + 1); split(ab, b, bc, depth + 1); split(ca, bc, c, depth + 1); split(ab, bc, ca, depth + 1);
+  };
+  triangulatePolygon(flat).forEach(function (t) { split(flat[t[0]], flat[t[1]], flat[t[2]], 0); });
+  return out;
+}
+
 /* Hält die Kugel unabhängig vom Zoom gleich groß */
 function updateMeasureScale() {
   if (!measureMarker) return;
@@ -9249,7 +9276,7 @@ if (typeof module !== 'undefined' && module.exports) {
     buildTerrain: buildTerrain,
     terrainFromEmbedded: terrainFromEmbedded,
     getHeightAt: getHeightAt,
-    rulerStats: rulerStats,
+    rulerStats: rulerStats, rulerAreaStats: rulerAreaStats,
     segmentLabels: segmentLabels,
     getRoadPreviewLabels: function () { return roadPreviewLabels; },
     setRoadPreview: setRoadPreview,

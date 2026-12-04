@@ -511,7 +511,8 @@ await test('Messen: Karte in der Leiste, Punkte anklicken, Strecken mit zwei Nac
   assert.strictEqual(rulerOf(s).active, true);
   assert.strictEqual(g('ruler-hint').style.display, 'block');
   assert.ok(g('ruler-hint').textContent.indexOf('ersten Punkt') >= 0);
-  assert.strictEqual(g('ruler-panel').style.display, 'none', 'ohne zwei Punkte kein Panel');
+  assert.strictEqual(g('ruler-panel').style.display, 'block', 'das Fenster mit der Wahl Strecke/Fläche steht gleich da');
+  assert.strictEqual(g('ruler-h').textContent, '–');
   const click = function (x, y, z) { setTerrainHit(s, x, y, z); s.rulerClick({ clientX: 10, clientY: 10 }); };
   click(0, 5, 0);
   assert.ok(g('ruler-hint').textContent.indexOf('weitere Punkte') >= 0);
@@ -550,6 +551,26 @@ await test('Messen: Karte in der Leiste, Punkte anklicken, Strecken mit zwei Nac
   assert.strictEqual(rulerOf(s).active, false);
   assert.strictEqual(g('ruler-panel').style.display, 'none');
   assert.strictEqual(g('ruler-hint').style.display, 'none');
+  // Fläche: Polygon schließen, waagerechte Fläche, Umfang, Fläche am Gelände; Schlusskante und Fläche als Schild
+  s.startRuler();
+  s.setRulerMode('area');
+  assert.strictEqual(g('ruler-mode-area').className, 'btn-block on');
+  assert.ok(g('ruler-hint').textContent.indexOf('Eckpunkt') >= 0);
+  click(0, 0, 0); click(10, 0, 0);
+  s.onKeyDown({ key: ' ', target: {} });
+  assert.strictEqual(rulerOf(s).pts.length, 0, 'zwei Punkte ergeben keine Fläche');
+  click(0, 0, 0); click(10, 0, 0); click(10, 0, 8); click(0, 0, 8);
+  assert.strictEqual(g('ruler-area').textContent, '80.00 m²');
+  assert.strictEqual(g('ruler-perim').textContent, '36.00 m');
+  assert.ok(Math.abs(parseFloat(g('ruler-area3d').textContent) - 80) < 0.5, g('ruler-area3d').textContent);
+  const labels = rulerOf(s).labels.map(function (l) { return l.text; });
+  assert.strictEqual(labels.length, 5, 'vier Kanten und die Fläche');
+  assert.ok(labels.indexOf('80.00 m²') >= 0);
+  s.onKeyDown({ key: ' ', target: {} });
+  assert.strictEqual(rulerOf(s).done, true);
+  s.setRulerMode('line');
+  assert.strictEqual(g('ruler-h').textContent, '28.00 m', 'dieselben Punkte als Strecke');
+  s.stopRuler();
   // ohne Gelände nicht möglich
   const s0 = newScope();
   s0.initUI();

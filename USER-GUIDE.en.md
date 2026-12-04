@@ -289,6 +289,7 @@ The Federal Institute for Occupational Safety and Health (BAuA, Germany) groups 
   start and end. **Right-click**, **space** or **Enter** finishes the measurement, another click starts
   a new one, **Backspace** removes the last point, **Esc** ends the tool. The accuracy depends on the
   terrain model (see the info bar for the grid size), and for buildings on the roof shape of the model.
+  At the top of the window you choose **Distance** or **Area**. With **Area** you set the corners of a polygon; from three points it is closed and the window gives the **area (horizontal)**, the **area on the terrain** (the slope counts, buildings do not) and the **perimeter**; the area is also shown in the middle of the polygon. **Right-click** or **space** finishes the measurement. Switching reinterprets the points already set.
 
 The calculations are planning aids. They do not replace a design calculation or coordination with
 the parties involved.

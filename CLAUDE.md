@@ -100,7 +100,7 @@ außerhalb Europas legt. Grenze `XYZ_MAX_POINTS` (30 Mio.). ESRI-ASCII-Raster we
 
 **Linke Spalte.** Suche, Übersicht und Daten (`#col-left-body > .panel`) schrumpfen bei Platzmangel; nur das Datenfenster scrollt, Adresseingabe (`#locate`) und Übersicht (`#overview`) nie; `#about` (Quellen, Recht) steht fest darunter.
 
-**Messen.** Werkzeug `ruler` in der Leiste (`startRuler`, `rulerClick`, `drawRuler`, nicht über `selectTool`): Punkte auf Gelände/Gebäude
+**Messen.** Werkzeug `ruler` in der Leiste (`startRuler`, `rulerClick`, `drawRuler`, nicht über `selectTool`), Art `rulerMode` 'line'/'area' (`setRulerMode`, Knöpfe im Fenster, das ab dem Start offen ist; Fläche über `rulerAreaStats`: waagerecht, Umfang, am Gelände aus unterteilten Dreiecken): Punkte auf Gelände/Gebäude
 (`raycastGround`), `rulerStats` (app.js) rechnet waagerecht, im Raum, Höhenunterschied, Gefälle; alle Anzeigen mit zwei
 Nachkommastellen. Streckenschilder laufen über `updateSegLabels` (Feld `text`), Panel `#ruler-panel`, Hinweis `#ruler-hint`.
 

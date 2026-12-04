@@ -294,6 +294,7 @@ Die Bundesanstalt für Arbeitsschutz und Arbeitsmedizin (BAuA) gliedert die Elem
   Ende. **Rechtsklick**, **Leertaste** oder **Enter** beendet die Messung, ein weiterer Klick beginnt eine
   neue, **Rücktaste** nimmt den letzten Punkt zurück, **Esc** beendet das Werkzeug. Die Genauigkeit
   hängt vom Geländemodell ab (Rasterweite siehe Infoleiste), bei Gebäuden von der Dachform des Modells.
+  Oben im Fenster wählst du **Strecke** oder **Fläche**. Bei **Fläche** setzt du die Eckpunkte eines Polygons; ab drei Punkten wird es geschlossen und das Fenster nennt die **Fläche (waagerecht)**, die **Fläche am Gelände** (der Hang zählt mit, Gebäude nicht) und den **Umfang**, die Fläche steht auch in der Mitte des Polygons. **Rechtsklick** oder **Leertaste** schließt die Messung ab. Ein Wechsel deutet die gesetzten Punkte neu.
 
 Die Rechnungen sind Planungshilfen. Sie ersetzen keine Bemessung und keine Abstimmung mit den
 Beteiligten.

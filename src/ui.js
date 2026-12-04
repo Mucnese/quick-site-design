@@ -102,7 +102,7 @@ const STRINGS = {
     helpS5T: '5. Bausteine setzen und bearbeiten',
     helpS5B: '- Unten einen Baustein wählen und ins Gelände klicken: Container (mit Nutzung Büro, Sanitär, Magazin …), Turmdrehkran, Mobilkran, Betonpumpe (Reichweitenkugel, Mast mit Gelenken). Krane und Pumpe stellt ein Klick aufs IFC-Bauwerk darauf („Auf dem Bauwerk“).\n- Baustraße, Bauzaun, Baugrube und Fläche (Lager-, Stell-, Arbeitsfläche): Punkt für Punkt setzen, dann Rechtsklick oder Leertaste. Esc bricht ab.\n- Checklisten und Online-Informationen der BAuA zur Baustelleneinrichtung: siehe Benutzeranleitung (Abschnitt 5).\n- Im Eigenschaftsfenster rechts Maße, Winkel und Typ einstellen. Jeder Regler hat ein Zahlenfeld zum Eintippen.\n- Objekt anklicken: Verschieben, Duplizieren, Löschen.\n- Straße und Baugrube: Stützpunkte anklicken und versetzen, „Punkt hinzufügen“, „Punkt löschen“.\n- Ein Eintrag in der Übersicht wählt die ganze Gruppe. „Leeren“ entfernt alle Bausteine, „Reset“ setzt alles zurück.',
     helpS6T: '6. Mengen und Prüfungen',
-    helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet.',
+    helpS6B: '- Baustraße: Längsneigung, Böschung 1:1 bis 1:2, Auftrag und Abtrag in m³.\n- Die Achslinie zeigt über der Mittellinie die Neigung, darunter die Länge je Abschnitt; beide lassen sich eintippen (Enter).\n- Baugrube: Tiefe, Höhe der Unterkante, Böschungswinkel, Aushub und Aufschüttung in m³.\n- Die Übersicht zeigt die Mengen je Gruppe.\n- „Schleppkurve Sattelzug prüfen“ (Baustraße): zeigt die überstrichene Fläche und ob die Straße breit genug ist.\n- Überschneiden sich Kranradien, warnt die Übersicht.\n- „Messen“ (Leiste): Punkte anklicken, an jeder Strecke stehen waagerechte Länge und Höhenunterschied (2 Nachkommastellen); Rechtsklick oder Leertaste beendet, Rücktaste nimmt den letzten Punkt zurück, Esc beendet. Oben im Fenster „Fläche“ wählen: Polygon setzen, das Fenster nennt Fläche waagerecht und am Gelände sowie den Umfang.',
     helpS7T: '7. Karte und Export',
     helpS7B: '- Knopf „Karte“ (unten links) → „Karte · OpenStreetMap“ legt eine Karte aufs Gelände. Dafür werden Kacheln von OpenStreetMap geladen.\n- Export: In der Draufsicht ein Rechteck aufziehen, dann Format wählen: IFC, DXF-Lageplan (mit Höhenlinien) oder DXF 3D; Gelände, Gebäude und auf Wunsch die Bausteine, auch in einem anderen Koordinatensystem. STL für den 3D-Druck: nur Gelände und Gebäude, Maßstab oder Modellgröße eingeben. Ein geladenes IFC-Bauwerk ist nicht dabei.',
     helpS8T: 'Tastatur',
@@ -172,7 +172,7 @@ const STRINGS = {
     geoportals: 'Geoportale', geoportalsTip: 'Tabelle der Geoportale der Bundesländer (GitHub)',
     geoportalUrl: 'https://github.com/Mucnese/quick-site-design#datenquellen',
     tRuler: 'Messen', tRulerHint: 'Strecken, Höhenunterschiede und Gefälle messen',
-    rulerHint0: 'Messen: ersten Punkt anklicken · Esc beendet',
+    rulerHint0: 'Messen: ersten Punkt anklicken · Esc beendet', rulerModeLine: 'Strecke', rulerModeArea: 'Fläche', rulerArea: 'Fläche (waagerecht)', rulerArea3d: 'Fläche am Gelände', rulerPerim: 'Umfang (waagerecht)', rulerAreaHint0: 'Fläche messen: ersten Eckpunkt anklicken · Esc beendet', rulerAreaHint1: 'Fläche messen: weitere Eckpunkte anklicken · Rechtsklick oder Leertaste schließt die Fläche · Rücktaste nimmt den letzten Punkt zurück · Esc beendet', rulerAreaDone: 'Fläche gemessen · Klick beginnt eine neue Messung · Esc beendet',
     rulerHint1: 'Messen: weitere Punkte anklicken · Rechtsklick oder Leertaste beendet · Rücktaste nimmt den letzten Punkt zurück · Esc beendet',
     rulerDone: 'Messung beendet · ein Klick beginnt eine neue · Esc beendet das Messen',
     rulerTitle: 'Messen', rulerPts: 'Punkte', rulerH: 'Horizontal', rulerS: 'Schräg (im Raum)', rulerDz: 'Höhenunterschied',
@@ -311,7 +311,7 @@ const STRINGS = {
     helpS5T: '5. Placing and editing blocks',
     helpS5B: '- Choose a block at the bottom and click into the terrain: container (with use office, sanitary, store …), tower crane, mobile crane, concrete pump (reach sphere, articulated boom). A click on the IFC structure places cranes and pumps on it (“On the structure”).\n- Haul road, site fence, excavation and area (storage, parking, working area): set point by point, then right click or space. Esc cancels.\n- BAuA checklists and online information on site setup: see the user guide (section 5).\n- Set dimensions, angles and type in the properties window on the right. Every slider has a number field.\n- Click an object: move, duplicate, delete.\n- Road and excavation: click nodes and move them, “Add point”, “Delete point”.\n- An entry in the overview selects the whole group. “Clear” removes all blocks, “Reset” resets everything.',
     helpS6T: '6. Quantities and checks',
-    helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends.',
+    helpS6B: '- Haul road: longitudinal slope, embankment 1:1 to 1:2, fill and cut in m³.\n- The axis line shows the slope above the centre line and the length below it per section; both can be typed (Enter).\n- Excavation: depth, bottom level, slope angle, excavated and filled volume in m³.\n- The overview shows the quantities per group.\n- “Check semi-trailer swept path” (road): shows the swept area and whether the road is wide enough.\n- If crane radii overlap, the overview warns.\n- “Measure” (toolbar): click points, each segment shows horizontal length and height difference (2 decimals); right click or space finishes, backspace removes the last point, Esc ends. Choose “Area” at the top of the window: set a polygon, the window gives the horizontal area, the area on the terrain and the perimeter.',
     helpS7T: '7. Map and export',
     helpS7B: '- “Map” button (bottom left) → “Map · OpenStreetMap” puts a map on the terrain. Tiles are loaded from OpenStreetMap.\n- Export: drag a rectangle in the top view, then choose the format: IFC, DXF site plan (with contour lines) or DXF 3D; terrain, buildings and optionally the blocks, also in another coordinate system. STL for 3D printing: terrain and buildings only, enter scale or model size. A loaded IFC structure is not included.',
     helpS8T: 'Keyboard',
@@ -381,7 +381,7 @@ const STRINGS = {
     geoportals: 'Geoportals', geoportalsTip: 'Table of the German state geoportals (GitHub)',
     geoportalUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/README.en.md#where-to-get-the-data',
     tRuler: 'Measure', tRulerHint: 'Measure distances, height differences and slope',
-    rulerHint0: 'Measure: click the first point · Esc ends',
+    rulerHint0: 'Measure: click the first point · Esc ends', rulerModeLine: 'Distance', rulerModeArea: 'Area', rulerArea: 'Area (horizontal)', rulerArea3d: 'Area on the terrain', rulerPerim: 'Perimeter (horizontal)', rulerAreaHint0: 'Measure area: click the first corner · Esc ends', rulerAreaHint1: 'Measure area: click more corners · right-click or space closes the area · backspace removes the last point · Esc ends', rulerAreaDone: 'Area measured · a click starts a new measurement · Esc ends',
     rulerHint1: 'Measure: click more points · right-click or space finishes · backspace removes the last point · Esc ends',
     rulerDone: 'Measurement finished · a click starts a new one · Esc ends measuring',
     rulerTitle: 'Measure', rulerPts: 'Points', rulerH: 'Horizontal', rulerS: 'Slope distance (3D)', rulerDz: 'Height difference',
@@ -1985,7 +1985,7 @@ function updatePointLabel() {
    Gesamtlängen (waagerecht und im Raum), Höhenunterschied, Gefälle und die Höhen von Start und Ende.
    Rechtsklick oder Leertaste beendet die Messung, ein weiterer Klick beginnt eine neue, Rücktaste nimmt den letzten
    Punkt zurück, Esc beendet das Werkzeug. */
-let rulerActive = false, rulerDone = false;
+let rulerActive = false, rulerDone = false, rulerMode = 'line';   // 'line' Strecke, 'area' Fläche (Polygon)
 let rulerPts = [], rulerHover = null, rulerGroup = null, rulerStaticLabels = [], rulerHoverLabel = null, rulerMarkers = [];
 let rulerHoverMesh = null, rulerHoverMarker = null, rulerRefineTimer = null;
 
@@ -2006,7 +2006,8 @@ function setRulerHint() {
   const el = document.getElementById('ruler-hint');
   if (!el) return;
   if (!rulerActive) { el.style.display = 'none'; return; }
-  el.textContent = T(rulerDone ? 'rulerDone' : (rulerPts.length ? 'rulerHint1' : 'rulerHint0'));
+  const area = rulerMode === 'area';
+  el.textContent = T(rulerDone ? (area ? 'rulerAreaDone' : 'rulerDone') : (rulerPts.length ? (area ? 'rulerAreaHint1' : 'rulerHint1') : (area ? 'rulerAreaHint0' : 'rulerHint0')));
   el.style.display = 'block';
 }
 
@@ -2023,10 +2024,22 @@ function rulerRenderPanel() {
   const panel = document.getElementById('ruler-panel');
   if (!panel) return;
   const st = rulerStats(rulerPts);
-  panel.style.display = rulerActive && st.n >= 2 ? 'block' : 'none';
-  if (st.n < 2) return;
+  panel.style.display = rulerActive ? 'block' : 'none';
+  const area = rulerMode === 'area';
+  document.getElementById('ruler-mode-line').className = 'btn-block' + (area ? '' : ' on');
+  document.getElementById('ruler-mode-area').className = 'btn-block' + (area ? ' on' : '');
+  const rows = panel.querySelectorAll ? panel.querySelectorAll('.rl-line, .rl-area') : [];
+  for (let i = 0; i < rows.length; i++) rows[i].style.display = (rows[i].className.indexOf('rl-area') >= 0) === area ? '' : 'none';
   const set = function (id, txt) { document.getElementById(id).textContent = txt; };
   set('ruler-n', String(st.n));
+  if (area) {
+    const a = rulerAreaStats(rulerPts);
+    set('ruler-area', a.n >= 3 ? rulerFmt(a.area) + ' m²' : '–');
+    set('ruler-area3d', a.n >= 3 ? rulerFmt(a.surface) + ' m²' : '–');
+    set('ruler-perim', a.n >= 3 ? rulerFmt(a.perimeter) + ' m' : '–');
+    return;
+  }
+  if (st.n < 2) { ['ruler-h', 'ruler-s', 'ruler-dz', 'ruler-slope', 'ruler-z0', 'ruler-z1'].forEach(function (id) { set(id, '–'); }); return; }
   set('ruler-h', rulerFmt(st.horizontal) + ' m');
   set('ruler-s', rulerFmt(st.slant) + ' m');
   set('ruler-dz', rulerSigned(st.dz) + ' m');
@@ -2052,8 +2065,9 @@ function drawRuler() {
   clearRulerDrawing();
   if (rulerPts.length) {
     const g = new THREE.Group();
+    const closed = rulerMode === 'area' && rulerPts.length >= 3;
     if (rulerPts.length >= 2) {
-      g.add(thickLine(rulerPts.map(function (p) { return new THREE.Vector3(p.x, p.y + 0.12, p.z); }), 0.5, MAT.drawPreview, false));
+      g.add(thickLine(rulerPts.map(function (p) { return new THREE.Vector3(p.x, p.y + 0.12, p.z); }), 0.5, MAT.drawPreview, closed));
     }
     rulerPts.forEach(function (p) {
       const m = rulerMarker();
@@ -2064,6 +2078,12 @@ function drawRuler() {
     scene.add(g);
     rulerGroup = g;
     for (let i = 1; i < rulerPts.length; i++) rulerStaticLabels.push(rulerLabelFor(rulerPts[i - 1], rulerPts[i], false));
+    if (closed) {                                            // Schlusskante und die Fläche in der Mitte
+      rulerStaticLabels.push(rulerLabelFor(rulerPts[rulerPts.length - 1], rulerPts[0], false));
+      const a = rulerAreaStats(rulerPts);
+      const c = rulerPts.reduce(function (s, p) { return { x: s.x + p.x / rulerPts.length, y: s.y + p.y / rulerPts.length, z: s.z + p.z / rulerPts.length }; }, { x: 0, y: 0, z: 0 });
+      rulerStaticLabels.push({ x: c.x, y: c.y + 0.5, z: c.z, text: rulerFmt(a.area) + ' m²', live: false });
+    }
   }
   updateRulerHover();
   updateRulerScale();
@@ -2139,10 +2159,16 @@ function stopRuler() {
 
 function finishRuler() {
   if (!rulerActive || rulerDone) return;
-  if (rulerPts.length < 2) { rulerPts = []; rulerHover = null; drawRuler(); return; }
+  if (rulerPts.length < (rulerMode === 'area' ? 3 : 2)) { rulerPts = []; rulerHover = null; drawRuler(); return; }
   rulerDone = true;
   rulerHover = null;
   drawRuler();
+}
+
+/* Strecke oder Fläche; die gesetzten Punkte bleiben und werden neu gedeutet */
+function setRulerMode(mode) {
+  rulerMode = mode === 'area' ? 'area' : 'line';
+  if (rulerActive) drawRuler();
 }
 
 function newRuler() {
@@ -5279,6 +5305,8 @@ function initUI() {
   document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });
   document.getElementById('ifc-show-all').addEventListener('click', resetIfcView);
   document.getElementById('ruler-new').addEventListener('click', newRuler);
+  document.getElementById('ruler-mode-line').addEventListener('click', function () { setRulerMode('line'); });
+  document.getElementById('ruler-mode-area').addEventListener('click', function () { setRulerMode('area'); });
   document.getElementById('ruler-close').addEventListener('click', stopRuler);
   document.getElementById('ifc-manual-btn').addEventListener('click', function () { startIfcManual(false); });
   document.getElementById('ifc-move-btn').addEventListener('click', toggleIfcMove);
@@ -5505,7 +5533,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // IFC-Export
     startRectExport: startRectExport,
-    startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
+    setRulerMode: setRulerMode, startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
     markIfcCard: markIfcCard,
     cancelRectExport: cancelRectExport,
     finishRectExport: finishRectExport,

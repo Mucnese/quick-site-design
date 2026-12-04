@@ -679,6 +679,9 @@
   }
   #ifc-panel .kv { flex-direction: column; align-items: flex-start; gap: 1px; }
   #ruler-panel .kv { padding: 2px 0; }
+  #ruler-mode { display: flex; gap: 6px; margin-bottom: 6px; }
+  #ruler-mode .btn-block { flex: 1 1 0; padding: 5px 6px; }
+  #ruler-mode .btn-block.on { border-color: var(--accent); color: var(--accent); }
   #ruler-panel .v { font-variant-numeric: tabular-nums; }
   #ifc-panel #ifc-error:empty { display: none; }
   #ifc-actions { display: flex; gap: 6px; }
@@ -1011,13 +1014,20 @@
 <div id="ruler-panel">
   <div class="sec"><span data-i18n="rulerTitle">Messen</span></div>
   <div class="body">
+    <div id="ruler-mode">
+      <button class="btn-block" id="ruler-mode-line" data-i18n="rulerModeLine">Strecke</button>
+      <button class="btn-block" id="ruler-mode-area" data-i18n="rulerModeArea">Fläche</button>
+    </div>
     <div class="kv"><span class="k" data-i18n="rulerPts">Punkte</span><span class="v" id="ruler-n">–</span></div>
-    <div class="kv"><span class="k" data-i18n="rulerH">Horizontal</span><span class="v" id="ruler-h">–</span></div>
-    <div class="kv"><span class="k" data-i18n="rulerS">Schräg (im Raum)</span><span class="v" id="ruler-s">–</span></div>
-    <div class="kv"><span class="k" data-i18n="rulerDz">Höhenunterschied</span><span class="v" id="ruler-dz">–</span></div>
-    <div class="kv"><span class="k" data-i18n="rulerSlope">Gefälle</span><span class="v" id="ruler-slope">–</span></div>
-    <div class="kv"><span class="k" data-i18n="rulerZ0">Höhe Start</span><span class="v" id="ruler-z0">–</span></div>
-    <div class="kv"><span class="k" data-i18n="rulerZ1">Höhe Ende</span><span class="v" id="ruler-z1">–</span></div>
+    <div class="kv rl-area"><span class="k" data-i18n="rulerArea">Fläche (waagerecht)</span><span class="v" id="ruler-area">–</span></div>
+    <div class="kv rl-area"><span class="k" data-i18n="rulerArea3d">Fläche am Gelände</span><span class="v" id="ruler-area3d">–</span></div>
+    <div class="kv rl-area"><span class="k" data-i18n="rulerPerim">Umfang (waagerecht)</span><span class="v" id="ruler-perim">–</span></div>
+    <div class="kv rl-line"><span class="k" data-i18n="rulerH">Horizontal</span><span class="v" id="ruler-h">–</span></div>
+    <div class="kv rl-line"><span class="k" data-i18n="rulerS">Schräg (im Raum)</span><span class="v" id="ruler-s">–</span></div>
+    <div class="kv rl-line"><span class="k" data-i18n="rulerDz">Höhenunterschied</span><span class="v" id="ruler-dz">–</span></div>
+    <div class="kv rl-line"><span class="k" data-i18n="rulerSlope">Gefälle</span><span class="v" id="ruler-slope">–</span></div>
+    <div class="kv rl-line"><span class="k" data-i18n="rulerZ0">Höhe Start</span><span class="v" id="ruler-z0">–</span></div>
+    <div class="kv rl-line"><span class="k" data-i18n="rulerZ1">Höhe Ende</span><span class="v" id="ruler-z1">–</span></div>
     <div id="ifc-actions">
       <button class="btn-block" id="ruler-new" data-i18n="rulerNew">Neu messen</button>
       <button class="btn-block accent" id="ruler-close" data-i18n="rulerClose">Beenden</button>
