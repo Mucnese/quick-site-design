@@ -631,6 +631,20 @@ test('Autobetonpumpe: Reichweitenkugel aus Reichhöhe und Reichweite, Gelenkmast
   app.setStructureProbe(null);
 });
 
+test('Krane: durchsichtiger Zylinder des Arbeitsbereichs (Radius bis zur Höhe des Radiuskreises), nicht im Export, mit dem Radius aus', function () {
+  roadTerrain(0);
+  [['tower', 0], ['mobile', 60]].forEach(function (c) {
+    const o = app.addObject(c[0], c[1], 0, app.defaultsFor(c[0]));
+    const cyl = o.group.children.find(function (k) { return k.userData && k.userData.kind === 'craneReach'; });
+    assert.ok(cyl, c[0]);
+    assert.strictEqual(cyl.geometry.params[0], o.group.userData.radius);
+    assert.ok(Math.abs(cyl.position.y * 2 - cyl.geometry.params[2]) < 1e-9, 'steht auf dem Boden');
+    assert.strictEqual(app.objectTriangles(o.group).some(function (t) { return Math.hypot(t.a[0] - o.x, t.a[2] - o.z) > o.group.userData.radius - 0.5; }), false, c[0] + ': nicht im Export');
+    o.params.showRadius = false; app.rebuildObject(o);
+    assert.ok(!o.group.children.some(function (k) { return k.userData && k.userData.kind === 'craneReach'; }));
+  });
+});
+
 test('Krane auf dem Bauwerk: Häkchen stellt Turmdrehkran und Mobilkran auf das IFC, ohne Bauwerk darunter aufs Gelände', function () {
   roadTerrain(0);
   assert.deepStrictEqual(Object.keys(app.STRUCTURE_TYPES).sort(), ['mobile', 'pump', 'tower']);

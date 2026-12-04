@@ -193,7 +193,7 @@ Die **Nutzung** (Container, Büro, Sanitär, Aufenthalt und Pausen, Magazin und 
 Ein **generisches** Modell: Ausladung, Hakenhöhe, Turmbreite und die Drehwinkel von Ausleger und
 Fundament lassen sich frei innerhalb der Bandbreite realer Baukrane einstellen. Es ist kein
 Herstellermodell. Der Schalter „Arbeitsradius zeigen“ blendet den Kreis ein, in dem der Haken
-arbeitet.
+arbeitet, und einen **durchsichtigen Zylinder** vom Boden bis zur Höhe des Kreises; beim Mobilkran ebenso um den Drehkranz. Der Zylinder ist nicht anklickbar und kommt nicht in den Export.
 
 **Auf dem Bauwerk (IFC)** gilt für Turmdrehkran, Mobilkran und Betonpumpe: Ein Klick auf das geladene Bauwerk beim Setzen oder Verschieben stellt den Baustein darauf, das Häkchen schaltet es um. Er folgt dem Bauwerk beim Schieben und Drehen; liegt unter ihm kein Bauwerk (oder wird es entfernt), steht er auf dem Gelände.
 

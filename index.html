@@ -27,7 +27,7 @@
 <!-- Content Security Policy: nur eigene Dateien, das eine Programm-Skript über seine Prüfsumme (build.py setzt sie ein),
      keine Inline-Ereignisse. Erlaubte Fremdverbindungen: Kartenkacheln (nur auf Wunsch) und Photon (nur auf Eingabe).
      'wasm-unsafe-eval' braucht web-ifc für das WebAssembly. frame-ancestors lässt sich in einem meta-Element nicht setzen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B+fxnYyUifrrkq/lM4Tbr1eeQW1JWW20dRBc5ePqpQ0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8kLFFLKjVeFMt9F0i/2l+Iagg3ocPt4OHF4woLeHz+s=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Quick-Site-Design</title>
 <style>
   :root {
@@ -1251,6 +1251,7 @@ function initSharedResources() {
   MAT.linkBlock   = new THREE.MeshLambertMaterial({ color: 0xbfb8ab });
   MAT.steelDark   = new THREE.MeshLambertMaterial({ color: 0x4a5258 });
   MAT.pumpBody    = new THREE.MeshLambertMaterial({ color: 0xdfe3e6 });
+  MAT.craneReach  = new THREE.MeshBasicMaterial({ color: 0x5fd4c4, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide });
   MAT.pumpReach   = new THREE.MeshBasicMaterial({ color: 0x5fd4c4, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
   MAT.fencePanel  = new THREE.MeshLambertMaterial({ color: 0x8a9099, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
   MAT.craneYellow = new THREE.MeshLambertMaterial({ color: 0xe8b23c });
@@ -5295,6 +5296,7 @@ function buildTowerCrane(p) {
   if (p.showRadius !== false) {
     g.add(makeCircle(R, MAT.radiusWork, topY));
     g.add(dropLines(R, topY, 4));
+    g.add(reachCylinder(R, topY));
   }
   g.rotation.y = baseDeg * Math.PI / 180;
 
@@ -5449,6 +5451,9 @@ function buildMobileCrane(p) {
     const dl = dropLines(R, HH, 4);
     dl.position.x = slewX;
     g.add(dl);
+    const cyl = reachCylinder(R, HH);
+    cyl.position.x = slewX;
+    g.add(cyl);
   }
 
   g.userData.bbox = { w: R * 2, d: m.outW, h: HH };
@@ -5847,6 +5852,17 @@ function buildConcretePump(p) {
 }
 
 /* ---------- Hilfsgeometrien ---------- */
+/* Durchsichtiger Zylinder des Arbeitsbereichs eines Krans: Arbeitsradius bis zur Höhe des Radiuskreises, offen, nicht anklickbar,
+   nicht im Export (craneReach) */
+function reachCylinder(radius, height) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 64, 1, true), MAT.craneReach);
+  m.position.y = height / 2;
+  m.userData.kind = 'craneReach';
+  m.raycast = function () {};
+  m.renderOrder = 6;
+  return m;
+}
+
 function makeCircle(radius, material, y) {
   const pts = [];
   const seg = 72;
@@ -8347,7 +8363,7 @@ const IFC_COLOR_BUILDING = [0.82, 0.8, 0.76];
 const IFC_COLOR_OBJECT = [0.65, 0.65, 0.65];
 
 /* Darstellungshilfen der Straße (blaue Schleppkurve, Überlagerungen im Abtrag): kein Bauteil, nicht exportieren */
-const IFC_SKIP_KINDS = { pumpReach: 1, areaOutline: 1, roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
+const IFC_SKIP_KINDS = { craneReach: 1, pumpReach: 1, areaOutline: 1, roadAxis: 1, sweptFill: 1, sweptLine: 1, sweptOver: 1, cutOverlay: 1, roadOverlay: 1, cutCrest: 1 };
 
 /* Alle Dreiecke eines Bausteins (Straße, Baugrube, Kran, Container) in Weltkoordinaten [x, y, z].
    Linien (Kranradius, Kanten) und Darstellungshilfen bleiben draußen; bei Instanzen (Container, Kranteile)
