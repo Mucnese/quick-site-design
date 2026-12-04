@@ -195,6 +195,8 @@ Fundament lassen sich frei innerhalb der Bandbreite realer Baukrane einstellen. 
 Herstellermodell. Der Schalter „Arbeitsradius zeigen“ blendet den Kreis ein, in dem der Haken
 arbeitet.
 
+**Auf dem Bauwerk (IFC)** gilt für Turmdrehkran, Mobilkran und Betonpumpe: Ein Klick auf das geladene Bauwerk beim Setzen oder Verschieben stellt den Baustein darauf, das Häkchen schaltet es um. Er folgt dem Bauwerk beim Schieben und Drehen; liegt unter ihm kein Bauwerk (oder wird es entfernt), steht er auf dem Gelände.
+
 ### Mobilkran
 
 24 Liebherr-Mobilkrane von 35 t bis 750 t. Die Kennwerte stammen aus den Datenblättern des

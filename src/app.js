@@ -4129,7 +4129,7 @@ function defaultTowerParams() {
     hookHeight: TOWER_LIMITS.hookHeight.def,
     radius: TOWER_LIMITS.radius.def,
     mastWidth: TOWER_LIMITS.mastWidth.def,
-    rot: 0, baseRot: 0, showRadius: true
+    rot: 0, baseRot: 0, showRadius: true, onStructure: false
   };
 }
 
@@ -4251,7 +4251,7 @@ function buildTowerCrane(p) {
    ========================================================= */
 function defaultMobileParams() {
   const m = getModel('ltm1150');
-  return { model: m.id, hookHeight: m.hookDef, radius: m.radiusDef, rot: 0, baseRot: 0, showRadius: true };
+  return { model: m.id, hookHeight: m.hookDef, radius: m.radiusDef, rot: 0, baseRot: 0, showRadius: true, onStructure: false };
 }
 
 function getModel(id) {
@@ -6118,6 +6118,9 @@ function structureHeightAt(x, z) {
 }
 let structureProbe = structureHeightAt;                 // Tests setzen hier eine eigene Abfrage ein
 function setStructureProbe(fn) { structureProbe = fn || structureHeightAt; }
+/* Bausteine, die auf dem IFC-Bauwerk stehen können */
+const STRUCTURE_TYPES = { tower: 1, mobile: 1, pump: 1 };
+function structureBelow(obj) { const h = structureProbe(obj.x, obj.z); return h !== null && isFinite(h); }
 
 /* Aufstandshöhe eines Punktbausteins: auf dem Bauwerk (params.onStructure, solange dort eines ist), sonst Grube bzw. Gelände */
 function objectBaseHeight(obj) {
@@ -9219,7 +9222,7 @@ if (typeof module !== 'undefined' && module.exports) {
     CRANE_MODELS: CRANE_MODELS,
     TOWER_LIMITS: TOWER_LIMITS,
     sheetUrlFor: sheetUrlFor,
-    pumpGeometry: pumpGeometry, pumpBoomPose: pumpBoomPose, pumpBoomDefaults: pumpBoomDefaults, objectBaseHeight: objectBaseHeight, setStructureProbe: setStructureProbe,
+    STRUCTURE_TYPES: STRUCTURE_TYPES, structureBelow: structureBelow, pumpGeometry: pumpGeometry, pumpBoomPose: pumpBoomPose, pumpBoomDefaults: pumpBoomDefaults, objectBaseHeight: objectBaseHeight, setStructureProbe: setStructureProbe,
     AREA_USES: AREA_USES, areaUse: areaUse, isClosedShape: isClosedShape, polylineLength: polylineLength, defaultFenceParams: defaultFenceParams, defaultAreaParams: defaultAreaParams, buildFence: buildFence, buildArea: buildArea,
     CONTAINER_USES: CONTAINER_USES, containerUse: containerUse, getModel: getModel, PUMP_MODELS: PUMP_MODELS, getPumpModel: getPumpModel, defaultPumpParams: defaultPumpParams, buildConcretePump: buildConcretePump,
 

@@ -191,6 +191,8 @@ A **generic** model: radius, hook height, tower width and the rotation of jib an
 be set freely within the range of real tower cranes. It is not a manufacturer model. The switch
 “Show working radius” shows the circle in which the hook works.
 
+**On the structure (IFC)** applies to tower crane, mobile crane and concrete pump: a click on the loaded structure when placing or moving puts the block on it, the checkbox switches it. It follows the structure when moved and rotated; if there is no structure below it (or it is removed), it stands on the terrain.
+
 ### Mobile crane
 
 24 Liebherr mobile cranes from 35 t to 750 t. The values come from the manufacturer’s data

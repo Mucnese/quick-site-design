@@ -631,6 +631,25 @@ test('Autobetonpumpe: Reichweitenkugel aus Reichhöhe und Reichweite, Gelenkmast
   app.setStructureProbe(null);
 });
 
+test('Krane auf dem Bauwerk: Häkchen stellt Turmdrehkran und Mobilkran auf das IFC, ohne Bauwerk darunter aufs Gelände', function () {
+  roadTerrain(0);
+  assert.deepStrictEqual(Object.keys(app.STRUCTURE_TYPES).sort(), ['mobile', 'pump', 'tower']);
+  const tower = app.addObject('tower', 0, 0, app.defaultsFor('tower'));
+  const crane = app.addObject('mobile', 50, 0, app.defaultsFor('mobile'));
+  assert.strictEqual(tower.params.onStructure, false);
+  const ground = tower.group.position.y;
+  app.setStructureProbe(function (x) { return x < 25 ? 40 : null; });
+  tower.params.onStructure = true; crane.params.onStructure = true;
+  app.reseatAllObjects();
+  assert.strictEqual(tower.group.position.y, 40);
+  assert.strictEqual(crane.group.position.y, app.getHeightAt(50, 0), 'kein Bauwerk darunter');
+  assert.strictEqual(app.structureBelow(tower), true);
+  assert.strictEqual(app.structureBelow(crane), false);
+  app.moveObject(tower, 30, 0);
+  assert.strictEqual(tower.group.position.y, ground);
+  app.setStructureProbe(null);
+});
+
 test('Bausteine in der Baugrube stehen auf der Sohle bzw. der Böschung und folgen ihr, wenn sich die Grube ändert', function () {
   roadTerrain(0);                                                    // ebenes Gelände, Höhe 10 m über zmin
   const crane = app.addObject('mobile', 0, 0, app.defaultsFor('mobile'));
