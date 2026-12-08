@@ -89,10 +89,10 @@ projects (links via npm). For Apache-2.0 see https://www.apache.org/licenses/LIC
 
 Hersteller- und Modellnamen (zum Beispiel „Liebherr LTM“, „Putzmeister BSF“, „SANY SY“) werden nur genannt, um die Geräte zu bezeichnen, deren
 veröffentlichte Datenblätter als Richtwerte dienen. Es besteht keine Verbindung zu den Herstellern, und sie
-unterstützen oder prüfen dieses Projekt nicht. Die Marken gehören den jeweiligen Inhabern. Das IFC-Piktogramm der
+unterstützen oder prüfen dieses Projekt nicht. Die Marken gehören den jeweiligen Inhabern. AutoCAD und Revit sind Marken von Autodesk, Inc.; sie werden nur genannt, um klarzustellen, dass diese Anwendung sie nicht ersetzt. Das IFC-Piktogramm der
 Anwendung ist eine eigene Darstellung; das Logo von buildingSMART wird nicht verwendet.
 
 Manufacturer and model names (for example “Liebherr LTM”, “Putzmeister BSF”, “SANY SY”) are used only to identify the machines whose
 published data sheets serve as guide values. There is no affiliation with the manufacturers, and they neither
-endorse nor review this project. The trademarks belong to their owners. The IFC icon in the application is an
+endorse nor review this project. The trademarks belong to their owners. AutoCAD and Revit are trademarks of Autodesk, Inc.; they are named only to make clear that this application does not replace them. The IFC icon in the application is an
 original drawing; the buildingSMART logo is not used.

@@ -7,6 +7,11 @@ Alle nennenswerten Änderungen an Quick-Site-Design, neueste zuerst. Das Format 
 
 Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und Datenschutz**.
 
+## 2026-12-08
+
+### Rechtliches und Datenschutz
+- **Klarer Hinweis zum Start:** Quick-Site-Design ersetzt weder AutoCAD noch Revit (Startfenster, unten links, README und Benutzeranleitung).
+
 ## 2026-12-04
 
 ### Neu

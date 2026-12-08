@@ -4,6 +4,9 @@
 
 *[Deutsche Fassung](README.md)* · *[User guide](USER-GUIDE.en.md)* ([PDF](docs/Quick-Site-Design_User-Guide.pdf))
 
+> **Important:** Quick-Site-Design does not replace AutoCAD or Revit. It is a quick tool for early construction site
+> layout; detailed design, sizing and verification belong in specialist software and in qualified hands.
+
 A tool for the early stage of construction site layout. The official terrain
 model of the site is loaded and populated with what actually goes on it: site
 offices, tower cranes, mobile cranes, haul roads. Everything to scale,

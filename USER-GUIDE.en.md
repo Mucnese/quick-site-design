@@ -1,5 +1,8 @@
 # Quick-Site-Design: User guide
 
+**Important: Quick-Site-Design does not replace AutoCAD or Revit.** It is a quick tool for early construction site layout;
+detailed design, sizing and verification belong in specialist software and in qualified hands.
+
 Quick-Site-Design plans a construction site in the browser: load terrain and buildings, place
 containers, cranes, haul roads and excavations, read off quantities, check roads against the
 swept path of a semi-trailer truck, and export the result as an IFC, DXF or STL file (3D printing). Everything runs in the

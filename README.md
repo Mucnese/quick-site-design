@@ -4,6 +4,9 @@
 
 *[English version](README.en.md)* · *[Benutzeranleitung](BENUTZERANLEITUNG.md)* ([PDF](docs/Quick-Site-Design_Benutzeranleitung.pdf))
 
+> **Wichtig:** Quick-Site-Design ersetzt weder AutoCAD noch Revit. Es ist ein schnelles Werkzeug für die erste Planung der
+> Baustelleneinrichtung; Ausführungsplanung, Bemessung und Nachweise gehören in die Fachsoftware und in fachkundige Hände.
+
 Werkzeug für die frühe Phase der Baustelleneinrichtung. Das amtliche
 Geländemodell des Bauplatzes wird geladen und darauf gestellt, was wirklich
 draufsteht: Container, Turmdrehkrane, Mobilkrane, Baustraßen. Alles maßstäblich,
