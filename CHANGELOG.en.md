@@ -9,7 +9,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 ## 2026-12-08
 
 ### Legal and privacy
-- **Clear notice at the start:** Quick-Site-Design does not replace AutoCAD or Revit (start window, bottom left, README and user guide).
+- **Clear notice at the start:** Quick-Site-Design does not replace AutoCAD or Revit (start window, README and user guide).
 
 ## 2026-12-04
 

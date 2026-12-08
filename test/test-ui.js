@@ -1752,15 +1752,14 @@ await test('Baugrube zeichnen: Leertaste schließt das Polygon, Standardtiefe -5
   assert.strictEqual(s.__bridge.objects[0].params.points.length, 4);
 });
 
-await test('Hinweis zum Start: ersetzt weder AutoCAD noch Revit, im Startfenster und dauerhaft unten links, beide Sprachen', async function () {
+await test('Hinweis zum Start: ersetzt weder AutoCAD noch Revit, im Startfenster, beide Sprachen', async function () {
   const html = require('fs').readFileSync(require('path').join(__dirname, '../src/shell_head.html'), 'utf8');
   const tutorial = html.slice(html.indexOf('<div id="tutorial-wrap"'), html.indexOf('<div id="col-left">'));
   assert.ok(tutorial.indexOf('data-i18n="tutNotCad"') >= 0 && tutorial.indexOf('tutNotCad') < tutorial.indexOf('<ol>'), 'oben im Startfenster, vor den Schritten');
-  assert.ok(html.indexOf('id="about-note" data-i18n="aboutNotCad"') >= 0);
   const s = newScope();
   ['de', 'en'].forEach(function (lang) {
     const d = s.__bridge.STRINGS[lang];
-    ['tutNotCad', 'aboutNotCad'].forEach(function (k) { assert.ok(d[k].indexOf('AutoCAD') >= 0 && d[k].indexOf('Revit') >= 0, lang + ' ' + k); });
+    assert.ok(d.tutNotCad.indexOf('AutoCAD') >= 0 && d.tutNotCad.indexOf('Revit') >= 0, lang);
   });
 });
 
