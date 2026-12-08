@@ -659,7 +659,13 @@ test('Krane: durchsichtiger Zylinder des Arbeitsbereichs (Radius bis zur Höhe d
 
 test('Krane auf dem Bauwerk: Häkchen stellt Turmdrehkran und Mobilkran auf das IFC, ohne Bauwerk darunter aufs Gelände', function () {
   roadTerrain(0);
-  assert.deepStrictEqual(Object.keys(app.STRUCTURE_TYPES).sort(), ['mobile', 'pump', 'tower']);
+  assert.deepStrictEqual(Object.keys(app.STRUCTURE_TYPES).sort(), ['container', 'mobile', 'pump', 'tower']);
+  const box = app.addObject('container', -40, 0, app.defaultsFor('container'));
+  assert.strictEqual(box.params.onStructure, false);
+  app.setStructureProbe(function () { return 33; });
+  box.params.onStructure = true; app.rebuildObject(box);
+  assert.strictEqual(box.group.position.y, 33, 'Containeranlage auf dem Bauwerk');
+  app.setStructureProbe(null); app.removeObject(box.id);
   const tower = app.addObject('tower', 0, 0, app.defaultsFor('tower'));
   const crane = app.addObject('mobile', 50, 0, app.defaultsFor('mobile'));
   assert.strictEqual(tower.params.onStructure, false);

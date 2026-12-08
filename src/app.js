@@ -4015,7 +4015,7 @@ function containerUse(p) {
 }
 
 function defaultContainerParams() {
-  return { unitL: 6.06, unitB: 2.44, unitH: 2.60, cols: 6, rows: 1, levels: 2, rot: 0, use: 0 };
+  return { unitL: 6.06, unitB: 2.44, unitH: 2.60, cols: 6, rows: 1, levels: 2, rot: 0, use: 0, onStructure: false };
 }
 
 const CONTAINER_GAP = 0.08;
@@ -6135,7 +6135,7 @@ function structureHeightAt(x, z) {
 let structureProbe = structureHeightAt;                 // Tests setzen hier eine eigene Abfrage ein
 function setStructureProbe(fn) { structureProbe = fn || structureHeightAt; }
 /* Bausteine, die auf dem IFC-Bauwerk stehen können */
-const STRUCTURE_TYPES = { tower: 1, mobile: 1, pump: 1 };
+const STRUCTURE_TYPES = { container: 1, tower: 1, mobile: 1, pump: 1 };
 function structureBelow(obj) { const h = structureProbe(obj.x, obj.z); return h !== null && isFinite(h); }
 
 /* Aufstandshöhe eines Punktbausteins: auf dem Bauwerk (params.onStructure, solange dort eines ist), sonst Grube bzw. Gelände */

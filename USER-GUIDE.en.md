@@ -194,7 +194,7 @@ A **generic** model: radius, hook height, tower width and the rotation of jib an
 be set freely within the range of real tower cranes. It is not a manufacturer model. The switch
 “Show working radius” shows the circle in which the hook works and a **transparent cylinder** from the ground up to the height of the circle; for the mobile crane likewise around the slewing ring. The cylinder cannot be clicked and is not exported.
 
-**On the structure (IFC)** applies to tower crane, mobile crane and concrete pump: a click on the loaded structure when placing or moving puts the block on it, the checkbox switches it. It follows the structure when moved and rotated; if there is no structure below it (or it is removed), it stands on the terrain.
+**On the structure (IFC)** applies to container setups, tower crane, mobile crane and concrete pump (the centre of the block counts): a click on the loaded structure when placing or moving puts the block on it, the checkbox switches it. It follows the structure when moved and rotated; if there is no structure below it (or it is removed), it stands on the terrain.
 
 ### Mobile crane
 

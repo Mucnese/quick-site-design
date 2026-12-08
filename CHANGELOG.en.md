@@ -8,6 +8,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 
 ## 2026-12-08
 
+### Added
+- **Containers on the structure:** container setups can be placed on the IFC structure like cranes and pumps (click on it or the checkbox “On the structure”).
+
 ### Legal and privacy
 - **Clear notice at the start:** Quick-Site-Design does not replace AutoCAD or Revit (start window, README and user guide).
 

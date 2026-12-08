@@ -9,6 +9,9 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 
 ## 2026-12-08
 
+### Neu
+- **Container auf dem Bauwerk:** Containeranlagen lassen sich wie Krane und Pumpe auf das IFC-Bauwerk stellen (Klick darauf oder Häkchen „Auf dem Bauwerk“).
+
 ### Rechtliches und Datenschutz
 - **Klarer Hinweis zum Start:** Quick-Site-Design ersetzt weder AutoCAD noch Revit (Startfenster, README und Benutzeranleitung).
 
