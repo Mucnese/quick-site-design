@@ -679,7 +679,7 @@
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
   #ifc-panel .kv { flex-direction: column; align-items: flex-start; gap: 1px; }
-  #bld-panel { position: fixed; z-index: 26; width: 270px; max-height: 70vh; overflow-y: auto; }
+  #bld-panel { position: fixed; top: 12px; right: 12px; z-index: 26; width: 270px; max-height: calc(100vh - 150px); overflow-y: auto; }   /* fest rechts oben, damit es das angeklickte Haus nicht verdeckt */
   #bld-body { padding: 4px 11px 10px; font-size: 0.86em; }
   #bld-body .kv { padding: 2px 0; gap: 8px; }
   #bld-body .v { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: text; }

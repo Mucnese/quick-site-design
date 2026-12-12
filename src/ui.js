@@ -4985,7 +4985,7 @@ function onCanvasClick(event) {
   if (ground) {
     selectTool(null);
     showMeasure(ground.point, ground.onBuilding);
-    if (ground.onBuilding) showBuildingInfo(ground.face, event);     // Höhenangaben des Gebäudes
+    if (ground.onBuilding) showBuildingInfo(ground.face);            // Höhenangaben des Gebäudes
   } else {
     selectTool(null);
     hideMeasure();
@@ -4993,7 +4993,7 @@ function onCanvasClick(event) {
 }
 
 /* ---------- Gebäude anklicken: kleines Fenster mit den höhenrelevanten Angaben ---------- */
-let buildingPick = null;                                       // { body, mesh (Hervorhebung), x, y }
+let buildingPick = null;                                       // { body, mesh (Hervorhebung) }
 
 function hideBuildingInfo() {
   const panel = document.getElementById('bld-panel');
@@ -5017,11 +5017,11 @@ function buildingHighlight(body) {
   return mesh;
 }
 
-function showBuildingInfo(face, event) {
+function showBuildingInfo(face) {
   hideBuildingInfo();
   const body = buildingsMesh && buildingsMesh.userData.bodies && buildingsMesh.userData.bodies[face];
   if (!body) return false;
-  buildingPick = { body: body, mesh: buildingHighlight(body), x: event.clientX || 0, y: event.clientY || 0 };
+  buildingPick = { body: body, mesh: buildingHighlight(body) };
   renderBuildingInfo();
   return true;
 }
@@ -5062,11 +5062,6 @@ function renderBuildingInfo() {
   note.textContent = T('bldNote') + (body.id ? ' · ' + body.id : '');
   box.appendChild(note);
   panel.style.display = 'block';
-  // links neben den Klick (rechts davon stehen die Werte des Messpunkts), sonst weit genug rechts davon; ganz im Fenster
-  const w = panel.offsetWidth || 270, ph = panel.offsetHeight || 300;
-  const x = buildingPick.x - w - 24 >= 8 ? buildingPick.x - w - 24 : Math.min(buildingPick.x + 200, window.innerWidth - w - 8);
-  panel.style.left = Math.max(8, x) + 'px';
-  panel.style.top = Math.max(8, Math.min(buildingPick.y - 20, window.innerHeight - ph - 8)) + 'px';
 }
 
 /* Tippt der Nutzer gerade in ein Formularfeld, sind Leertaste, Entf und

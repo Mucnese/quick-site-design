@@ -27,7 +27,7 @@
 <!-- Content Security Policy: nur eigene Dateien, das eine Programm-Skript über seine Prüfsumme (build.py setzt sie ein),
      keine Inline-Ereignisse. Erlaubte Fremdverbindungen: Kartenkacheln (nur auf Wunsch) und Photon (nur auf Eingabe).
      'wasm-unsafe-eval' braucht web-ifc für das WebAssembly. frame-ancestors lässt sich in einem meta-Element nicht setzen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tFL9cZjOJxAovRh5m2U7HJOcxi33dphGbUQY1+/hMNY=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-J1JgNeLIBOpJenFqa76SdYr8q+AGgaaH3BrBdmVHJdw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://photon.komoot.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Quick-Site-Design</title>
 <style>
   :root {
@@ -679,7 +679,7 @@
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
   #ifc-panel .kv { flex-direction: column; align-items: flex-start; gap: 1px; }
-  #bld-panel { position: fixed; z-index: 26; width: 270px; max-height: 70vh; overflow-y: auto; }
+  #bld-panel { position: fixed; top: 12px; right: 12px; z-index: 26; width: 270px; max-height: calc(100vh - 150px); overflow-y: auto; }   /* fest rechts oben, damit es das angeklickte Haus nicht verdeckt */
   #bld-body { padding: 4px 11px 10px; font-size: 0.86em; }
   #bld-body .kv { padding: 2px 0; gap: 8px; }
   #bld-body .v { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: text; }
@@ -15373,7 +15373,7 @@ function onCanvasClick(event) {
   if (ground) {
     selectTool(null);
     showMeasure(ground.point, ground.onBuilding);
-    if (ground.onBuilding) showBuildingInfo(ground.face, event);     // Höhenangaben des Gebäudes
+    if (ground.onBuilding) showBuildingInfo(ground.face);            // Höhenangaben des Gebäudes
   } else {
     selectTool(null);
     hideMeasure();
@@ -15381,7 +15381,7 @@ function onCanvasClick(event) {
 }
 
 /* ---------- Gebäude anklicken: kleines Fenster mit den höhenrelevanten Angaben ---------- */
-let buildingPick = null;                                       // { body, mesh (Hervorhebung), x, y }
+let buildingPick = null;                                       // { body, mesh (Hervorhebung) }
 
 function hideBuildingInfo() {
   const panel = document.getElementById('bld-panel');
@@ -15405,11 +15405,11 @@ function buildingHighlight(body) {
   return mesh;
 }
 
-function showBuildingInfo(face, event) {
+function showBuildingInfo(face) {
   hideBuildingInfo();
   const body = buildingsMesh && buildingsMesh.userData.bodies && buildingsMesh.userData.bodies[face];
   if (!body) return false;
-  buildingPick = { body: body, mesh: buildingHighlight(body), x: event.clientX || 0, y: event.clientY || 0 };
+  buildingPick = { body: body, mesh: buildingHighlight(body) };
   renderBuildingInfo();
   return true;
 }
@@ -15450,11 +15450,6 @@ function renderBuildingInfo() {
   note.textContent = T('bldNote') + (body.id ? ' · ' + body.id : '');
   box.appendChild(note);
   panel.style.display = 'block';
-  // links neben den Klick (rechts davon stehen die Werte des Messpunkts), sonst weit genug rechts davon; ganz im Fenster
-  const w = panel.offsetWidth || 270, ph = panel.offsetHeight || 300;
-  const x = buildingPick.x - w - 24 >= 8 ? buildingPick.x - w - 24 : Math.min(buildingPick.x + 200, window.innerWidth - w - 8);
-  panel.style.left = Math.max(8, x) + 'px';
-  panel.style.top = Math.max(8, Math.min(buildingPick.y - 20, window.innerHeight - ph - 8)) + 'px';
 }
 
 /* Tippt der Nutzer gerade in ein Formularfeld, sind Leertaste, Entf und

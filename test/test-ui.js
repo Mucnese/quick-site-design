@@ -1769,7 +1769,7 @@ await test('Gebäude anklicken: kleines Fenster mit Höhenangaben aus der Datei 
   await s.handleGmlFiles([{ name: 'haus.gml', size: text.length, text: async function () { return text; } }]);
   const mesh = s.__bridge.buildingsMesh || vm.runInContext('buildingsMesh', s);
   assert.strictEqual(mesh.userData.bodies.length, mesh.geometry.getAttribute('position').array.length / 9);
-  assert.strictEqual(s.showBuildingInfo(0, { clientX: 100, clientY: 100 }), true);
+  assert.strictEqual(s.showBuildingInfo(0), true);
   assert.strictEqual(g('bld-panel').style.display, 'block');
   const t = g('bld-body').textContent;
   ['Satteldach (3100)', '9.20 m', 'Geschosse über Grund', '2.00 m ü. NHN', '7.50 m ü. NHN', '11.00 m ü. NHN', '5.50 m', '9.00 m', 'DEBY_TEST', '1000'].forEach(function (x) {
@@ -1781,10 +1781,10 @@ await test('Gebäude anklicken: kleines Fenster mit Höhenangaben aus der Datei 
   assert.strictEqual(g('bld-panel').style.display, 'none');
   assert.strictEqual(vm.runInContext('buildingPick', s), null);
   // ein Werkzeug schließt das Fenster ebenfalls
-  s.showBuildingInfo(0, { clientX: 100, clientY: 100 });
+  s.showBuildingInfo(0);
   s.selectTool('road');
   assert.strictEqual(g('bld-panel').style.display, 'none');
-  assert.strictEqual(s.showBuildingInfo(99999, { clientX: 0, clientY: 0 }), false);
+  assert.strictEqual(s.showBuildingInfo(99999), false);
 });
 
 await test('Hinweis zum Start: ersetzt weder AutoCAD noch Revit, im Startfenster, beide Sprachen', async function () {
