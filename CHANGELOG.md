@@ -7,6 +7,11 @@ Alle nennenswerten Änderungen an Quick-Site-Design, neueste zuerst. Das Format 
 
 Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und Datenschutz**.
 
+## 2026-12-12
+
+### Neu
+- **Gebäude anklicken:** ein kleines Fenster zeigt die höhenrelevanten Angaben (Gebäudehöhe, Dachform, Geschosse, Boden, Traufe, höchster Punkt, Gelände am Fuß, Datenquellen), das Haus wird hervorgehoben.
+
 ## 2026-12-08
 
 ### Neu

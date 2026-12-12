@@ -1752,6 +1752,41 @@ await test('Baugrube zeichnen: Leertaste schließt das Polygon, Standardtiefe -5
   assert.strictEqual(s.__bridge.objects[0].params.points.length, 4);
 });
 
+await test('Gebäude anklicken: kleines Fenster mit Höhenangaben aus der Datei und aus den Flächen, Hervorhebung, Schließen', async function () {
+  const s = await scopeWithTerrain();
+  s.initUI();
+  const g = function (id) { return s.document.getElementById(id); };
+  const gml = function (kind, z, holes) {
+    const P = [[692008, 5336008], [692012, 5336008], [692012, 5336012], [692008, 5336012]];
+    const ring = P.concat([P[0]]).map(function (p, i) { return p[0] + ' ' + p[1] + ' ' + z[i % z.length]; }).join(' ');
+    return '<bldg:boundedBy><bldg:' + kind + '><gml:Polygon><gml:exterior><gml:LinearRing><gml:posList>' + ring + '</gml:posList></gml:LinearRing></gml:exterior></gml:Polygon></bldg:' + kind + '></bldg:boundedBy>';
+  };
+  const text = '<core:CityModel xmlns:core="c" xmlns:bldg="b" xmlns:gml="g" xmlns:gen="x"><core:cityObjectMember><bldg:Building gml:id="DEBY_TEST">' +
+    '<gen:stringAttribute name="NiedrigsteTraufeDesGebaeudes"><gen:value>7.500</gen:value></gen:stringAttribute>' +
+    '<gen:stringAttribute name="DatenquelleDachhoehe"><gen:value>1000</gen:value></gen:stringAttribute>' +
+    '<bldg:roofType>3100</bldg:roofType><bldg:measuredHeight uom="m">9.2</bldg:measuredHeight><bldg:storeysAboveGround>2</bldg:storeysAboveGround>' +
+    gml('GroundSurface', [2]) + gml('RoofSurface', [8, 8, 11, 11]) + '</bldg:Building></core:cityObjectMember></core:CityModel>';
+  await s.handleGmlFiles([{ name: 'haus.gml', size: text.length, text: async function () { return text; } }]);
+  const mesh = s.__bridge.buildingsMesh || vm.runInContext('buildingsMesh', s);
+  assert.strictEqual(mesh.userData.bodies.length, mesh.geometry.getAttribute('position').array.length / 9);
+  assert.strictEqual(s.showBuildingInfo(0, { clientX: 100, clientY: 100 }), true);
+  assert.strictEqual(g('bld-panel').style.display, 'block');
+  const t = g('bld-body').textContent;
+  ['Satteldach (3100)', '9.20 m', 'Geschosse über Grund', '2.00 m ü. NHN', '7.50 m ü. NHN', '11.00 m ü. NHN', '5.50 m', '9.00 m', 'DEBY_TEST', '1000'].forEach(function (x) {
+    assert.ok(t.indexOf(x) >= 0, x + ' fehlt: ' + t);
+  });
+  const highlight = vm.runInContext('buildingPick.mesh', s);
+  assert.ok(highlight && highlight.parent, 'das Gebäude ist hervorgehoben');
+  s.onKeyDown({ key: 'Escape', target: {} });
+  assert.strictEqual(g('bld-panel').style.display, 'none');
+  assert.strictEqual(vm.runInContext('buildingPick', s), null);
+  // ein Werkzeug schließt das Fenster ebenfalls
+  s.showBuildingInfo(0, { clientX: 100, clientY: 100 });
+  s.selectTool('road');
+  assert.strictEqual(g('bld-panel').style.display, 'none');
+  assert.strictEqual(s.showBuildingInfo(99999, { clientX: 0, clientY: 0 }), false);
+});
+
 await test('Hinweis zum Start: ersetzt weder AutoCAD noch Revit, im Startfenster, beide Sprachen', async function () {
   const html = require('fs').readFileSync(require('path').join(__dirname, '../src/shell_head.html'), 'utf8');
   const tutorial = html.slice(html.indexOf('<div id="tutorial-wrap"'), html.indexOf('<div id="col-left">'));

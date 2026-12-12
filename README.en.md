@@ -85,6 +85,7 @@ browser.
 - Left-click on terrain or buildings sets a measure point, shows easting,
   northing and elevation right at the point, and makes it the orbit and zoom
   centre.
+- **Click on a house** shows its height data from the building file (height, roof shape, storeys, eave, top, ground) and highlights it.
 - **2D** button resets the view to straight from above; dragging tilts it back
   into space. The compass shows north and orients to it on click.
 - Warning when crane radii overlap; the haul road radius slider turns red as

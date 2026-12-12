@@ -283,6 +283,8 @@ Löcher und Dach/Wand (`semantics`) bleiben erhalten (siehe „Gebäudeflächen�
 **Gebäudeflächen.** Ein Ring ist `[x, y, z, ...]` mit den Zusätzen `ring.holes` (Innenhöfe, gml:interior) und `ring.roof` (RoofSurface/WallSurface); wer Ringe kopiert oder umrechnet, nimmt beide mit (`reprojectRings`).
 `triangulateBuildingRings` zerlegt jede Fläche in ihrer Ebene mit `triangulateFace` (Ear-Clipping, Löcher über `fpBridgeHoles`). Nie als Fächer: LOD2-Flächen sind oft konkav.
 
+**Gebäudeangaben beim Anklicken.** Die Parser hängen an `ring.body` `id`, `info` (nur `BUILDING_ELEMENTS`/`BUILDING_GENERIC`, Bauteil erbt vom Gebäude) und `extra` (höhenartige freie Attribute, `heightAttributes`). `buildBuildingsMesh` merkt je Dreieck den Körper (`userData.bodies`); `raycastGround` liefert `face`; `showBuildingInfo`/`hideBuildingInfo` (ui.js, Fenster `#bld-panel`, Hervorhebung), Höhen aus den Flächen über `buildingHeights`. Texte aus der Datei nur als `textContent`. `ROOF_TYPES` stammt aus der AdV-Codeliste `RoofTypeTypeAdV.xml`; keine Bedeutungen raten (Datenquellen-Codes bleiben Codes).
+
 **2D-Gebäude (GPKG, SHP, GeoJSON).** Abschnitt „Gebäude aus 2D-Daten“ in `app.js`: eigene Leser `parseGeoJsonFootprints`, `parseShp`/`parseDbf`/`fpPrjEpsg`
 (`parseShapefileSet`) und ein minimaler SQLite-Leser (`sqliteOpen`, nur Lesen, UTF-8, Tabellen-B-Bäume, Überlaufseiten; `readGpkgFootprints`: Geometrie aus GP-Kopf plus WKB,
 R-Baum-Fenster über `rtree_<tabelle>_<spalte>_node`, 128-KB-Blöcke über `Blob.slice`, sonst Gesamtlesen). Datensatz `{epsg, feats: [{polys: [{outer, holes}], props}], fields}`.

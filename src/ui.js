@@ -85,7 +85,7 @@ const STRINGS = {
     ifcLibFail: 'Die IFC-Bibliothek (lib/web-ifc-api-iife.js) konnte nicht geladen werden.',
     ifcNeedTerrain: 'Zuerst ein Geländemodell laden.', ifcCancelled: 'Platzierung abgebrochen.', ifcRemoved: 'Bauwerk entfernt.',
     ifcInfo: '{n} · {t} Dreiecke', ifcFiles: '{n} IFC-Dateien', multiOk: 'mehrere möglich', ifcSkipped: 'Weggelassen: {l}.', ifcSkipCrs: 'anderes Bezugssystem', ifcSkipFar: 'liegt weit weg', ifcSkipRead: 'nicht lesbar', ifcSkipDup: 'schon geladen', ifcAdded: '{n} Datei(en) dazugeladen.', ifcKept: 'Das bisher Geladene bleibt.', yes: 'ja', no: 'nein', ifcElTitle: 'Bauteil', ifcElType: 'IFC-Klasse', ifcElDesc: 'Beschreibung', ifcElObjType: 'Objekttyp', ifcElTag: 'Kennzeichen', ifcElGuid: 'GlobalId', ifcElTypeName: 'Typ', ifcElMat: 'Material', ifcElIn: 'Liegt in', ifcElFile: 'Datei', ifcElFromType: '(vom Typ)', ifcElNoSets: 'Keine weiteren Eigenschaften.', ifcElFail: 'Die Angaben zu diesem Bauteil lassen sich nicht lesen.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribut', ifcElValue: 'Wert', ifcElOpIs: 'ist', ifcElOpHas: 'enthält', ifcElApply: 'Filtern', ifcElAdd: 'Weitere Bedingung', ifcElRemove: 'Bedingung entfernen', ifcElAnd: 'und', ifcElOr: 'oder', ifcElMode: 'Verknüpfung', ifcElModeAnd: 'alle Bedingungen (UND)', ifcElModeOr: 'mindestens eine (ODER)',
-    tutTitle: 'So geht’s', tutNotCad: 'Quick-Site-Design ersetzt weder AutoCAD noch Revit. Es ist ein schnelles Werkzeug für die erste Planung der Baustelleneinrichtung; Ausführungsplanung, Bemessung und Nachweise gehören in die Fachsoftware und in fachkundige Hände.', tutOk: 'Verstanden', tutAgain: 'Anleitung vom Start zeigen', tutWhere: 'Diese Übersicht findest du jederzeit unter „Hilfe“.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
+    bldTitle: 'Gebäude', bldHeight: 'Gebäudehöhe (Datei)', bldRoof: 'Dachform', bldRoofUnknown: 'unbekannt', bldStoreys: 'Geschosse über Grund', bldGround: 'Bodenhöhe', bldEave: 'Traufe (niedrigste)', bldTop: 'Höchster Punkt', bldRoofHeight: 'Dachhöhe (Datei)', bldEaveAbove: 'Traufe über Boden', bldTopAbove: 'Höchster Punkt über Boden', bldTerrain: 'Gelände (DGM) am Fuß', bldSrcRoof: 'Datenquelle Dachhöhe (Code)', bldSrcGround: 'Datenquelle Bodenhöhe (Code)', bldDate: 'Grundriss Stand', bldNhn: 'm ü. NHN', bldNote: 'Angaben aus der Datei; fehlende Höhen aus den Flächen berechnet.', tutTitle: 'So geht’s', tutNotCad: 'Quick-Site-Design ersetzt weder AutoCAD noch Revit. Es ist ein schnelles Werkzeug für die erste Planung der Baustelleneinrichtung; Ausführungsplanung, Bemessung und Nachweise gehören in die Fachsoftware und in fachkundige Hände.', tutOk: 'Verstanden', tutAgain: 'Anleitung vom Start zeigen', tutWhere: 'Diese Übersicht findest du jederzeit unter „Hilfe“.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
     tutS1: 'Karte laden', tutT1: 'Erst der Klick holt die Kacheln von OpenStreetMap.', tutS2: 'Wunschort wählen', tutT2: 'Auf die Baustelle klicken oder oben links die Adresse eingeben.', tutS3: 'Dateien laden', tutT3: 'Gelände über den Link am Ort herunterladen und links unter „Daten“ wählen; Gebäude und IFC wahlweise.', tutS4: 'Planen', tutT4: 'Unten einen Baustein wählen und ins Gelände klicken.',
     helpBtn: 'Hilfe', helpGuide: 'Vollständige Anleitung auf GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/BENUTZERANLEITUNG.md',
@@ -96,7 +96,7 @@ const STRINGS = {
     helpS2T: '2. Dateien laden',
     helpS2B: '- Datei herunterladen und im Fenster „Daten“ laden. Zuerst das Gelände: GeoTIFF, XYZ oder Punktwolke LAS/LAZ (bei XYZ das Bezugssystem wählen). Mehrere Kacheln gehen zugleich.\n- Dann wahlweise Gebäude: CityGML, CityJSON oder eine 2D-Datei (GeoPackage, Shapefile, GeoJSON, INSPIRE-GML). Bei 2D wählst du danach Gelände- und Gebäudehöhe aus den Attributen.\n- Passt das Bezugssystem nicht (zum Beispiel IFC in Gauß-Krüger, Gelände in UTM), wähle oben im Fenster „Daten“ das Bezugssystem (KBS): Gelände und Gebäude werden umgerechnet.\n- Ohne Gelände bleiben die Bausteine gesperrt. Zum Ausprobieren gibt es den Demo-Link mit ?demo=1.',
     helpS3T: '3. Ansicht steuern',
-    helpS3B: '- Linke Maustaste ziehen: drehen. Rechte oder mittlere Taste ziehen: verschieben. Mausrad: zoomen.\n- Linksklick aufs Gelände setzt einen Messpunkt mit Rechtswert, Hochwert und Höhe.\n- 2D: Draufsicht. Kompass: nach Norden ausrichten. „Zurücksetzen“ in der Übersicht passt die Ansicht neu ein.\n- Darstellung: Schrift, Schriftgröße, Akzentfarbe, Fensterbreite. DE und EN wechseln die Sprache.',
+    helpS3B: '- Linke Maustaste ziehen: drehen. Rechte oder mittlere Taste ziehen: verschieben. Mausrad: zoomen.\n- Linksklick aufs Gelände setzt einen Messpunkt mit Rechtswert, Hochwert und Höhe. Klick auf ein Haus zeigt zusätzlich sein Fenster mit den Höhenangaben (Traufe, First, Dachform …).\n- 2D: Draufsicht. Kompass: nach Norden ausrichten. „Zurücksetzen“ in der Übersicht passt die Ansicht neu ein.\n- Darstellung: Schrift, Schriftgröße, Akzentfarbe, Fensterbreite. DE und EN wechseln die Sprache.',
     helpS4T: '4. Bauwerk (IFC)',
     helpS4B: '- Fenster „Daten“, Zeile „Bauwerk · IFC“: eine oder mehrere Dateien wählen; weitere kommen später dazu. „Entfernen“ nimmt alles weg.\n- Georeferenziert im Bezugssystem des Geländes (oder mit passenden Landeskoordinaten) steht das Bauwerk automatisch richtig.\n- Sonst von Hand: „4 Punkte ausrichten“ (je zwei Punkte am Bauwerk und im Gelände) oder „Schieben & Drehen“ (Pfeile X Ost, Y Nord, Z Höhe und Drehring um Z).\n- Bauteil anklicken: rechts Filter („+“ für weitere Bedingungen, UND oder ODER), Isolieren und Ausblenden (Bauteil oder Datei), Mengen und alle Angaben; „Alles anzeigen“ hebt es auf.\n- Mit geladenem Bauwerk lässt sich die Ansicht auch von unten drehen.',
     helpS5T: '5. Bausteine setzen und bearbeiten',
@@ -294,7 +294,7 @@ const STRINGS = {
     ifcLibFail: 'The IFC library (lib/web-ifc-api-iife.js) could not be loaded.',
     ifcNeedTerrain: 'Load a terrain model first.', ifcCancelled: 'Placement cancelled.', ifcRemoved: 'Structure removed.',
     ifcInfo: '{n} · {t} triangles', ifcFiles: '{n} IFC files', multiOk: 'several possible', ifcSkipped: 'Left out: {l}.', ifcSkipCrs: 'other coordinate system', ifcSkipFar: 'far away', ifcSkipRead: 'cannot be read', ifcSkipDup: 'already loaded', ifcAdded: '{n} file(s) added.', ifcKept: 'What was loaded stays.', yes: 'yes', no: 'no', ifcElTitle: 'Element', ifcElType: 'IFC class', ifcElDesc: 'Description', ifcElObjType: 'Object type', ifcElTag: 'Tag', ifcElGuid: 'GlobalId', ifcElTypeName: 'Type', ifcElMat: 'Material', ifcElIn: 'Contained in', ifcElFile: 'File', ifcElFromType: '(from type)', ifcElNoSets: 'No further properties.', ifcElFail: 'The data of this element cannot be read.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribute', ifcElValue: 'Value', ifcElOpIs: 'is', ifcElOpHas: 'contains', ifcElApply: 'Filter', ifcElAdd: 'Add condition', ifcElRemove: 'Remove condition', ifcElAnd: 'and', ifcElOr: 'or', ifcElMode: 'Combine', ifcElModeAnd: 'all conditions (AND)', ifcElModeOr: 'at least one (OR)',
-    tutTitle: 'How it works', tutNotCad: 'Quick-Site-Design does not replace AutoCAD or Revit. It is a quick tool for early construction site layout; detailed design, sizing and verification belong in specialist software and in qualified hands.', tutOk: 'Got it', tutAgain: 'Show the start guide', tutWhere: 'You can find this overview under “Help” at any time.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
+    bldTitle: 'Building', bldHeight: 'Building height (file)', bldRoof: 'Roof shape', bldRoofUnknown: 'unknown', bldStoreys: 'Storeys above ground', bldGround: 'Ground level', bldEave: 'Eave (lowest)', bldTop: 'Highest point', bldRoofHeight: 'Roof height (file)', bldEaveAbove: 'Eave above ground', bldTopAbove: 'Highest point above ground', bldTerrain: 'Terrain (DTM) at the base', bldSrcRoof: 'Roof height source (code)', bldSrcGround: 'Ground height source (code)', bldDate: 'Footprint as of', bldNhn: 'm (file datum)', bldNote: 'Values from the file; missing heights computed from the faces.', tutTitle: 'How it works', tutNotCad: 'Quick-Site-Design does not replace AutoCAD or Revit. It is a quick tool for early construction site layout; detailed design, sizing and verification belong in specialist software and in qualified hands.', tutOk: 'Got it', tutAgain: 'Show the start guide', tutWhere: 'You can find this overview under “Help” at any time.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
     tutS1: 'Load the map', tutT1: 'Only this click loads tiles from OpenStreetMap.', tutS2: 'Choose your place', tutT2: 'Click your construction site or type the address at the top left.', tutS3: 'Load your files', tutT3: 'Download the terrain via the link at the place and choose it under “Data” on the left; buildings and IFC are optional.', tutS4: 'Plan', tutT4: 'Choose a building block at the bottom and click into the terrain.',
     helpBtn: 'Help', helpGuide: 'Full user guide on GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/USER-GUIDE.en.md',
@@ -305,7 +305,7 @@ const STRINGS = {
     helpS2T: '2. Load files',
     helpS2B: '- Download the file and load it in the “Data” window. Terrain first: GeoTIFF, XYZ or LAS/LAZ point cloud (for XYZ choose the coordinate system). Several tiles work at once.\n- Then optionally buildings: CityGML, CityJSON or a 2D file (GeoPackage, shapefile, GeoJSON, INSPIRE GML). For 2D you then choose ground and building height from the attributes.\n- If the coordinate systems differ (for example IFC in Gauss-Krüger, terrain in UTM), choose the coordinate system (CRS) at the top of the “Data” window: terrain and buildings are converted.\n- Without terrain the building blocks stay locked. To try it out, use the demo link with ?demo=1.',
     helpS3T: '3. Controlling the view',
-    helpS3B: '- Drag with the left mouse button: rotate. Drag with the right or middle button: pan. Mouse wheel: zoom.\n- A left click on the terrain sets a measuring point with easting, northing and height.\n- 2D: top view. Compass: turn north up. “Reset” in the overview frames the view again.\n- Display: font, font size, accent colour, panel width. DE and EN switch the language.',
+    helpS3B: '- Drag with the left mouse button: rotate. Drag with the right or middle button: pan. Mouse wheel: zoom.\n- A left click on the terrain sets a measuring point with easting, northing and height. Clicking a house also opens its window with the height data (eave, highest point, roof shape …).\n- 2D: top view. Compass: turn north up. “Reset” in the overview frames the view again.\n- Display: font, font size, accent colour, panel width. DE and EN switch the language.',
     helpS4T: '4. Structure (IFC)',
     helpS4B: '- “Data” window, row “Structure · IFC”: choose one or several files; further ones are added later. “Remove” takes everything away.\n- Georeferenced in the coordinate system of the terrain (or with matching national coordinates), the structure appears in the right place automatically.\n- Otherwise by hand: “Align 4 points” (two points each on the structure and in the terrain) or “Move & rotate” (arrows X east, Y north, Z height and a ring about Z).\n- Click an element: on the right a filter (“+” for further conditions, AND or OR), isolate and hide (element or file), quantities and all data; “Show all” undoes it.\n- With a structure loaded, the view can also be turned from below.',
     helpS5T: '5. Placing and editing blocks',
@@ -457,6 +457,7 @@ function applyLanguage() {
   geo.href = T('geoportalUrl');
   geo.title = T('geoportalsTip');
   if (typeof smRender === 'function') smRender();       // Beschriftung des Kastens der Startkarte (hängt vom gewählten Ort ab)
+  renderBuildingInfo();
 }
 
 /* ---------- Parameterschemata ---------- */
@@ -1077,6 +1078,7 @@ function isDrawTool(t) { return t === 'road' || t === 'pit' || t === 'fence' || 
 
 /* ---------- Werkzeugwahl ---------- */
 function selectTool(type) {
+  hideBuildingInfo();
   if (type && !ifcView) hideIfcElement();
   if (rulerActive && type) stopRuler();
   clearRoadNodes();
@@ -4969,6 +4971,7 @@ function onCanvasClick(event) {
 
   if (clickIfcElement(event)) return;
   if (!ifcView) hideIfcElement();
+  hideBuildingInfo();
 
   const hit = raycastObjects(event);
   if (hit) {
@@ -4982,10 +4985,88 @@ function onCanvasClick(event) {
   if (ground) {
     selectTool(null);
     showMeasure(ground.point, ground.onBuilding);
+    if (ground.onBuilding) showBuildingInfo(ground.face, event);     // Höhenangaben des Gebäudes
   } else {
     selectTool(null);
     hideMeasure();
   }
+}
+
+/* ---------- Gebäude anklicken: kleines Fenster mit den höhenrelevanten Angaben ---------- */
+let buildingPick = null;                                       // { body, mesh (Hervorhebung), x, y }
+
+function hideBuildingInfo() {
+  const panel = document.getElementById('bld-panel');
+  if (panel) panel.style.display = 'none';
+  if (!buildingPick) return;
+  const m = buildingPick.mesh;
+  if (m) { scene.remove(m); m.geometry.dispose(); }
+  buildingPick = null;
+}
+
+/* Die Dreiecke des Gebäudes farbig über dem Gebäudenetz, damit man sieht, welches gemeint ist */
+function buildingHighlight(body) {
+  const bodies = buildingsMesh.userData.bodies, pos = buildingsMesh.geometry.getAttribute('position').array, out = [];
+  for (let i = 0; i < bodies.length; i++) if (bodies[i] === body) for (let k = i * 9; k < i * 9 + 9; k++) out.push(pos[k]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(out), 3));
+  const mesh = new THREE.Mesh(geo, MAT.buildingPick);
+  mesh.renderOrder = 4;
+  mesh.position.y = buildingsMesh.position.y;
+  scene.add(mesh);
+  return mesh;
+}
+
+function showBuildingInfo(face, event) {
+  hideBuildingInfo();
+  const body = buildingsMesh && buildingsMesh.userData.bodies && buildingsMesh.userData.bodies[face];
+  if (!body) return false;
+  buildingPick = { body: body, mesh: buildingHighlight(body), x: event.clientX || 0, y: event.clientY || 0 };
+  renderBuildingInfo();
+  return true;
+}
+
+function renderBuildingInfo() {
+  if (!buildingPick) return;
+  const panel = document.getElementById('bld-panel'), box = document.getElementById('bld-body');
+  const body = buildingPick.body, info = body.info || {}, h = buildingHeights(lastGmlRings, body);
+  box.innerHTML = '';
+  const row = function (label, value) {
+    if (value === undefined || value === null || value === '') return;
+    const line = document.createElement('div'); line.className = 'kv';
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = label;
+    const v = document.createElement('span'); v.className = 'v'; v.textContent = value;      // nur textContent: Angaben aus der Datei
+    line.appendChild(k); line.appendChild(v); box.appendChild(line);
+  };
+  const num = function (v) { const n = parseFloat(v); return isFinite(n) ? n : null; };
+  const metres = function (n) { return n === null || n === undefined ? null : n.toFixed(2) + ' m'; };
+  const nhn = function (n) { return n === null || n === undefined ? null : n.toFixed(2) + ' ' + T('bldNhn'); };
+  const ground = num(info.HoeheGrund) !== null ? num(info.HoeheGrund) : (h ? h.ground : null);
+  const eave = num(info.NiedrigsteTraufeDesGebaeudes) !== null ? num(info.NiedrigsteTraufeDesGebaeudes) : (h ? h.eave : null);
+  const top = h ? h.top : null;
+  row(T('bldHeight'), metres(num(info.measuredHeight)));
+  if (info.roofType) row(T('bldRoof'), (ROOF_TYPES[info.roofType] || T('bldRoofUnknown')) + ' (' + info.roofType + ')');
+  row(T('bldStoreys'), info.storeysAboveGround);
+  row(T('bldGround'), nhn(ground));
+  row(T('bldEave'), nhn(eave));
+  row(T('bldTop'), nhn(top));
+  row(T('bldRoofHeight'), nhn(num(info.HoeheDach)));
+  if (eave !== null && ground !== null) row(T('bldEaveAbove'), metres(eave - ground));
+  if (top !== null && ground !== null) row(T('bldTopAbove'), metres(top - ground));
+  if (h && h.terrainMin !== null) row(T('bldTerrain'), h.terrainMin.toFixed(2) + (h.terrainMax - h.terrainMin >= 0.005 ? ' – ' + h.terrainMax.toFixed(2) : '') + ' ' + T('bldNhn'));
+  row(T('bldSrcRoof'), info.DatenquelleDachhoehe);
+  row(T('bldSrcGround'), info.DatenquelleBodenhoehe);
+  row(T('bldDate'), info.Grundrissaktualitaet);
+  (body.extra || []).forEach(function (kv) { row(kv[0], kv[1]); });
+  const note = document.createElement('div'); note.className = 'bld-note';
+  note.textContent = T('bldNote') + (body.id ? ' · ' + body.id : '');
+  box.appendChild(note);
+  panel.style.display = 'block';
+  // links neben den Klick (rechts davon stehen die Werte des Messpunkts), sonst weit genug rechts davon; ganz im Fenster
+  const w = panel.offsetWidth || 270, ph = panel.offsetHeight || 300;
+  const x = buildingPick.x - w - 24 >= 8 ? buildingPick.x - w - 24 : Math.min(buildingPick.x + 200, window.innerWidth - w - 8);
+  panel.style.left = Math.max(8, x) + 'px';
+  panel.style.top = Math.max(8, Math.min(buildingPick.y - 20, window.innerHeight - ph - 8)) + 'px';
 }
 
 /* Tippt der Nutzer gerade in ein Formularfeld, sind Leertaste, Entf und
@@ -5216,6 +5297,7 @@ function onKeyDown(event) {
     if (ifcGizmo) { stopIfcMove(); return; }
     if (ifcView) { resetIfcView(); return; }
     if (ifcSelected) { hideIfcElement(); return; }
+    if (buildingPick) { hideBuildingInfo(); hideMeasure(); return; }
     if (rectSelectActive) { cancelRectExport(); return; }
     if (isIfcPanelOpen()) { clearExportPreview(); setStatus(''); return; }
     // Erst die Knotenauswahl lösen, die Objektauswahl bleibt bestehen
@@ -5305,6 +5387,7 @@ function initUI() {
   document.getElementById('tut-de').addEventListener('click', function () { setLanguage('de'); });
   document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });
   document.getElementById('ifc-show-all').addEventListener('click', resetIfcView);
+  document.getElementById('bld-close').addEventListener('click', function () { hideBuildingInfo(); hideMeasure(); });
   document.getElementById('ruler-new').addEventListener('click', newRuler);
   document.getElementById('ruler-mode-line').addEventListener('click', function () { setRulerMode('line'); });
   document.getElementById('ruler-mode-area').addEventListener('click', function () { setRulerMode('area'); });
@@ -5534,7 +5617,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // IFC-Export
     startRectExport: startRectExport,
-    setRulerMode: setRulerMode, startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
+    showBuildingInfo: showBuildingInfo, hideBuildingInfo: hideBuildingInfo, setRulerMode: setRulerMode, startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
     markIfcCard: markIfcCard,
     cancelRectExport: cancelRectExport,
     finishRectExport: finishRectExport,

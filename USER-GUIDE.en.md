@@ -138,6 +138,7 @@ to cut out an area yourself first, you can use
 - **Mouse wheel:** zoom in even steps (one step is a sixtieth of the terrain edge, at least 5 m), no matter how close the camera is. You can go up to 3 m before what is in the middle of the picture.
 - **Left click** on terrain or a building: sets a **measuring point**. It shows easting, northing
   and height and becomes the centre for rotating and zooming.
+- **Click on a house:** a small **Building** window with the height data opens as well: building height, roof shape, storeys, ground level, eave, highest point (absolute and above ground), terrain (DTM) at the base and, where the file names them, data sources and the date of the footprint. The house is highlighted. **Close**, **Esc**, another tool or a click elsewhere closes the window. The values come from the file (CityGML, CityJSON, 2D attributes); if eave, ground or highest point are missing they are computed from the faces. The numbers for “source” are the codes of the file. The roof shape names follow the [AdV code list](https://repository.gdi-de.org/schemas/adv/citygml/Codelisten/RoofTypeTypeAdV.xml) (German).
 - **2D:** straight from above. Dragging tilts the view freely again.
 - **Compass:** shows north, a click aligns the view to it.
 - **Reset** (Overview window): fits the view to the terrain again.

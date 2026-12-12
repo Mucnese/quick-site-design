@@ -1,7 +1,7 @@
 'use strict';
 /* Ersetzt den Browser-DOMParser für die CityGML-Tests. Deckt nur ab, was
    parseCityGML()/readRing() tatsächlich benutzen: getElementsByTagNameNS()
-   nach lokalem Namen (Namensraum-Präfix wird ignoriert) und textContent.
+   nach lokalem Namen (Namensraum-Präfix wird ignoriert), textContent und getAttribute.
    Kommentare und die XML-Deklaration werden übersprungen, nicht geparst. */
 
 class XNode {
@@ -10,8 +10,10 @@ class XNode {
     this.localName = tagName.indexOf(':') >= 0 ? tagName.split(':').pop() : tagName;
     this.children = [];
     this.parentNode = null;
+    this.attrs = {};
     this._text = '';
   }
+  getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null; }
   get textContent() {
     let out = this._text;
     for (let i = 0; i < this.children.length; i++) out += this.children[i].textContent;
@@ -67,6 +69,8 @@ class DOMParser {
         else stack.pop();
       } else {
         const node = new XNode(tagName);
+        const attrs = m[3] || '', ATTR = /([\w.:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+        for (let a = ATTR.exec(attrs); a; a = ATTR.exec(attrs)) node.attrs[a[1]] = a[3] !== undefined ? a[3] : a[4];
         node.parentNode = stack[stack.length - 1];
         stack[stack.length - 1].children.push(node);
         if (!selfClose) stack.push(node);

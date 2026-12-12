@@ -85,6 +85,7 @@ Browser.
   waagerechte Länge und Höhenunterschied (zwei Nachkommastellen), dazu Summen, Gefälle und Höhen.
 - Linksklick auf Gelände oder Gebäude setzt einen Messpunkt, zeigt Rechtswert,
   Hochwert und Höhe direkt am Punkt und macht ihn zum Dreh- und Zoomzentrum.
+- **Klick auf ein Haus** zeigt seine Höhenangaben aus der Gebäudedatei (Höhe, Dachform, Geschosse, Traufe, First, Boden) und hebt es hervor.
 - **2D**-Knopf setzt die Ansicht senkrecht von oben; ein Ziehen kippt sie wieder
   frei in den Raum. Der Kompass zeigt die Nordrichtung und richtet auf Klick
   danach aus.

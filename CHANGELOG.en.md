@@ -6,6 +6,11 @@ because there are no fixed version numbers. German version: [CHANGELOG.md](CHANG
 
 Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy**.
 
+## 2026-12-12
+
+### Added
+- **Click a building:** a small window shows the height data (building height, roof shape, storeys, ground, eave, highest point, terrain at the base, data sources) and the house is highlighted.
+
 ## 2026-12-08
 
 ### Added

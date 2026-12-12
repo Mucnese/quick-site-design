@@ -190,6 +190,7 @@ function initSharedResources() {
   MAT.pumpBody    = new THREE.MeshLambertMaterial({ color: 0xdfe3e6 });
   MAT.craneReach  = new THREE.MeshBasicMaterial({ color: 0x5fd4c4, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide });
   MAT.pumpReach   = new THREE.MeshBasicMaterial({ color: 0x5fd4c4, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
+  MAT.buildingPick = new THREE.MeshBasicMaterial({ color: 0x4aa3df, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   MAT.fencePanel  = new THREE.MeshLambertMaterial({ color: 0x8a9099, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
   MAT.craneYellow = new THREE.MeshLambertMaterial({ color: 0xe8b23c });
   MAT.craneRed    = new THREE.MeshLambertMaterial({ color: 0xc4472e });
@@ -2792,6 +2793,64 @@ function fillGaps(arr, nx, nz, fallback) {
 
 const BRIDGE_FUNCTION = '53001_1800';
 
+/* Höhenrelevante Angaben eines Gebäudes, so wie die Datei sie nennt (angezeigt beim Anklicken). Schlüssel: Elementname bzw.
+   Name des generischen Attributs der AdV-Profile. */
+const BUILDING_ELEMENTS = ['measuredHeight', 'roofType', 'storeysAboveGround'];
+const BUILDING_GENERIC = ['HoeheDach', 'HoeheGrund', 'NiedrigsteTraufeDesGebaeudes', 'DatenquelleDachhoehe', 'DatenquelleBodenhoehe', 'Grundrissaktualitaet'];
+/* Dachformen: AdV-Codeliste RoofTypeTypeAdV.xml (repository.gdi-de.org/schemas/adv/citygml/Codelisten, gelesen am 12.12.2026) */
+const ROOF_TYPES = { 1000: 'Flachdach', 2100: 'Pultdach', 2200: 'Versetztes Pultdach', 3100: 'Satteldach', 3200: 'Walmdach', 3300: 'Krüppelwalmdach',
+  3400: 'Mansardendach', 3500: 'Zeltdach', 3600: 'Kegeldach', 3700: 'Kuppeldach', 3800: 'Sheddach', 3900: 'Bogendach', 4000: 'Turmdach', 5000: 'Mischform', 9999: 'Sonstiges' };
+
+function citygmlBuildingInfo(el) {
+  const info = {};
+  const first = function (name) { const n = el.getElementsByTagNameNS('*', name)[0]; return n ? String(n.textContent).trim() : ''; };
+  BUILDING_ELEMENTS.forEach(function (k) { const v = first(k); if (v) info[k] = v; });
+  ['stringAttribute', 'doubleAttribute', 'intAttribute', 'dateAttribute', 'measureAttribute'].forEach(function (tag) {
+    const list = el.getElementsByTagNameNS('*', tag);
+    for (let i = 0; i < list.length; i++) {
+      const key = list[i].getAttribute ? list[i].getAttribute('name') : null;
+      if (key && BUILDING_GENERIC.indexOf(key) >= 0 && info[key] === undefined) info[key] = String(list[i].textContent).trim();
+    }
+  });
+  return info;
+}
+
+/* Höhenangaben aus freien Attributen (CityJSON, 2D-Daten): Namen, die nach Höhe, Traufe, First, Dach oder Geschoss klingen */
+const HEIGHT_KEY = /hoehe|höhe|height|traufe|first|dach|roof|_h_|geschoss|storey|levels/i;
+function heightAttributes(props) {
+  const out = [];
+  Object.keys(props || {}).forEach(function (k) {
+    const v = props[k];
+    if (out.length < 14 && HEIGHT_KEY.test(k) && (typeof v === 'number' || (typeof v === 'string' && v !== '' && v.length < 60))) out.push([k, String(v)]);
+  });
+  return out;
+}
+
+/* Höhen eines Gebäudes aus seinen Flächen (rings mit gleichem body), Höhen absolut: tiefster und höchster Punkt, niedrigste
+   Dachkante (Traufe, nur wenn die Datei Dachflächen kennzeichnet) und das Geländemodell unter den Fußpunkten */
+function buildingHeights(rings, body) {
+  const own = rings.filter(function (r) { return r.body === body; });
+  if (!own.length) return null;
+  const order = detectAxisOrder(rings, TERRAIN.originE, TERRAIN.originN);
+  let low = Infinity, high = -Infinity, eave = Infinity;
+  own.forEach(function (r) {
+    for (let i = 2; i < r.length; i += 3) {
+      low = Math.min(low, r[i]); high = Math.max(high, r[i]);
+      if (r.roof === true) eave = Math.min(eave, r[i]);
+    }
+  });
+  let gMin = Infinity, gMax = -Infinity;
+  own.forEach(function (r) {
+    for (let i = 0; i + 2 < r.length; i += 3) {
+      if (r[i + 2] > low + 0.05) continue;
+      const e = order.swap ? r[i + 1] : r[i], n = order.swap ? r[i] : r[i + 1];
+      const h = getAbsoluteHeightAt(e - TERRAIN.originE, TERRAIN.originN - n);
+      gMin = Math.min(gMin, h); gMax = Math.max(gMax, h);
+    }
+  });
+  return { ground: low, top: high, eave: isFinite(eave) ? eave : null, terrainMin: isFinite(gMin) ? gMin : null, terrainMax: isFinite(gMax) ? gMax : null };
+}
+
 /* =========================================================
    CityGML LOD2 einlesen
    ========================================================= */
@@ -2820,7 +2879,10 @@ function parseCityGML(text) {
     ['Building', 'BuildingPart'].forEach(function (name) {
       const solids = doc.getElementsByTagNameNS('*', name);
       for (let i = 0; i < solids.length; i++) {
-        const inner = solids[i].getElementsByTagNameNS('*', 'Polygon'), body = {};
+        const inner = solids[i].getElementsByTagNameNS('*', 'Polygon');
+        const outer = inner.length ? bodyOf.get(inner[0]) : null;      // Bauteil: was es nicht selbst nennt, gilt vom Gebäude
+        const body = { info: Object.assign({}, outer && outer.info, citygmlBuildingInfo(solids[i])),
+                       id: (solids[i].getAttribute && solids[i].getAttribute('gml:id')) || (outer && outer.id) || '' };
         for (let k = 0; k < inner.length; k++) bodyOf.set(inner[k], body);
       }
     });
@@ -2961,7 +3023,11 @@ function parseCityJSON(text) {
         }
         return flat;
       };
-      const body = {};
+      const parent = o.parents && u.objs[o.parents[0]];
+      const attrs = Object.assign({}, parent && parent.attributes, o.attributes);
+      const body = { id: id, info: {}, extra: heightAttributes(attrs) };
+      BUILDING_ELEMENTS.forEach(function (k) { if (attrs[k] !== undefined && attrs[k] !== null) body.info[k] = String(attrs[k]); });
+      body.extra = body.extra.filter(function (kv) { return BUILDING_ELEMENTS.indexOf(kv[0]) < 0; });
       const bridge = /^Bridge/.test(o.type) || String(o.attributes && o.attributes.function) === BRIDGE_FUNCTION;
       surfaces.forEach(function (surf) {
         const flat = coords(surf.rings[0]);
@@ -3204,6 +3270,7 @@ function buildBuildingsMesh(rings) {
   mesh.userData.baseY = new Float32Array(baseY);
   mesh.userData.faces = res.used;
   mesh.userData.skipped = res.skipped;
+  mesh.userData.bodies = res.triangles.map(function (tri) { return tri.body || null; });      // je Dreieck: zu welchem Gebäude
   return mesh;
 }
 
@@ -3224,6 +3291,7 @@ function setBuildings(mesh) {
 }
 
 function clearBuildings() {
+  if (typeof hideBuildingInfo === 'function') hideBuildingInfo();    // das Fenster gehört zu den alten Gebäuden (ui.js)
   if (buildingsMesh) {
     scene.remove(buildingsMesh);
     buildingsMesh.geometry.dispose();
@@ -3974,7 +4042,7 @@ function footprintRings(set, opts) {
       else top = ground + hv;
       if (!isFinite(top) || !isFinite(hv) || top - ground < 0.5) { top = ground + fallback; noHeight++; }
       const E = function (p, y) { return [p.x + t.originE, t.originN - p.z, y]; };
-      const first = rings.length, body = {};
+      const first = rings.length, body = { id: '', info: {}, extra: heightAttributes(f.props) };
       const wall = function (a, b) {
         const A = E(a, ground), B = E(b, ground), C = E(b, top), D = E(a, top);
         rings.push([A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]]);
@@ -7033,7 +7101,8 @@ function raycastGround(event) {
   if (!hit) return null;
   return {
     point: hit.point,
-    onBuilding: buildingsMesh ? hit.object === buildingsMesh : false
+    onBuilding: buildingsMesh ? hit.object === buildingsMesh : false,
+    face: hit.faceIndex                                        // welches Dreieck: daraus das angeklickte Gebäude
   };
 }
 
@@ -9276,7 +9345,7 @@ if (typeof module !== 'undefined' && module.exports) {
     buildTerrain: buildTerrain,
     terrainFromEmbedded: terrainFromEmbedded,
     getHeightAt: getHeightAt,
-    rulerStats: rulerStats, rulerAreaStats: rulerAreaStats,
+    ROOF_TYPES: ROOF_TYPES, buildingHeights: buildingHeights, heightAttributes: heightAttributes, rulerStats: rulerStats, rulerAreaStats: rulerAreaStats,
     segmentLabels: segmentLabels,
     getRoadPreviewLabels: function () { return roadPreviewLabels; },
     setRoadPreview: setRoadPreview,

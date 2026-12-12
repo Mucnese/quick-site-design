@@ -679,6 +679,11 @@
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
   #ifc-panel .kv { flex-direction: column; align-items: flex-start; gap: 1px; }
+  #bld-panel { position: fixed; z-index: 26; width: 270px; max-height: 70vh; overflow-y: auto; }
+  #bld-body { padding: 4px 11px 10px; font-size: 0.86em; }
+  #bld-body .kv { padding: 2px 0; gap: 8px; }
+  #bld-body .v { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: text; }
+  .bld-note { color: var(--text-dim2); margin-top: 8px; line-height: 1.35; overflow-wrap: anywhere; }
   #ruler-panel .kv { padding: 2px 0; }
   #ruler-mode { display: flex; gap: 6px; margin-bottom: 6px; }
   #ruler-mode .btn-block { flex: 1 1 0; padding: 5px 6px; }
@@ -1011,6 +1016,11 @@
 <div id="help-panel" class="panel">
   <div class="sec"><span data-i18n="helpBtn">Hilfe</span><span class="act" id="help-close" data-i18n="close">Schließen</span></div>
   <div id="help-body"></div>
+</div>
+
+<div id="bld-panel" class="panel" style="display:none" role="dialog" aria-labelledby="bld-title">
+  <div class="sec"><span id="bld-title" data-i18n="bldTitle">Gebäude</span><span class="act" id="bld-close" data-i18n="close">Schließen</span></div>
+  <div class="body" id="bld-body"></div>
 </div>
 
 <div id="ruler-panel">
