@@ -29,7 +29,7 @@ Browser.
 ## Funktionsumfang
 
 **Geobasisdaten**
-- GeoTIFF- und XYZ-Geländemodelle (bei XYZ mit Wahl des EPSG-Codes) sowie **Punktwolken (LAS, LAZ)**, aus denen die Geländepunkte zu einem Raster gemittelt werden; mehrere Kacheln gleichzeitig. Die Pixel aller Kacheln
+- GeoTIFF- und XYZ-Geländemodelle (bei XYZ mit Wahl des EPSG-Codes) sowie **Punktwolken (LAS, LAZ)**, aus denen die Geländepunkte zu einem Raster gemittelt werden (nicht klassifizierte Wolken werden stattdessen mit ihren Farben als Punkte gezeigt); mehrere Kacheln gleichzeitig. Die Pixel aller Kacheln
   werden in ein gemeinsames Raster gemittelt, unterschiedliche Auflösungen und
   Überlappungen sind daher unkritisch.
 - CityGML LOD2 und **CityJSON** (auch CityJSONSeq und die Merkmalslisten der 3DBAG-Schnittstelle), ebenfalls als Stapel. Bei

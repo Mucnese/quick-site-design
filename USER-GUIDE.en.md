@@ -77,13 +77,19 @@ locked.
 |---|---|---|
 | Terrain | **GeoTIFF** (`.tif`, `.tiff`) | the coordinate system is in the file |
 | Terrain | **XYZ text** (`.xyz`, `.txt`, `.csv`) | easting, northing, height on a regular grid. The file has no coordinate system: choose it beforehand in the **Data** window under “Coordinate system for XYZ files” or type an EPSG code. If you change the choice later, the application re-reads the file with the new system and the terrain moves there |
-| Terrain | **Point cloud** (`.las`, `.laz`) | LAS 1.0 to 1.4, LAZ (compressed). The ground points (class 2, plus water; without class 2, class 8, the model key points, as in the North Rhine-Westphalian data) are averaged into a height grid (cell size from the point density: 0.5 to 10 m), small gaps are filled; vegetation, buildings and noise are dropped. Without classification the lowest point per cell is used. The coordinate system is usually in the file; if not, you choose it as for XYZ. Files over 3 km extent need a pin (only the area is gridded), limit 300 MB per file |
+| Terrain | **Point cloud** (`.las`, `.laz`) | LAS 1.0 to 1.4, LAZ (compressed). The ground points (class 2, plus water; without class 2, class 8, the model key points, as in the North Rhine-Westphalian data) are averaged into a height grid (cell size from the point density: 0.5 to 10 m), small gaps are filled; vegetation, buildings and noise are dropped. An **unclassified** cloud does not become a terrain model but is shown as a point cloud (see below). The coordinate system is usually in the file; if not, you choose it as for XYZ. Files over 3 km extent need a pin (only the area is gridded), limit 300 MB per file |
 | Buildings | **CityGML** (`.gml`, `.xml`) | LoD2, the axis order is detected |
 | Buildings (2D) | **GeoPackage** (`.gpkg`) | area layer with height attributes; also over 2 GB (for example the BEV model “DLM Bauwerke”): only the area around the terrain is read. With several area tables you choose the table. The coordinate system is in the file |
 | Buildings (2D) | **Shapefile** (`.shp` together with `.dbf`, `.prj`, `.cpg`) | choose all files at once; without `.prj` the coordinate system of the terrain is assumed, otherwise you choose it yourself |
 | Buildings (2D) | **INSPIRE GML** (`.xml`, `.gml`, buildings 2D) | for example the “INSPIRE buildings” export of the Czech ČÚZK (RÚIAN): footprints in latitude/longitude (EPSG:4258), number of floors and height only where populated (mostly not in this file: then choose a fixed height). It is recognised and not read as CityGML |
 | Buildings (2D) | **GeoJSON** (`.geojson`, `.json`) | WGS84 (longitude/latitude) unless stated, otherwise the `crs` member |
 | Buildings | **CityJSON** (`.json`, `.city.json`, `.jsonl`) | also CityJSONSeq and feature lists (3DBAG); the highest level of detail per part, footprints and terrain are dropped. If the file names another coordinate system than the terrain, it is converted (3DBAG: Rijksdriehoek, matching the AHN) |
+
+**Unclassified point clouds.** If none of the loaded files is classified, the application shows **the points themselves**, in the colours of the file (RGB; without colours they are coloured by height). **No terrain model** is created and there is no export.
+- **Point size:** clicking the cloud opens the **Point cloud** window at the top right with a slider (1 to 12 pixels). The same click sets a measuring point as usual.
+- **Placing and measuring:** containers, cranes and the concrete pump stand at the height of the clicked point. **Measure** goes from point to point, to blocks, buildings and the structure.
+- **Road, excavation, fence, area** and the area “on the terrain” when measuring follow an invisible grid of the lowest point per cell. On roofs and in dense vegetation that grid is too high, so quantities are not reliable there.
+- At most 4 million points per file are shown; larger clouds are thinned evenly.
 
 ESRI ASCII grids (`.asc`) and decimal commas in XYZ files are not read. Convert them to GeoTIFF
 first, for example with GDAL.

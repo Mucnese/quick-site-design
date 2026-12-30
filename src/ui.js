@@ -85,7 +85,7 @@ const STRINGS = {
     ifcLibFail: 'Die IFC-Bibliothek (lib/web-ifc-api-iife.js) konnte nicht geladen werden.',
     ifcNeedTerrain: 'Zuerst ein Geländemodell laden.', ifcCancelled: 'Platzierung abgebrochen.', ifcRemoved: 'Bauwerk entfernt.',
     ifcInfo: '{n} · {t} Dreiecke', ifcFiles: '{n} IFC-Dateien', multiOk: 'mehrere möglich', ifcSkipped: 'Weggelassen: {l}.', ifcSkipCrs: 'anderes Bezugssystem', ifcSkipFar: 'liegt weit weg', ifcSkipRead: 'nicht lesbar', ifcSkipDup: 'schon geladen', ifcAdded: '{n} Datei(en) dazugeladen.', ifcKept: 'Das bisher Geladene bleibt.', yes: 'ja', no: 'nein', ifcElTitle: 'Bauteil', ifcElType: 'IFC-Klasse', ifcElDesc: 'Beschreibung', ifcElObjType: 'Objekttyp', ifcElTag: 'Kennzeichen', ifcElGuid: 'GlobalId', ifcElTypeName: 'Typ', ifcElMat: 'Material', ifcElIn: 'Liegt in', ifcElFile: 'Datei', ifcElFromType: '(vom Typ)', ifcElNoSets: 'Keine weiteren Eigenschaften.', ifcElFail: 'Die Angaben zu diesem Bauteil lassen sich nicht lesen.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribut', ifcElValue: 'Wert', ifcElOpIs: 'ist', ifcElOpHas: 'enthält', ifcElApply: 'Filtern', ifcElAdd: 'Weitere Bedingung', ifcElRemove: 'Bedingung entfernen', ifcElAnd: 'und', ifcElOr: 'oder', ifcElMode: 'Verknüpfung', ifcElModeAnd: 'alle Bedingungen (UND)', ifcElModeOr: 'mindestens eine (ODER)',
-    bldTitle: 'Gebäude', bldHeight: 'Gebäudehöhe (Datei)', bldRoof: 'Dachform', bldRoofUnknown: 'unbekannt', bldStoreys: 'Geschosse über Grund', bldGround: 'Bodenhöhe', bldEave: 'Traufe (niedrigste)', bldTop: 'Höchster Punkt', bldRoofHeight: 'Dachhöhe (Datei)', bldEaveAbove: 'Traufe über Boden', bldTopAbove: 'Höchster Punkt über Boden', bldTerrain: 'Gelände (DGM) am Fuß', bldSrcRoof: 'Datenquelle Dachhöhe (Code)', bldSrcGround: 'Datenquelle Bodenhöhe (Code)', bldDate: 'Grundriss Stand', bldNhn: 'm ü. NHN', bldNote: 'Angaben aus der Datei; fehlende Höhen aus den Flächen berechnet.', tutTitle: 'So geht’s', tutNotCad: 'Quick-Site-Design ersetzt weder AutoCAD noch Revit. Es ist ein schnelles Werkzeug für die erste Planung der Baustelleneinrichtung; Ausführungsplanung, Bemessung und Nachweise gehören in die Fachsoftware und in fachkundige Hände.', tutOk: 'Verstanden', tutAgain: 'Anleitung vom Start zeigen', tutWhere: 'Diese Übersicht findest du jederzeit unter „Hilfe“.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
+    cloudTitle: 'Punktwolke', cloudInfoPoints: '{n} Mio. Punkte', cloudSize: 'Punktgröße', cloudInfo: '{n} Mio. Punkte angezeigt. Ohne Klassifizierung entsteht kein Geländemodell.', cloudNoExport: 'Bei einer unklassifizierten Punktwolke gibt es kein Geländemodell zum Exportieren.', bldTitle: 'Gebäude', bldHeight: 'Gebäudehöhe (Datei)', bldRoof: 'Dachform', bldRoofUnknown: 'unbekannt', bldStoreys: 'Geschosse über Grund', bldGround: 'Bodenhöhe', bldEave: 'Traufe (niedrigste)', bldTop: 'Höchster Punkt', bldRoofHeight: 'Dachhöhe (Datei)', bldEaveAbove: 'Traufe über Boden', bldTopAbove: 'Höchster Punkt über Boden', bldTerrain: 'Gelände (DGM) am Fuß', bldSrcRoof: 'Datenquelle Dachhöhe (Code)', bldSrcGround: 'Datenquelle Bodenhöhe (Code)', bldDate: 'Grundriss Stand', bldNhn: 'm ü. NHN', bldNote: 'Angaben aus der Datei; fehlende Höhen aus den Flächen berechnet.', tutTitle: 'So geht’s', tutNotCad: 'Quick-Site-Design ersetzt weder AutoCAD noch Revit. Es ist ein schnelles Werkzeug für die erste Planung der Baustelleneinrichtung; Ausführungsplanung, Bemessung und Nachweise gehören in die Fachsoftware und in fachkundige Hände.', tutOk: 'Verstanden', tutAgain: 'Anleitung vom Start zeigen', tutWhere: 'Diese Übersicht findest du jederzeit unter „Hilfe“.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
     tutS1: 'Karte laden', tutT1: 'Erst der Klick holt die Kacheln von OpenStreetMap.', tutS2: 'Wunschort wählen', tutT2: 'Auf die Baustelle klicken oder oben links die Adresse eingeben.', tutS3: 'Dateien laden', tutT3: 'Gelände über den Link am Ort herunterladen und links unter „Daten“ wählen; Gebäude und IFC wahlweise.', tutS4: 'Planen', tutT4: 'Unten einen Baustein wählen und ins Gelände klicken.',
     helpBtn: 'Hilfe', helpGuide: 'Vollständige Anleitung auf GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/BENUTZERANLEITUNG.md',
@@ -94,7 +94,7 @@ const STRINGS = {
     helpS1T: '1. Ort wählen',
     helpS1B: '- Am Start zeigt die Seite eine Karte („Karte laden“ lädt erst dann Kacheln von OpenStreetMap): Ort anklicken (Pin).\n- Oder oben links die Adresse oder Koordinaten eingeben („Wo ist deine Baustelle?“).\n- Du bekommst die Links zum Geländemodell (DGM) und zum Gebäudemodell deines Bundeslandes bzw. Landes (EU), in Großstädten zusätzlich die Stadtgeoportale.',
     helpS2T: '2. Dateien laden',
-    helpS2B: '- Datei herunterladen und im Fenster „Daten“ laden. Zuerst das Gelände: GeoTIFF, XYZ oder Punktwolke LAS/LAZ (bei XYZ das Bezugssystem wählen). Mehrere Kacheln gehen zugleich.\n- Dann wahlweise Gebäude: CityGML, CityJSON oder eine 2D-Datei (GeoPackage, Shapefile, GeoJSON, INSPIRE-GML). Bei 2D wählst du danach Gelände- und Gebäudehöhe aus den Attributen.\n- Passt das Bezugssystem nicht (zum Beispiel IFC in Gauß-Krüger, Gelände in UTM), wähle oben im Fenster „Daten“ das Bezugssystem (KBS): Gelände und Gebäude werden umgerechnet.\n- Ohne Gelände bleiben die Bausteine gesperrt. Zum Ausprobieren gibt es den Demo-Link mit ?demo=1.',
+    helpS2B: '- Datei herunterladen und im Fenster „Daten“ laden. Zuerst das Gelände: GeoTIFF, XYZ oder Punktwolke LAS/LAZ (bei XYZ das Bezugssystem wählen). Mehrere Kacheln gehen zugleich. Eine nicht klassifizierte Wolke wird mit ihren Farben als Punkte gezeigt, ohne Geländemodell; ein Klick darauf stellt die Punktgröße ein.\n- Dann wahlweise Gebäude: CityGML, CityJSON oder eine 2D-Datei (GeoPackage, Shapefile, GeoJSON, INSPIRE-GML). Bei 2D wählst du danach Gelände- und Gebäudehöhe aus den Attributen.\n- Passt das Bezugssystem nicht (zum Beispiel IFC in Gauß-Krüger, Gelände in UTM), wähle oben im Fenster „Daten“ das Bezugssystem (KBS): Gelände und Gebäude werden umgerechnet.\n- Ohne Gelände bleiben die Bausteine gesperrt. Zum Ausprobieren gibt es den Demo-Link mit ?demo=1.',
     helpS3T: '3. Ansicht steuern',
     helpS3B: '- Linke Maustaste ziehen: drehen. Rechte oder mittlere Taste ziehen: verschieben. Mausrad: zoomen.\n- Linksklick aufs Gelände setzt einen Messpunkt mit Rechtswert, Hochwert und Höhe. Klick auf ein Haus zeigt zusätzlich sein Fenster mit den Höhenangaben (Traufe, First, Dachform …).\n- 2D: Draufsicht. Kompass: nach Norden ausrichten. „Zurücksetzen“ in der Übersicht passt die Ansicht neu ein.\n- Darstellung: Schrift, Schriftgröße, Akzentfarbe, Fensterbreite. DE und EN wechseln die Sprache.',
     helpS4T: '4. Bauwerk (IFC)',
@@ -141,7 +141,7 @@ const STRINGS = {
     lasBad: 'Die Datei ist keine gültige LAS/LAZ-Datei.', lasNoPoints: 'Die Punktwolke enthält keine brauchbaren Punkte im Ausschnitt.', lasLibFail: 'Die LAZ-Bibliothek (lib/laz-perf.js) konnte nicht geladen werden.',
     lasBigNoPin: 'Die Punktwolke ist sehr groß. Bitte zuerst auf der Startkarte einen Pin setzen: Dann wird nur der Ausschnitt um den Pin gerastert.',
     lasTooBig: '{s} MB sind zu viel für den Browser (Grenze {m} MB). Bitte die Wolke vorher kacheln oder zuschneiden.',
-    lasInfo: 'Punktwolke {n} Punkte, Geländepunkte auf {c} m gerastert', lasInfoRaw: 'Punktwolke {n} Punkte (nicht klassifiziert), tiefster Punkt je {c}-m-Zelle',
+    lasInfo: 'Punktwolke {n} Punkte, Geländepunkte auf {c} m gerastert', lasInfoRaw: 'Punktwolke {n} Punkte (nicht klassifiziert): Darstellung als Punktwolke, kein Geländemodell',
     xyzBadEpsg: 'Ungültiger EPSG-Code (vier bis fünf Ziffern).',
     xyzFar: 'Achtung: Im gewählten System {c} liegen die Koordinaten bei Breite {lat}, Länge {lon}, also außerhalb Europas.',
     terrainFile: 'Gelände · GeoTIFF / XYZ / LAS / LAZ', buildingFile: 'Gebäude · CityGML / CityJSON / 2D (GPKG, SHP, GeoJSON, INSPIRE)',
@@ -294,7 +294,7 @@ const STRINGS = {
     ifcLibFail: 'The IFC library (lib/web-ifc-api-iife.js) could not be loaded.',
     ifcNeedTerrain: 'Load a terrain model first.', ifcCancelled: 'Placement cancelled.', ifcRemoved: 'Structure removed.',
     ifcInfo: '{n} · {t} triangles', ifcFiles: '{n} IFC files', multiOk: 'several possible', ifcSkipped: 'Left out: {l}.', ifcSkipCrs: 'other coordinate system', ifcSkipFar: 'far away', ifcSkipRead: 'cannot be read', ifcSkipDup: 'already loaded', ifcAdded: '{n} file(s) added.', ifcKept: 'What was loaded stays.', yes: 'yes', no: 'no', ifcElTitle: 'Element', ifcElType: 'IFC class', ifcElDesc: 'Description', ifcElObjType: 'Object type', ifcElTag: 'Tag', ifcElGuid: 'GlobalId', ifcElTypeName: 'Type', ifcElMat: 'Material', ifcElIn: 'Contained in', ifcElFile: 'File', ifcElFromType: '(from type)', ifcElNoSets: 'No further properties.', ifcElFail: 'The data of this element cannot be read.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribute', ifcElValue: 'Value', ifcElOpIs: 'is', ifcElOpHas: 'contains', ifcElApply: 'Filter', ifcElAdd: 'Add condition', ifcElRemove: 'Remove condition', ifcElAnd: 'and', ifcElOr: 'or', ifcElMode: 'Combine', ifcElModeAnd: 'all conditions (AND)', ifcElModeOr: 'at least one (OR)',
-    bldTitle: 'Building', bldHeight: 'Building height (file)', bldRoof: 'Roof shape', bldRoofUnknown: 'unknown', bldStoreys: 'Storeys above ground', bldGround: 'Ground level', bldEave: 'Eave (lowest)', bldTop: 'Highest point', bldRoofHeight: 'Roof height (file)', bldEaveAbove: 'Eave above ground', bldTopAbove: 'Highest point above ground', bldTerrain: 'Terrain (DTM) at the base', bldSrcRoof: 'Roof height source (code)', bldSrcGround: 'Ground height source (code)', bldDate: 'Footprint as of', bldNhn: 'm (file datum)', bldNote: 'Values from the file; missing heights computed from the faces.', tutTitle: 'How it works', tutNotCad: 'Quick-Site-Design does not replace AutoCAD or Revit. It is a quick tool for early construction site layout; detailed design, sizing and verification belong in specialist software and in qualified hands.', tutOk: 'Got it', tutAgain: 'Show the start guide', tutWhere: 'You can find this overview under “Help” at any time.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
+    cloudTitle: 'Point cloud', cloudInfoPoints: '{n} million points', cloudSize: 'Point size', cloudInfo: '{n} million points shown. Without classification no terrain model is created.', cloudNoExport: 'With an unclassified point cloud there is no terrain model to export.', bldTitle: 'Building', bldHeight: 'Building height (file)', bldRoof: 'Roof shape', bldRoofUnknown: 'unknown', bldStoreys: 'Storeys above ground', bldGround: 'Ground level', bldEave: 'Eave (lowest)', bldTop: 'Highest point', bldRoofHeight: 'Roof height (file)', bldEaveAbove: 'Eave above ground', bldTopAbove: 'Highest point above ground', bldTerrain: 'Terrain (DTM) at the base', bldSrcRoof: 'Roof height source (code)', bldSrcGround: 'Ground height source (code)', bldDate: 'Footprint as of', bldNhn: 'm (file datum)', bldNote: 'Values from the file; missing heights computed from the faces.', tutTitle: 'How it works', tutNotCad: 'Quick-Site-Design does not replace AutoCAD or Revit. It is a quick tool for early construction site layout; detailed design, sizing and verification belong in specialist software and in qualified hands.', tutOk: 'Got it', tutAgain: 'Show the start guide', tutWhere: 'You can find this overview under “Help” at any time.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
     tutS1: 'Load the map', tutT1: 'Only this click loads tiles from OpenStreetMap.', tutS2: 'Choose your place', tutT2: 'Click your construction site or type the address at the top left.', tutS3: 'Load your files', tutT3: 'Download the terrain via the link at the place and choose it under “Data” on the left; buildings and IFC are optional.', tutS4: 'Plan', tutT4: 'Choose a building block at the bottom and click into the terrain.',
     helpBtn: 'Help', helpGuide: 'Full user guide on GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/USER-GUIDE.en.md',
@@ -303,7 +303,7 @@ const STRINGS = {
     helpS1T: '1. Choose the place',
     helpS1B: '- At the start the page shows a map (“Load map” loads OpenStreetMap tiles only then): click a place (pin).\n- Or type the address or coordinates at the top left (“Where is your construction site?”).\n- You get the links to the terrain model (DGM) and the building model of your state or country (EU), in large cities also the city geoportals.',
     helpS2T: '2. Load files',
-    helpS2B: '- Download the file and load it in the “Data” window. Terrain first: GeoTIFF, XYZ or LAS/LAZ point cloud (for XYZ choose the coordinate system). Several tiles work at once.\n- Then optionally buildings: CityGML, CityJSON or a 2D file (GeoPackage, shapefile, GeoJSON, INSPIRE GML). For 2D you then choose ground and building height from the attributes.\n- If the coordinate systems differ (for example IFC in Gauss-Krüger, terrain in UTM), choose the coordinate system (CRS) at the top of the “Data” window: terrain and buildings are converted.\n- Without terrain the building blocks stay locked. To try it out, use the demo link with ?demo=1.',
+    helpS2B: '- Download the file and load it in the “Data” window. Terrain first: GeoTIFF, XYZ or LAS/LAZ point cloud (for XYZ choose the coordinate system). Several tiles work at once. An unclassified cloud is shown as coloured points without a terrain model; clicking it sets the point size.\n- Then optionally buildings: CityGML, CityJSON or a 2D file (GeoPackage, shapefile, GeoJSON, INSPIRE GML). For 2D you then choose ground and building height from the attributes.\n- If the coordinate systems differ (for example IFC in Gauss-Krüger, terrain in UTM), choose the coordinate system (CRS) at the top of the “Data” window: terrain and buildings are converted.\n- Without terrain the building blocks stay locked. To try it out, use the demo link with ?demo=1.',
     helpS3T: '3. Controlling the view',
     helpS3B: '- Drag with the left mouse button: rotate. Drag with the right or middle button: pan. Mouse wheel: zoom.\n- A left click on the terrain sets a measuring point with easting, northing and height. Clicking a house also opens its window with the height data (eave, highest point, roof shape …).\n- 2D: top view. Compass: turn north up. “Reset” in the overview frames the view again.\n- Display: font, font size, accent colour, panel width. DE and EN switch the language.',
     helpS4T: '4. Structure (IFC)',
@@ -350,7 +350,7 @@ const STRINGS = {
     lasBad: 'The file is not a valid LAS/LAZ file.', lasNoPoints: 'The point cloud has no usable points in the area.', lasLibFail: 'The LAZ library (lib/laz-perf.js) could not be loaded.',
     lasBigNoPin: 'The point cloud is very large. Please set a pin on the start map first: then only the area around the pin is gridded.',
     lasTooBig: '{s} MB is too much for the browser (limit {m} MB). Please tile or clip the cloud first.',
-    lasInfo: 'point cloud {n} points, ground points gridded at {c} m', lasInfoRaw: 'point cloud {n} points (unclassified), lowest point per {c} m cell',
+    lasInfo: 'point cloud {n} points, ground points gridded at {c} m', lasInfoRaw: 'point cloud {n} points (unclassified): shown as point cloud, no terrain model',
     xyzBadEpsg: 'Invalid EPSG code (four to five digits).',
     xyzFar: 'Warning: in the chosen system {c} the coordinates lie at latitude {lat}, longitude {lon}, outside Europe.',
     terrainFile: 'Terrain · GeoTIFF / XYZ / LAS / LAZ', buildingFile: 'Buildings · CityGML / CityJSON / 2D (GPKG, SHP, GeoJSON, INSPIRE)',
@@ -1079,6 +1079,7 @@ function isDrawTool(t) { return t === 'road' || t === 'pit' || t === 'fence' || 
 /* ---------- Werkzeugwahl ---------- */
 function selectTool(type) {
   hideBuildingInfo();
+  hideCloudPanel();
   if (type && !ifcView) hideIfcElement();
   if (rulerActive && type) stopRuler();
   clearRoadNodes();
@@ -1770,7 +1771,7 @@ function updateInfoBar() {
     acc = t.cell.toFixed(2) + ' m';
     if (t.simplified && isFinite(t.srcRes)) acc += ' (Quelle ' + t.srcRes.toFixed(2) + ' m)';
   }
-  document.getElementById('acc-info').textContent = T('accuracy') + ' ' + acc;
+  document.getElementById('acc-info').textContent = cloudGroup ? T('cloudTitle') : T('accuracy') + ' ' + acc;      // in der Wolke gibt es kein DGM
   document.getElementById('unit-info').textContent = T('unit') + ' ' + T('unitMeter') + ' (m)';
 }
 
@@ -1796,6 +1797,11 @@ function updateTerrainInfo() {
   document.getElementById('tile-size').textContent = Math.round(t.w) + ' × ' + Math.round(t.d) + ' m';
   document.getElementById('tile-grid').textContent = t.nx + ' × ' + t.nz;
   document.getElementById('stat-relief').textContent = t.zmin.toFixed(1) + ' – ' + t.zmax.toFixed(1) + ' m';
+  if (cloudGroup) {                                    // Punktwolke: Punktzahl und Höhen aller Punkte statt Raster
+    document.getElementById('tile-label').textContent = T('cloudTitle') + ' · ' + T('cloudInfoPoints').replace('{n}', (cloudGroup.userData.points / 1e6).toFixed(2));
+    document.getElementById('stat-relief').textContent = cloudGroup.userData.low.toFixed(1) + ' – ' + cloudGroup.userData.high.toFixed(1) + ' m';
+  }
+  document.getElementById('tile-grid-wrap').style.display = cloudGroup ? 'none' : '';
 }
 
 /* ---------- Messpunkt ---------- */
@@ -1809,7 +1815,7 @@ function showMeasure(pt, onBuilding) {
   document.getElementById('measure-h').textContent = utm.n.toFixed(2);
   document.getElementById('measure-z').textContent = z.toFixed(2);
   document.getElementById('measure-src').textContent =
-    T('measureOn') + ' ' + (onBuilding ? T('building') : T('ground'));
+    T('measureOn') + ' ' + (onBuilding ? T('building') : (cloudGroup ? T('cloudTitle') : T('ground')));
   document.getElementById('point-label').style.display = 'block';
   updatePointLabel();
 }
@@ -2181,7 +2187,7 @@ function newRuler() {
 
 function rulerClick(event) {
   if (rulerDone) newRuler();
-  const g = raycastGround(event);
+  const g = raycastMeasure(event);
   if (!g) return;
   rulerPts.push({ x: g.point.x, y: g.point.y, z: g.point.z });
   rulerHover = null;
@@ -2207,7 +2213,7 @@ function rulerMove(event, terrainPt) {
   rulerRefineTimer = setTimeout(function () {
     rulerRefineTimer = null;
     if (!rulerActive || rulerDone) return;
-    const g = raycastGround(event);
+    const g = raycastMeasure(event);
     rulerHover = g ? { x: g.point.x, y: g.point.y, z: g.point.z } : rulerHover;
     updateRulerHover();
   }, 120);
@@ -4418,6 +4424,7 @@ function markIfcCard() {
 
 function startRectExport() {
   if (!hasTerrain()) { setStatus(T('msgNeedTerrain'), true); return; }
+  if (cloudGroup) { setStatus(T('cloudNoExport'), true); return; }      // ohne Geländemodell nichts zu exportieren
   if (rulerActive) stopRuler();
   clearExportPreview();
   rectSelectActive = true;
@@ -4856,7 +4863,7 @@ function onCanvasMove(event) {
     const utm = worldToUTM(pt.x, pt.z);
     document.getElementById('cursor-info').textContent =
       'R ' + Math.round(utm.e) + '   H ' + Math.round(utm.n) +
-      '   Z ' + getAbsoluteHeightAt(pt.x, pt.z).toFixed(1);
+      '   Z ' + (cloudGroup ? pt.y + TERRAIN.zmin : getAbsoluteHeightAt(pt.x, pt.z)).toFixed(1);
   }
   if (rectSelectActive && rectStart && pt) {
     updateRectDragPreview(rectStart, { x: pt.x, z: pt.z });
@@ -4868,7 +4875,7 @@ function onCanvasMove(event) {
   if (ghost) {
     if (pt) {
       ghost.visible = true;
-      ghost.position.set(pt.x, standHeightAt(pt.x, pt.z), pt.z);
+      ghost.position.set(pt.x, cloudGroup ? pt.y : standHeightAt(pt.x, pt.z), pt.z);
     } else {
       ghost.visible = false;
     }
@@ -4940,6 +4947,7 @@ function onCanvasClick(event) {
     const obj = findObject(getSelectedId());
     const pt = obj && STRUCTURE_TYPES[obj.type] ? structureOrTerrain(event, obj.params) : raycastTerrain(event);
     if (pt && obj) {
+      if (cloudGroup && !hasNodes(obj)) obj.params.baseY = pt.y; else delete obj.params.baseY;
       moveObject(obj, pt.x, pt.z);
       moveMode = false;
       setStatus(T('msgMoved'));
@@ -4962,6 +4970,7 @@ function onCanvasClick(event) {
     const params = JSON.parse(JSON.stringify(toolParams[activeTool]));
     const pt = STRUCTURE_TYPES[activeTool] ? structureOrTerrain(event, params) : raycastTerrain(event);
     if (!pt) return;
+    if (cloudGroup && !isDrawTool(activeTool)) params.baseY = pt.y; else delete params.baseY;
     const obj = addObject(activeTool, pt.x, pt.z, params);
     setStatus(labelFor(obj.type, obj.params) + ' ' + T('msgPlaced'));
     // Direkt zum Bearbeiten des eben gesetzten Objekts wechseln
@@ -4986,6 +4995,7 @@ function onCanvasClick(event) {
     selectTool(null);
     showMeasure(ground.point, ground.onBuilding);
     if (ground.onBuilding) showBuildingInfo(ground.face);            // Höhenangaben des Gebäudes
+    if (ground.onCloud) showCloudPanel(); else hideCloudPanel();
   } else {
     selectTool(null);
     hideMeasure();
@@ -5075,6 +5085,21 @@ function isTypingTarget(event) {
 }
 
 /* Raster aus den Kacheln, bei gewähltem Bezugssystem dorthin umgerechnet */
+/* ---------- Punktwolke: Anklicken öffnet das Fenster mit der Punktgröße ---------- */
+function showCloudPanel() {
+  if (!cloudGroup) return;
+  hideBuildingInfo();
+  document.getElementById('cloud-size').value = String(cloudPointSize);
+  document.getElementById('cloud-size-val').textContent = cloudPointSize + ' px';
+  document.getElementById('cloud-info').textContent = T('cloudInfo').replace('{n}', (cloudGroup.userData.points / 1e6).toFixed(2));
+  document.getElementById('cloud-panel').style.display = 'block';
+}
+
+function hideCloudPanel() {
+  const panel = document.getElementById('cloud-panel');
+  if (panel) panel.style.display = 'none';
+}
+
 function terrainFromTiles(tiles) {
   const t = gridTiles(tiles, GRID_MAX);
   if (!projectCrs || !t.epsg || t.epsg === projectCrs) return t;
@@ -5098,7 +5123,11 @@ function ringsForTerrain() {
 /* Neues (oder neu umgerechnetes) Gelände einsetzen und alles darauf neu einpassen */
 function applyDemTerrain(t, isDemo, crsWarn) {
     hideMeasure();
+    hideCloudPanel();
+    clearPointCloud();
     buildTerrain(t);
+    // Nur unklassifizierte Punktwolken: statt des Geländes die Punkte zeigen
+    if (lastDemTiles && lastDemTiles.length && lastDemTiles.every(function (x) { return x.cloud; })) buildPointCloud(lastDemTiles);
     refreshIfcAfterTerrain();
     frameTerrain();
     const removed = pruneObjectsOutside();
@@ -5111,7 +5140,7 @@ function applyDemTerrain(t, isDemo, crsWarn) {
 
     setFileStatus('dem', demStatusText(t) + crsWarn, crsWarn ? 'err' : 'ok');
 
-    let msg = 'Gelände ersetzt: ' + Math.round(t.w) + ' × ' + Math.round(t.d) + ' m.';
+    let msg = (cloudGroup ? 'Punktwolke geladen: ' : 'Gelände ersetzt: ') + Math.round(t.w) + ' × ' + Math.round(t.d) + ' m.';
     if (removed) msg += ' ' + removed + ' Objekt(e) außerhalb entfernt.';
     setStatus(msg);
 
@@ -5293,6 +5322,7 @@ function onKeyDown(event) {
     if (ifcView) { resetIfcView(); return; }
     if (ifcSelected) { hideIfcElement(); return; }
     if (buildingPick) { hideBuildingInfo(); hideMeasure(); return; }
+    if (cloudGroup && document.getElementById('cloud-panel').style.display === 'block') { hideCloudPanel(); hideMeasure(); return; }
     if (rectSelectActive) { cancelRectExport(); return; }
     if (isIfcPanelOpen()) { clearExportPreview(); setStatus(''); return; }
     // Erst die Knotenauswahl lösen, die Objektauswahl bleibt bestehen
@@ -5382,6 +5412,11 @@ function initUI() {
   document.getElementById('tut-de').addEventListener('click', function () { setLanguage('de'); });
   document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });
   document.getElementById('ifc-show-all').addEventListener('click', resetIfcView);
+  document.getElementById('cloud-close').addEventListener('click', hideCloudPanel);
+  document.getElementById('cloud-size').addEventListener('input', function () {
+    setCloudPointSize(document.getElementById('cloud-size').value);
+    document.getElementById('cloud-size-val').textContent = cloudPointSize + ' px';
+  });
   document.getElementById('bld-close').addEventListener('click', function () { hideBuildingInfo(); hideMeasure(); });
   document.getElementById('ruler-new').addEventListener('click', newRuler);
   document.getElementById('ruler-mode-line').addEventListener('click', function () { setRulerMode('line'); });
@@ -5612,7 +5647,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // IFC-Export
     startRectExport: startRectExport,
-    showBuildingInfo: showBuildingInfo, hideBuildingInfo: hideBuildingInfo, setRulerMode: setRulerMode, startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
+    showCloudPanel: showCloudPanel, hideCloudPanel: hideCloudPanel, showBuildingInfo: showBuildingInfo, hideBuildingInfo: hideBuildingInfo, setRulerMode: setRulerMode, startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
     markIfcCard: markIfcCard,
     cancelRectExport: cancelRectExport,
     finishRectExport: finishRectExport,

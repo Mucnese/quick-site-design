@@ -7,6 +7,11 @@ Alle nennenswerten Änderungen an Quick-Site-Design, neueste zuerst. Das Format 
 
 Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und Datenschutz**.
 
+## 2026-12-30
+
+### Geändert
+- **Nicht klassifizierte Punktwolken** ergeben kein Geländemodell mehr (bisher tiefster Punkt je Zelle), sondern werden als **Punktwolke in RGB** gezeigt: Punktgröße per Klick einstellbar, Bausteine stehen auf dem angeklickten Punkt, Messen von Punkt zu Bausteinen. Kein Export in diesem Modus.
+
 ## 2026-12-12
 
 ### Neu

@@ -171,6 +171,15 @@ class EdgesGeometry extends Geometry {
   }
 }
 
+class PointsMaterial {
+  constructor(opts) { Object.assign(this, opts || {}); }
+  dispose() {}
+}
+
+class Points extends Object3D {
+  constructor(geometry, material) { super(); assert(geometry && material, 'Points braucht Geometrie und Material'); this.geometry = geometry; this.material = material; this.type = 'Points'; }
+}
+
 class BufferAttribute {
   constructor(array, itemSize) {
     assert(array && typeof array.length === 'number', 'BufferAttribute erwartet ein typisiertes Array');
@@ -339,7 +348,7 @@ class OrbitControls {
 module.exports = {
   Vector2, Vector3, Color, Matrix4,
   Object3D, Group, Mesh, Line, LineLoop, LineSegments, InstancedMesh,
-  BoxGeometry, CylinderGeometry, TorusGeometry, SphereGeometry, PlaneGeometry, BufferGeometry, EdgesGeometry,
+  PointsMaterial, Points, BoxGeometry, CylinderGeometry, TorusGeometry, SphereGeometry, PlaneGeometry, BufferGeometry, EdgesGeometry,
   BufferAttribute,
   MeshLambertMaterial, MeshBasicMaterial, LineBasicMaterial,
   HemisphereLight, DirectionalLight,

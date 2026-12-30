@@ -28,7 +28,7 @@ browser.
 ## What it does
 
 **Geospatial data**
-- GeoTIFF terrain models and **point clouds (LAS, LAZ)**, whose ground points are averaged into a grid; several tiles at once. Pixels from all tiles are
+- GeoTIFF terrain models and **point clouds (LAS, LAZ)**, whose ground points are averaged into a grid (unclassified clouds are shown as coloured points instead); several tiles at once. Pixels from all tiles are
   averaged into a common grid, so differing resolutions and overlaps are not a
   problem.
 - CityGML LOD2 and **CityJSON** (also CityJSONSeq and the feature lists of the 3DBAG API), also as a batch. For CityJSON the

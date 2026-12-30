@@ -2453,16 +2453,19 @@ async function lasPeekEpsg(file) {
 
 /* Alle Punkte der Datei nacheinander: fn(x, y, z, klasse, zurückgehalten) in Koordinaten des Bezugssystems; fn liefert false zum Abbrechen.
    Unkomprimiert direkt aus dem Puffer, LAZ über laz-perf (ein Punkt je Aufruf). */
-async function lasForEachPoint(bytes, h, fn) {
+async function lasForEachPoint(bytes, h, fn, wantRgb) {
   const sx = h.scale[0], sy = h.scale[1], sz = h.scale[2], ox = h.off[0], oy = h.off[1], oz = h.off[2];
   const wide = h.format >= 6;
+  const at = wantRgb ? { 2: 20, 3: 28, 5: 28, 7: 30, 8: 30, 10: 30 }[h.format] : undefined;      // Lage der Farbe im Datensatz
+  const rgb = at !== undefined && at + 6 <= h.recLen ? [0, 0, 0] : null;
+  const color = function (view, p) { if (rgb) { rgb[0] = view.getUint16(p + at, true); rgb[1] = view.getUint16(p + at + 2, true); rgb[2] = view.getUint16(p + at + 4, true); } return rgb; };
   if (!h.compressed) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const n = Math.min(h.count, Math.floor((bytes.length - h.offset) / h.recLen));
     for (let i = 0, p = h.offset; i < n; i++, p += h.recLen) {
       const cls = wide ? bytes[p + 16] : bytes[p + 15] & 31;
       const hold = wide ? (bytes[p + 15] & 4) !== 0 : (bytes[p + 15] & 128) !== 0;
-      if (fn(dv.getInt32(p, true) * sx + ox, dv.getInt32(p + 4, true) * sy + oy, dv.getInt32(p + 8, true) * sz + oz, cls, hold) === false) break;
+      if (fn(dv.getInt32(p, true) * sx + ox, dv.getInt32(p + 4, true) * sy + oy, dv.getInt32(p + 8, true) * sz + oz, cls, hold, color(dv, p)) === false) break;
     }
     return;
   }
@@ -2481,13 +2484,157 @@ async function lasForEachPoint(bytes, h, fn) {
       const heap = lp.HEAPU8, dv = new DataView(heap.buffer, dest, len);
       const f = heap[dest + 15];
       if (fn(dv.getInt32(0, true) * sx + ox, dv.getInt32(4, true) * sy + oy, dv.getInt32(8, true) * sz + oz,
-             wide ? heap[dest + 16] : f & 31, wide ? (f & 4) !== 0 : (f & 128) !== 0) === false) break;
+             wide ? heap[dest + 16] : f & 31, wide ? (f & 4) !== 0 : (f & 128) !== 0, color(dv, 0)) === false) break;
     }
   } finally {
     lz.delete();
     if (dest) lp._free(dest);
     lp._free(ptr);
   }
+}
+
+/* =========================================================
+   Punktwolke (nicht klassifiziert): statt eines Geländemodells werden die Punkte selbst gezeigt, mit ihren Farben.
+   Das Höhenraster (tiefster Punkt je Zelle) bleibt nur für Koordinaten, Straßen, Gruben, Zäune und Flächen erhalten; es wird
+   weder gezeichnet noch exportiert.
+   ========================================================= */
+const CLOUD_MAX_POINTS = 4e6;             // höchstens so viele Punkte je Datei anzeigen (gleichmäßig ausgedünnt)
+const CLOUD_CHUNK = 20;                   // m: Kachelkante, damit das Anklicken nicht alle Punkte prüfen muss
+const CLOUD_PICK_PX = 6;                  // Fangradius um den Mauszeiger in Pixeln
+let cloudGroup = null;
+let cloudPointSize = 2;                   // Pixel
+
+/* Punkte für die Anzeige: Koordinaten relativ zu (x0, y0, z0) des Ausschnitts, Farbe 0..255 oder null */
+async function lasCollectCloud(bytes, h, box, used) {
+  const step = Math.max(1, Math.ceil(used / CLOUD_MAX_POINTS));
+  const max = Math.ceil(used / step) + 1;
+  const xyz = new Float32Array(max * 3), rgb = new Uint16Array(max * 3);
+  let seen = 0, n = 0, top = 0;
+  await lasForEachPoint(bytes, h, function (x, y, z, cls, hold, col) {
+    if (hold || cls === 7 || cls === 18) return;
+    if (x < box.x0 || x > box.x1 || y < box.y0 || y > box.y1) return;
+    if (seen++ % step || n >= max) return;
+    xyz[n * 3] = x - box.x0; xyz[n * 3 + 1] = y - box.y0; xyz[n * 3 + 2] = z - box.z0;
+    if (col) { rgb[n * 3] = col[0]; rgb[n * 3 + 1] = col[1]; rgb[n * 3 + 2] = col[2]; top = Math.max(top, col[0], col[1], col[2]); }
+    n++;
+  }, true);
+  // Manche Dateien legen 8-Bit-Farben in die 16-Bit-Felder; ohne jede Farbe (alles 0) gilt die Höhenfärbung
+  let colors = null;
+  if (top > 0) {
+    colors = new Uint8Array(n * 3);
+    for (let i = 0; i < n * 3; i++) colors[i] = top > 255 ? rgb[i] >> 8 : rgb[i];
+  }
+  return { x0: box.x0, y0: box.y0, z0: box.z0, n: n, xyz: xyz.subarray(0, n * 3), rgb: colors, thinned: step };
+}
+
+/* Farbe nach Höhe (blau unten, grün, gelb, rot oben) für Wolken ohne RGB */
+function cloudHeightColor(t, out, i) {
+  const stops = [[60, 110, 200], [70, 180, 110], [230, 210, 80], [210, 90, 60]];
+  const f = Math.min(0.999, Math.max(0, t)) * (stops.length - 1), k = Math.floor(f), a = f - k;
+  for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(stops[k][c] * (1 - a) + stops[k + 1][c] * a);
+}
+
+function clearPointCloud() {
+  if (!cloudGroup) return;
+  scene.remove(cloudGroup);
+  cloudGroup.children.forEach(function (m) { m.geometry.dispose(); });
+  if (cloudGroup.userData.material) cloudGroup.userData.material.dispose();
+  cloudGroup = null;
+  if (terrainMesh) terrainMesh.visible = true;
+}
+
+/* tiles: Ergebnis von readTiffTiles, alle mit .cloud. Die Lage wird wie beim Gelände ins System des Projekts gebracht. */
+function buildPointCloud(tiles) {
+  clearPointCloud();
+  const t = TERRAIN;
+  const material = new THREE.PointsMaterial({ size: cloudPointSize, vertexColors: true, sizeAttenuation: false });
+  const group = new THREE.Group();
+  group.name = 'pointcloud';
+  group.userData.material = material;
+  let total = 0, low = Infinity, high = -Infinity;
+  tiles.forEach(function (tile) {
+    const c = tile.cloud;
+    for (let i = 0; i < c.n; i++) { const z = c.xyz[i * 3 + 2] + c.z0; low = Math.min(low, z); high = Math.max(high, z); }
+  });
+  tiles.forEach(function (tile) {
+    const c = tile.cloud;
+    const convert = t.epsg && tile.epsg && tile.epsg !== t.epsg ? crsTransformer(tile.epsg, t.epsg) : null;
+    const colors = c.rgb || new Uint8Array(c.n * 3);
+    const cells = new Map();
+    const pos = new Float32Array(c.n * 3);
+    for (let i = 0; i < c.n; i++) {
+      let e = c.xyz[i * 3] + c.x0, n = c.xyz[i * 3 + 1] + c.y0;
+      const z = c.xyz[i * 3 + 2] + c.z0;
+      if (convert) { const q = convert(e, n); e = q.e; n = q.n; }
+      pos[i * 3] = e - t.originE; pos[i * 3 + 1] = z - t.zmin; pos[i * 3 + 2] = t.originN - n;
+      if (!c.rgb) cloudHeightColor((z - low) / Math.max(1e-6, high - low), colors, i);
+      const key = Math.floor(pos[i * 3] / CLOUD_CHUNK) + ',' + Math.floor(pos[i * 3 + 2] / CLOUD_CHUNK);
+      let list = cells.get(key);
+      if (!list) { list = []; cells.set(key, list); }
+      list.push(i);
+    }
+    cells.forEach(function (list) {
+      const p = new Float32Array(list.length * 3), col = new Uint8Array(list.length * 3);
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      list.forEach(function (i, k) {
+        for (let a = 0; a < 3; a++) {
+          const v = pos[i * 3 + a];
+          p[k * 3 + a] = v; col[k * 3 + a] = colors[i * 3 + a];
+          if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v;
+        }
+      });
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+      const mesh = new THREE.Points(geo, material);
+      mesh.userData.center = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+      mesh.userData.radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+      group.add(mesh);
+      total += list.length;
+    });
+  });
+  group.userData.points = total;
+  group.userData.low = low;
+  group.userData.high = high;
+  cloudGroup = group;
+  scene.add(group);
+  if (terrainMesh) terrainMesh.visible = false;
+  if (plinthMesh) plinthMesh.visible = false;
+  return total;
+}
+
+function setCloudPointSize(px) {
+  cloudPointSize = Math.min(12, Math.max(1, Number(px) || 2));
+  if (cloudGroup) cloudGroup.userData.material.size = cloudPointSize;
+}
+
+/* Vorderster Punkt der Wolke nahe am Sehstrahl: o Ursprung, d Richtung (Länge 1), spread = Fangradius je Meter Entfernung */
+function pickCloudRay(o, d, spread) {
+  if (!cloudGroup) return null;
+  let best = Infinity, bx = 0, by = 0, bz = 0;
+  cloudGroup.children.forEach(function (chunk) {
+    const c = chunk.userData.center, r = chunk.userData.radius;
+    const cx = c[0] - o.x, cy = c[1] - o.y, cz = c[2] - o.z;
+    const tc = cx * d.x + cy * d.y + cz * d.z;
+    const reach = r + Math.max(0.05, (tc + r) * spread);
+    if (tc + r < 0 || tc - r > best || cx * cx + cy * cy + cz * cz - tc * tc > reach * reach) return;
+    const p = chunk.geometry.getAttribute('position').array;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = p[i] - o.x, y = p[i + 1] - o.y, z = p[i + 2] - o.z;
+      const t = x * d.x + y * d.y + z * d.z;
+      if (t <= 0 || t >= best) continue;
+      const tol = Math.max(0.03, t * spread);
+      if (x * x + y * y + z * z - t * t <= tol * tol) { best = t; bx = p[i]; by = p[i + 1]; bz = p[i + 2]; }
+    }
+  });
+  return best === Infinity ? null : { point: new THREE.Vector3(bx, by, bz), distance: best };
+}
+
+/* Punkt der Wolke unter dem Mauszeiger (raycaster ist schon gesetzt) */
+function pickCloudPoint() {
+  const height = (renderer && renderer.domElement && renderer.domElement.clientHeight) || window.innerHeight || 800;
+  const spread = CLOUD_PICK_PX * 2 * Math.tan(camera.fov * Math.PI / 360) / height;
+  return pickCloudRay(raycaster.ray.origin, raycaster.ray.direction, spread);
 }
 
 /* Fehlende Zellen aus den gefüllten Nachbarn auffüllen (mehrere Durchgänge, höchstens `passes`); Rest bleibt NoData */
@@ -2588,7 +2735,9 @@ async function readLasTile(arrayBuffer, fileName, epsg, soFarPixels, window) {
   let band = new Float32Array(n);
   for (let i = 0; i < n; i++) band[i] = classified ? (cA[i] ? sA[i] / cA[i] + z0 : XYZ_NODATA) : (low[i] !== Infinity ? low[i] + z0 : XYZ_NODATA);
   band = lasFillGaps(band, W, H, XYZ_NODATA, Math.max(2, Math.min(12, Math.ceil(10 / cell))));
+  const cloud = classified ? null : await lasCollectCloud(bytes, h, { x0: x0, x1: x1, y0: y0, y1: y1, z0: z0 }, nUsed);
   return {
+    cloud: cloud,
     name: fileName, W: W, H: H, band: band, originX: x0, originY: y1, resX: cell, resY: cell,
     nodata: XYZ_NODATA, epsg: crs, srcRes: cell, windowed: windowed,
     pointCloud: { points: h.count, ground: nGround, used: nUsed, cell: cell, classified: classified, keyPoints: useKey, laz: h.compressed }
@@ -6212,6 +6361,7 @@ function objectBaseHeight(obj) {
     const h = structureProbe(obj.x, obj.z);
     if (h !== null && isFinite(h)) return h;
   }
+  if (cloudGroup && obj.params && isFinite(obj.params.baseY)) return obj.params.baseY;   // in der Wolke: auf dem angeklickten Punkt
   return standHeightAt(obj.x, obj.z);
 }
 
@@ -6722,7 +6872,7 @@ function updateIfcFill() {
 
 /* Unter dem Gelände verdeckte der Sockelblock die Sicht auf Gründungen */
 function updatePlinthVisibility() {
-  if (plinthMesh) plinthMesh.visible = camera.position.y >= 0;
+  if (plinthMesh) plinthMesh.visible = !cloudGroup && camera.position.y >= 0;
 }
 
 function updateControls() {
@@ -7088,6 +7238,7 @@ function raycastTerrain(event) {
   if (!terrainMesh) return null;
   pointerToNDC(event);
   raycaster.setFromCamera(pointer, camera);
+  if (cloudGroup) { const p = pickCloudPoint(); return p ? p.point : null; }          // Punktwolke: das Raster ist unsichtbar
   const hit = firstVisibleHit(raycaster.intersectObjects(groundTargets(false), true));
   return hit ? hit.point : null;
 }
@@ -7097,6 +7248,12 @@ function raycastGround(event) {
   if (!terrainMesh) return null;
   pointerToNDC(event);
   raycaster.setFromCamera(pointer, camera);
+  if (cloudGroup) {                                           // nächster Treffer aus Wolke und (falls geladen) Gebäuden
+    const p = pickCloudPoint();
+    const b = buildingsMesh ? raycaster.intersectObject(buildingsMesh, true)[0] : null;
+    if (b && (!p || b.distance < p.distance)) return { point: b.point, onBuilding: true, face: b.faceIndex };
+    return p ? { point: p.point, onBuilding: false, onCloud: true } : null;
+  }
   const hit = firstVisibleHit(raycaster.intersectObjects(groundTargets(true), true));
   if (!hit) return null;
   return {
@@ -7104,6 +7261,20 @@ function raycastGround(event) {
     onBuilding: buildingsMesh ? hit.object === buildingsMesh : false,
     face: hit.faceIndex                                        // welches Dreieck: daraus das angeklickte Gebäude
   };
+}
+
+/* Punkt zum Messen: Wolke, Gelände, Gebäude, Bausteine oder Bauwerk, was am nächsten liegt */
+function raycastMeasure(event) {
+  const ground = raycastGround(event);
+  const roots = objects.map(function (o) { return o.group; });
+  if (ifcModel) roots.push(ifcModel.group);
+  if (!roots.length) return ground;
+  pointerToNDC(event);
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(roots, true).find(function (h) { return h.object.isMesh !== false && !h.object.isLine; });
+  if (!hit) return ground;
+  const d = ground ? camera.position.distanceTo(ground.point) : Infinity;
+  return camera.position.distanceTo(hit.point) < d ? { point: hit.point, onBuilding: false } : ground;
 }
 
 function raycastObjects(event) {
@@ -7125,13 +7296,13 @@ function raycastPivot(event) {
   pointerToNDC(event);
   raycaster.setFromCamera(pointer, camera);
   const roots = objects.map(function (o) { return o.group; });
-  if (terrainMesh) roots.push(terrainMesh);
+  if (terrainMesh && !cloudGroup) roots.push(terrainMesh);
   if (buildingsMesh) roots.push(buildingsMesh);
   if (ifcModel) roots.push(ifcModel.group);
-  if (!roots.length) return null;
-  const hit = firstVisibleHit(raycaster.intersectObjects(roots, true));
-  if (!hit) return null;
-  const p = hit.point;
+  const hit = roots.length ? firstVisibleHit(raycaster.intersectObjects(roots, true)) : null;
+  const point = cloudGroup ? pickCloudPoint() : null;
+  if (!hit && !point) return null;
+  const p = point && (!hit || point.distance < hit.distance) ? point.point : hit.point;
   return { x: p.x, y: p.y, z: p.z };
 }
 
@@ -9345,6 +9516,7 @@ if (typeof module !== 'undefined' && module.exports) {
     buildTerrain: buildTerrain,
     terrainFromEmbedded: terrainFromEmbedded,
     getHeightAt: getHeightAt,
+    lasCollectCloud: lasCollectCloud, buildPointCloud: buildPointCloud, clearPointCloud: clearPointCloud, pickCloudRay: pickCloudRay, setCloudPointSize: setCloudPointSize,
     ROOF_TYPES: ROOF_TYPES, buildingHeights: buildingHeights, heightAttributes: heightAttributes, rulerStats: rulerStats, rulerAreaStats: rulerAreaStats,
     segmentLabels: segmentLabels,
     getRoadPreviewLabels: function () { return roadPreviewLabels; },

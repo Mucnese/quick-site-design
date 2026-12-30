@@ -1787,6 +1787,67 @@ await test('Gebäude anklicken: kleines Fenster mit Höhenangaben aus der Datei 
   assert.strictEqual(s.showBuildingInfo(99999), false);
 });
 
+/* Kleine LAS-1.2-Datei, Punktformat 2 (mit RGB), ohne Klassifizierung: ebene Fläche 40 x 40 m in Höhe 500 und ein
+   roter Würfel-Deckel in 506 m bei (692020, 5336020) */
+function rgbLas() {
+  const pts = [];
+  for (let x = 0; x <= 40; x++) for (let y = 0; y <= 40; y++) {
+    const roof = x >= 18 && x <= 22 && y >= 18 && y <= 22;
+    pts.push([692000 + x, 5336000 + y, roof ? 506 : 500, roof ? [65535, 0, 0] : [0, 40000, 0]]);
+  }
+  const buf = new ArrayBuffer(227 + pts.length * 26), v = new DataView(buf), u = new Uint8Array(buf);
+  u.set([76, 65, 83, 70]); u[24] = 1; u[25] = 2;
+  v.setUint16(94, 227, true); v.setUint32(96, 227, true); u[104] = 2; v.setUint16(105, 26, true); v.setUint32(107, pts.length, true);
+  [0.01, 0.01, 0.01, 692000, 5336000, 0, 692040, 692000, 5336040, 5336000, 506, 500].forEach(function (d, k) { v.setFloat64(131 + k * 8, d, true); });
+  pts.forEach(function (q, i) {
+    const o = 227 + i * 26;
+    v.setInt32(o, Math.round((q[0] - 692000) * 100), true); v.setInt32(o + 4, Math.round((q[1] - 5336000) * 100), true); v.setInt32(o + 8, q[2] * 100, true);
+    u[o + 15] = 1;                                           // Klasse 1: nicht zugeordnet
+    v.setUint16(o + 20, q[3][0], true); v.setUint16(o + 22, q[3][1], true); v.setUint16(o + 24, q[3][2], true);
+  });
+  return buf;
+}
+
+await test('Unklassifizierte Punktwolke: Punkte mit Farbe statt Gelände, Punktgröße, Setzen und Messen am Punkt, kein Export', async function () {
+  const s = newScope();
+  s.initUI();
+  const g = function (id) { return s.document.getElementById(id); };
+  const run = function (code) { return vm.runInContext(code, s); };
+  g('xyz-crs').value = '25832';
+  const data = rgbLas();
+  const file = { name: 'wolke.las', size: data.byteLength, arrayBuffer: async function () { return data; }, slice: function (a, b) { return { arrayBuffer: async function () { return data.slice(a, b); } }; } };
+  await s.handleDemFiles([file]);
+  assert.ok(run('!!cloudGroup'), g('dem-status').textContent);
+  assert.strictEqual(run('cloudGroup.userData.points'), 41 * 41);
+  assert.strictEqual(run('terrainMesh.visible'), false, 'kein Geländemodell sichtbar');
+  assert.ok(g('dem-status').textContent.indexOf('kein Geländemodell') >= 0, g('dem-status').textContent);
+  const colors = run('Array.from(new Set([].concat.apply([], cloudGroup.children.map(function (m) { const c = m.geometry.getAttribute("color").array, o = []; for (let i = 0; i < c.length; i += 3) o.push(c[i] + "," + c[i + 1]); return o; }))))');
+  assert.deepStrictEqual(colors.sort(), ['0,156', '255,0'], 'Farben aus der Datei (16 auf 8 Bit)');
+  // Treffer: senkrecht von oben auf den Deckel und daneben auf die Fläche
+  const hit = function (e, n) { return run('(function () { const t = TERRAIN; return pickCloudRay({ x: ' + e + ' - t.originE, y: 100, z: t.originN - ' + n + ' }, { x: 0, y: -1, z: 0 }, 0.001); })()'); };
+  const roof = hit(692020, 5336020), ground = hit(692005, 5336005);
+  assert.ok(Math.abs(roof.point.y + run('TERRAIN.zmin') - 506) < 0.01 && Math.abs(ground.point.y + run('TERRAIN.zmin') - 500) < 0.01);
+  assert.strictEqual(hit(692200, 5336200), null);
+  // Baustein steht auf dem angeklickten Punkt
+  const crane = s.addObject('mobile', roof.point.x, roof.point.z, Object.assign(s.defaultMobileParams(), { baseY: roof.point.y }));
+  assert.strictEqual(crane.group.position.y, roof.point.y);
+  // Punktgröße
+  s.showCloudPanel();
+  assert.strictEqual(g('cloud-panel').style.display, 'block');
+  g('cloud-size').value = '7';
+  g('cloud-size').fire('input');
+  assert.strictEqual(run('cloudGroup.userData.material.size'), 7);
+  assert.strictEqual(g('cloud-size-val').textContent, '7 px');
+  s.hideCloudPanel();
+  s.startRectExport();
+  assert.ok(g('status').textContent.indexOf('kein Geländemodell') >= 0, 'kein Export');
+  // eine klassifizierte Wolke ergibt wieder ein Gelände
+  const c = lasBytes('cloud_f1.las');
+  await s.handleDemFiles([{ name: 'c.las', size: c.byteLength, arrayBuffer: async function () { return c; }, slice: function (a, b) { return { arrayBuffer: async function () { return c.slice(a, b); } }; } }]);
+  assert.strictEqual(run('cloudGroup'), null);
+  assert.strictEqual(run('terrainMesh.visible !== false'), true);
+});
+
 await test('Hinweis zum Start: ersetzt weder AutoCAD noch Revit, im Startfenster, beide Sprachen', async function () {
   const html = require('fs').readFileSync(require('path').join(__dirname, '../src/shell_head.html'), 'utf8');
   const tutorial = html.slice(html.indexOf('<div id="tutorial-wrap"'), html.indexOf('<div id="col-left">'));

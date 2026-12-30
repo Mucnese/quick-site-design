@@ -681,6 +681,9 @@
   #ifc-panel .kv { flex-direction: column; align-items: flex-start; gap: 1px; }
   #bld-panel { position: fixed; top: 12px; right: 12px; z-index: 26; width: 270px; max-height: calc(100vh - 150px); overflow-y: auto; }   /* fest rechts oben, damit es das angeklickte Haus nicht verdeckt */
   #bld-body { padding: 4px 11px 10px; font-size: 0.86em; }
+  #cloud-panel { position: fixed; top: 12px; right: 12px; z-index: 26; width: 230px; }
+  #cloud-panel .body { padding: 6px 11px 10px; font-size: 0.86em; }
+  #cloud-size { width: 100%; }
   #bld-body .kv { padding: 2px 0; gap: 8px; }
   #bld-body .v { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: text; }
   .bld-note { color: var(--text-dim2); margin-top: 8px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -825,7 +828,7 @@
   <div id="overview" class="panel">
     <div class="sec"><span data-i18n="overview">Übersicht</span><span class="act" id="reset-view" data-i18n="reset">Zurücksetzen</span></div>
     <div id="tile-label">–</div>
-    <div id="tile-sub"><span id="tile-size">–</span> · <span id="tile-grid">–</span> Raster</div>
+    <div id="tile-sub"><span id="tile-size">–</span><span id="tile-grid-wrap"> · <span id="tile-grid">–</span> Raster</span></div>
     <div class="kv"><span class="k" data-i18n="heightRange">Höhenbereich</span><span class="v" id="stat-relief">–</span></div>
     <div class="kv"><span class="k" data-i18n="objects">Objekte</span><span class="v" id="stat-objects">0</span></div>
     <div id="warning"></div>
@@ -1021,6 +1024,15 @@
 <div id="bld-panel" class="panel" style="display:none" role="dialog" aria-labelledby="bld-title">
   <div class="sec"><span id="bld-title" data-i18n="bldTitle">Gebäude</span><span class="act" id="bld-close" data-i18n="close">Schließen</span></div>
   <div class="body" id="bld-body"></div>
+</div>
+
+<div id="cloud-panel" class="panel" style="display:none" role="dialog" aria-labelledby="cloud-title">
+  <div class="sec"><span id="cloud-title" data-i18n="cloudTitle">Punktwolke</span><span class="act" id="cloud-close" data-i18n="close">Schließen</span></div>
+  <div class="body">
+    <div class="kv"><span class="k" data-i18n="cloudSize">Punktgröße</span><span class="v" id="cloud-size-val">2 px</span></div>
+    <input type="range" id="cloud-size" min="1" max="12" step="1" value="2">
+    <div class="bld-note" id="cloud-info"></div>
+  </div>
 </div>
 
 <div id="ruler-panel">

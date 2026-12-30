@@ -91,6 +91,8 @@ damit `handleDemFiles` vorher weiß, ob die Wahl des Bezugssystems fehlt), `lasF
 brauchen den Pin (`currentSiteWindow`). Fehler sind Schlüssel (`lasBad` ...), `lasErrText` übersetzt. Testdateien `test/fixtures/cloud_*.la[sz]` (laspy, synthetische Fläche); in den UI-Tests liegt `createLazPerf`
 mit eingebettetem wasm im Sandkasten. Ungeprüft: echte Daten des ČÚZK (S-JTSK, Klassen) - kein Zugang.
 
+**Punktwolke ohne Klassifizierung.** Haben alle DGM-Kacheln `cloud` (nur nicht klassifizierte LAS/LAZ), zeigt `applyDemTerrain` die Punkte (`buildPointCloud`, Kacheln `CLOUD_CHUNK`, höchstens `CLOUD_MAX_POINTS` je Datei) und blendet Geländenetz und Sockel aus. `TERRAIN` bleibt als unsichtbares Raster der tiefsten Punkte (Ursprung, Straßen, Gruben, Zäune, Flächen). Alle Raycasts gehen dann auf die Punkte (`pickCloudPoint`, nie auf das unsichtbare Netz), Punktbausteine tragen `params.baseY`, Export ist gesperrt, Messen (`raycastMeasure`) trifft auch Bausteine. Entscheidung des Autors: kein DGM aus unklassifizierten Wolken, kein Bodenfilter.
+
 **XYZ-Dateien.** `readXyzTile` (über `readTiffTiles(items, epsg)`, Endungen `.xyz/.txt/.csv`)
 macht aus Textzeilen (Rechts Hoch Höhe, Punkt als Dezimalzeichen) dieselbe Kachel wie `readTiffTile`:
 Rasterweite = häufigster Koordinatenabstand, Punkte gelten als Zellmitten, Lücken sind NoData

@@ -6,6 +6,11 @@ because there are no fixed version numbers. German version: [CHANGELOG.md](CHANG
 
 Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy**.
 
+## 2026-12-30
+
+### Changed
+- **Unclassified point clouds** no longer produce a terrain model (previously the lowest point per cell) but are shown as an **RGB point cloud**: point size adjustable by clicking, blocks stand on the clicked point, measuring from a point to blocks. No export in this mode.
+
 ## 2026-12-12
 
 ### Added
