@@ -2637,6 +2637,71 @@ function pickCloudPoint() {
   return pickCloudRay(raycaster.ray.origin, raycaster.ray.direction, spread);
 }
 
+/* ---------- Punktwolke von Hand ausrichten ----------
+   Lage im Bezugssystem der Datei: p' = R(rot)·(p − c) + c + (de, dn), z' = z + dz. c ist die Mitte der Wolke wie gelesen,
+   rot in Grad gegen den Uhrzeigersinn (von oben, Norden oben), ohne Maßstab. Punkte und Höhenraster werden daraus neu
+   gebildet; alles Weitere (Gelände, Gebäude, Bauwerk) läuft wie beim Laden. */
+function cloudCentre(tiles) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  tiles.forEach(function (t) {
+    x0 = Math.min(x0, t.originX); x1 = Math.max(x1, t.originX + t.W * t.resX);
+    y1 = Math.max(y1, t.originY); y0 = Math.min(y0, t.originY - t.H * t.resY);
+  });
+  return { e: (x0 + x1) / 2, n: (y0 + y1) / 2 };
+}
+
+function alignPoint(a, c, p) {
+  const r = a.rot * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r), e = p.e - c.e, n = p.n - c.n;
+  return { e: c.e + a.de + cos * e - sin * n, n: c.n + a.dn + sin * e + cos * n, z: p.z + a.dz };
+}
+
+function unalignPoint(a, c, p) {
+  const r = a.rot * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r), e = p.e - c.e - a.de, n = p.n - c.n - a.dn;
+  return { e: c.e + cos * e + sin * n, n: c.n - sin * e + cos * n, z: p.z - a.dz };
+}
+
+/* Zwei Passpunktpaare: Quellen sA, sB (wie gelesen), Ziele tA, tB. Liefert { align, dSource, dTarget } oder null bei zu nahen Punkten */
+function alignFromPairs(sA, tA, sB, tB, c) {
+  const dSource = Math.hypot(sB.e - sA.e, sB.n - sA.n), dTarget = Math.hypot(tB.e - tA.e, tB.n - tA.n);
+  if (dSource < 1 || dTarget < 1) return null;
+  let rot = (Math.atan2(tB.n - tA.n, tB.e - tA.e) - Math.atan2(sB.n - sA.n, sB.e - sA.e)) * 180 / Math.PI;
+  rot = ((rot + 540) % 360) - 180;
+  const turned = alignPoint({ de: 0, dn: 0, dz: 0, rot: rot }, c, sA);
+  return { align: { de: tA.e - turned.e, dn: tA.n - turned.n, dz: ((tA.z - sA.z) + (tB.z - sB.z)) / 2, rot: rot }, dSource: dSource, dTarget: dTarget };
+}
+
+function alignCloudTiles(tiles, a) {
+  if (!a || (!a.de && !a.dn && !a.dz && !a.rot)) return tiles;
+  const c = cloudCentre(tiles);
+  return tiles.map(function (t) {
+    const cl = t.cloud, n = cl.n, moved = new Float64Array(n * 3);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity;
+    for (let i = 0; i < n; i++) {
+      const q = alignPoint(a, c, { e: cl.xyz[i * 3] + cl.x0, n: cl.xyz[i * 3 + 1] + cl.y0, z: cl.xyz[i * 3 + 2] + cl.z0 });
+      moved[i * 3] = q.e; moved[i * 3 + 1] = q.n; moved[i * 3 + 2] = q.z;
+      x0 = Math.min(x0, q.e); x1 = Math.max(x1, q.e); y0 = Math.min(y0, q.n); y1 = Math.max(y1, q.n); z0 = Math.min(z0, q.z);
+    }
+    let cell = t.resX, W, H;
+    for (;;) {
+      W = Math.max(1, Math.ceil((x1 - x0) / cell)); H = Math.max(1, Math.ceil((y1 - y0) / cell));
+      if (W * H <= LAS_MAX_CELLS) break;
+      cell *= 2;
+    }
+    const xyz = new Float32Array(n * 3);
+    let band = new Float32Array(W * H).fill(Infinity);
+    for (let i = 0; i < n; i++) {
+      const e = moved[i * 3], north = moved[i * 3 + 1], z = moved[i * 3 + 2];
+      xyz[i * 3] = e - x0; xyz[i * 3 + 1] = north - y0; xyz[i * 3 + 2] = z - z0;
+      const k = Math.min(H - 1, Math.floor((y1 - north) / cell)) * W + Math.min(W - 1, Math.floor((e - x0) / cell));
+      if (z < band[k]) band[k] = z;
+    }
+    for (let k = 0; k < band.length; k++) if (band[k] === Infinity) band[k] = XYZ_NODATA;
+    band = lasFillGaps(band, W, H, XYZ_NODATA, Math.max(2, Math.min(12, Math.ceil(10 / cell))));
+    return Object.assign({}, t, { W: W, H: H, band: band, originX: x0, originY: y1, resX: cell, resY: cell, srcRes: cell,
+      cloud: { x0: x0, y0: y0, z0: z0, n: n, xyz: xyz, rgb: cl.rgb, thinned: cl.thinned } });
+  });
+}
+
 /* Fehlende Zellen aus den gefüllten Nachbarn auffüllen (mehrere Durchgänge, höchstens `passes`); Rest bleibt NoData */
 function lasFillGaps(band, W, H, nodata, passes) {
   let cur = band;
@@ -9516,6 +9581,7 @@ if (typeof module !== 'undefined' && module.exports) {
     buildTerrain: buildTerrain,
     terrainFromEmbedded: terrainFromEmbedded,
     getHeightAt: getHeightAt,
+    cloudCentre: cloudCentre, alignPoint: alignPoint, unalignPoint: unalignPoint, alignFromPairs: alignFromPairs, alignCloudTiles: alignCloudTiles,
     lasCollectCloud: lasCollectCloud, buildPointCloud: buildPointCloud, clearPointCloud: clearPointCloud, pickCloudRay: pickCloudRay, setCloudPointSize: setCloudPointSize,
     ROOF_TYPES: ROOF_TYPES, buildingHeights: buildingHeights, heightAttributes: heightAttributes, rulerStats: rulerStats, rulerAreaStats: rulerAreaStats,
     segmentLabels: segmentLabels,

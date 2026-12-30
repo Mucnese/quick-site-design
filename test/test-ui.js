@@ -1848,6 +1848,51 @@ await test('Unklassifizierte Punktwolke: Punkte mit Farbe statt Gelände, Punktg
   assert.strictEqual(run('terrainMesh.visible !== false'), true);
 });
 
+await test('Punktwolke von Hand ausrichten: Felder, zwei Passpunkte mit eingetippten Zielen, Zurücksetzen, Rückfrage bei Bausteinen', async function () {
+  const s = newScope();
+  s.initUI();
+  const g = function (id) { return s.document.getElementById(id); };
+  const run = function (code) { return vm.runInContext(code, s); };
+  s.yieldToPaint = async function () {};
+  g('xyz-crs').value = '25832';
+  const data = rgbLas();
+  await s.handleDemFiles([{ name: 'wolke.las', size: data.byteLength, arrayBuffer: async function () { return data; }, slice: function (a, b) { return { arrayBuffer: async function () { return data.slice(a, b); } }; } }]);
+  assert.strictEqual(g('cloud-open').style.display, '');
+  const origin = function () { return run('[TERRAIN.originE, TERRAIN.originN, cloudGroup.userData.low]'); };
+  const before = origin();
+  s.showCloudPanel();
+  assert.strictEqual(g('cloud-x').value, '0');
+  g('cloud-x').value = '1000'; g('cloud-y').value = '-500'; g('cloud-z').value = '10'; g('cloud-rot').value = '0';
+  await s.applyCloudFields();
+  const after = origin();
+  assert.ok(Math.abs(after[0] - before[0] - 1000) < 0.6 && Math.abs(after[1] - before[1] + 500) < 0.6 && Math.abs(after[2] - before[2] - 10) < 0.01, JSON.stringify([before, after]));
+  assert.strictEqual(g('cloud-x').value, '1000');
+  // Zwei Passpunkte: Quellen wie gelesen, Ziele eingetippt (Drehung 90 Grad)
+  s.startCloudPick();
+  assert.ok(g('cloud-hint').textContent.indexOf('Punkt A') >= 0);
+  s.addCloudPick({ e: 692000, n: 5336000, z: 500 });
+  assert.strictEqual(g('cloud-target').style.display, 'block');
+  g('cloud-te').value = '700000'; g('cloud-tn').value = '5400000'; g('cloud-th').value = '300';
+  s.cloudTargetTyped();
+  s.addCloudPick({ e: 692040, n: 5336000, z: 500 });
+  g('cloud-te').value = '700000'; g('cloud-tn').value = '5400040'; g('cloud-th').value = '300';
+  await s.cloudTargetTyped();
+  const al = run('cloudAlign');
+  assert.ok(Math.abs(al.rot - 90) < 1e-6 && Math.abs(al.dz + 200) < 1e-6, JSON.stringify(al));
+  assert.ok(Math.abs(run('TERRAIN.originE') - 699980) < 1 && Math.abs(run('TERRAIN.originN') - 5400020) < 1, String(origin()));
+  assert.strictEqual(run('cloudGroup.userData.points'), 41 * 41, 'alle Punkte bleiben');
+  // mit Bausteinen erst die Rückfrage
+  s.addObject('container', 0, 0, s.defaultContainerParams());
+  g('cloud-x').value = '0';
+  s.applyCloudFields();
+  assert.strictEqual(g('confirm-wrap').style.display !== 'none', true);
+  assert.strictEqual(s.__bridge.objects.length, 1, 'noch nichts entfernt');
+  run('closeConfirm()');
+  s.__bridge.objects.length && s.removeObject(s.__bridge.objects[0].id);
+  await s.setCloudAlign(null);
+  assert.ok(Math.abs(origin()[0] - before[0]) < 0.01, 'zurückgesetzt');
+});
+
 await test('Hinweis zum Start: ersetzt weder AutoCAD noch Revit, im Startfenster, beide Sprachen', async function () {
   const html = require('fs').readFileSync(require('path').join(__dirname, '../src/shell_head.html'), 'utf8');
   const tutorial = html.slice(html.indexOf('<div id="tutorial-wrap"'), html.indexOf('<div id="col-left">'));

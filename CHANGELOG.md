@@ -12,6 +12,9 @@ Kategorien: **Neu**, **Geändert**, **Behoben**, **Entfernt**, **Rechtliches und
 ### Geändert
 - **Nicht klassifizierte Punktwolken** ergeben kein Geländemodell mehr (bisher tiefster Punkt je Zelle), sondern werden als **Punktwolke in RGB** gezeigt: Punktgröße per Klick einstellbar, Bausteine stehen auf dem angeklickten Punkt, Messen von Punkt zu Bausteinen. Kein Export in diesem Modus.
 
+### Neu
+- **Punktwolke von Hand ausrichten:** verschieben (X, Y, Z), drehen (um Z) oder über zwei Passpunkte, deren Ziele angeklickt oder als Koordinaten eingetippt werden.
+
 ## 2026-12-12
 
 ### Neu

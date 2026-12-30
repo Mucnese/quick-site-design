@@ -90,6 +90,10 @@ locked.
 - **Placing and measuring:** containers, cranes and the concrete pump stand at the height of the clicked point. **Measure** goes from point to point, to blocks, buildings and the structure.
 - **Road, excavation, fence, area** and the area “on the terrain” when measuring follow an invisible grid of the lowest point per cell. On roofs and in dense vegetation that grid is too high, so quantities are not reliable there.
 - At most 4 million points per file are shown; larger clouds are thinned evenly.
+- **Position:** the points lie where their coordinates in the file put them (CRS from the file or your choice). Heights are not converted, units are read as metres.
+- **Align by hand** (for example for local coordinates of a scanner or drone): in the **Point cloud** window or with **Align point cloud** in the **Data** panel. **X** (east), **Y** (north), **Z** (height) shift in metres, **About Z** rotates around the centre of the cloud (counterclockwise); **Apply** applies all four, **Reset** restores the position of the file.
+- **2 control points:** click point A on the cloud, then its **target**: click a building or the structure, or type easting, northing and height in the project CRS. Then point B in the same way, as far away as possible. Shift, rotation and height (mean of both points) follow; the scale is not changed. If the distances A–B differ by more than 0.1 m, a message says so.
+- If blocks are already placed, the application asks and removes them when aligning.
 
 ESRI ASCII grids (`.asc`) and decimal commas in XYZ files are not read. Convert them to GeoTIFF
 first, for example with GDAL.

@@ -92,6 +92,7 @@ brauchen den Pin (`currentSiteWindow`). Fehler sind Schlüssel (`lasBad` ...), `
 mit eingebettetem wasm im Sandkasten. Ungeprüft: echte Daten des ČÚZK (S-JTSK, Klassen) - kein Zugang.
 
 **Punktwolke ohne Klassifizierung.** Haben alle DGM-Kacheln `cloud` (nur nicht klassifizierte LAS/LAZ), zeigt `applyDemTerrain` die Punkte (`buildPointCloud`, Kacheln `CLOUD_CHUNK`, höchstens `CLOUD_MAX_POINTS` je Datei) und blendet Geländenetz und Sockel aus. `TERRAIN` bleibt als unsichtbares Raster der tiefsten Punkte (Ursprung, Straßen, Gruben, Zäune, Flächen). Alle Raycasts gehen dann auf die Punkte (`pickCloudPoint`, nie auf das unsichtbare Netz), Punktbausteine tragen `params.baseY`, Export ist gesperrt, Messen (`raycastMeasure`) trifft auch Bausteine. Entscheidung des Autors: kein DGM aus unklassifizierten Wolken, kein Bodenfilter.
+Ausrichten von Hand: `cloudAlign` ({de, dn, dz, rot} im System der Datei, um `cloudCentre` der gelesenen Kacheln); `terrainFromTiles` bildet daraus mit `alignCloudTiles` Punkte und Raster neu (`shownTiles`), Gelände, Gebäude und IFC folgen wie beim Laden, Bausteine werden nach Rückfrage entfernt. Zwei Passpunkte: `alignFromPairs`, Ziele geklickt (Gebäude, IFC) oder getippt (`toSource`). Neue Dateien setzen die Ausrichtung zurück.
 
 **XYZ-Dateien.** `readXyzTile` (über `readTiffTiles(items, epsg)`, Endungen `.xyz/.txt/.csv`)
 macht aus Textzeilen (Rechts Hoch Höhe, Punkt als Dezimalzeichen) dieselbe Kachel wie `readTiffTile`:

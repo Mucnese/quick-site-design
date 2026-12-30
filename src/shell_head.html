@@ -684,6 +684,12 @@
   #cloud-panel { position: fixed; top: 12px; right: 12px; z-index: 26; width: 230px; }
   #cloud-panel .body { padding: 6px 11px 10px; font-size: 0.86em; }
   #cloud-size { width: 100%; }
+  #cloud-panel { max-height: calc(100vh - 150px); overflow-y: auto; }
+  #cloud-panel .kv { padding: 2px 0; gap: 8px; }
+  #cloud-panel input[type=number] { width: 104px; text-align: right; background: var(--field); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 1em; padding: 2px 5px; }
+  .cloud-sub { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--border); color: var(--accent); }
+  .cloud-btns { display: flex; gap: 6px; }
+  #cloud-panel .btn-block { margin-top: 7px; padding: 5px 6px; }
   #bld-body .kv { padding: 2px 0; gap: 8px; }
   #bld-body .v { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: text; }
   .bld-note { color: var(--text-dim2); margin-top: 8px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -848,6 +854,7 @@
         <div class="file-head"><span role="button" tabindex="0" aria-expanded="true" data-i18n="terrainFile">Gelände · GeoTIFF</span><span class="act" id="dem-clear" data-i18n="remove">Entfernen</span><span class="hintx" data-i18n="multiOk">mehrere möglich</span></div>
         <input type="file" id="dem-input" multiple accept=".tif,.tiff,.xyz,.txt,.csv,.las,.laz,image/tiff">
         <div class="file-status" id="dem-status">Keine Datei</div>
+        <button class="btn-block" id="cloud-open" style="display:none" data-i18n="cloudOpen">Punktwolke ausrichten</button>
         <div id="xyz-crs-row" style="display:none">
           <div class="xyz-label" data-i18n="xyzCrs">Bezugssystem für XYZ-Dateien</div>
           <select id="xyz-crs"></select>
@@ -1032,6 +1039,20 @@
     <div class="kv"><span class="k" data-i18n="cloudSize">Punktgröße</span><span class="v" id="cloud-size-val">2 px</span></div>
     <input type="range" id="cloud-size" min="1" max="12" step="1" value="2">
     <div class="bld-note" id="cloud-info"></div>
+    <div class="cloud-sub" data-i18n="cloudAlign">Ausrichten</div>
+    <div class="kv"><span class="k" data-i18n="cloudX">X Ost (m)</span><input type="number" id="cloud-x" step="0.1"></div>
+    <div class="kv"><span class="k" data-i18n="cloudY">Y Nord (m)</span><input type="number" id="cloud-y" step="0.1"></div>
+    <div class="kv"><span class="k" data-i18n="cloudZ">Z Höhe (m)</span><input type="number" id="cloud-z" step="0.1"></div>
+    <div class="kv"><span class="k" data-i18n="cloudRot">Um Z (°)</span><input type="number" id="cloud-rot" step="0.1"></div>
+    <div class="cloud-btns"><button class="btn-block accent" id="cloud-apply" data-i18n="cloudApply">Übernehmen</button><button class="btn-block" id="cloud-reset" data-i18n="cloudReset">Zurücksetzen</button></div>
+    <button class="btn-block" id="cloud-pairs" data-i18n="cloudPairs">2 Passpunkte</button>
+    <div class="bld-note" id="cloud-hint"></div>
+    <div id="cloud-target" style="display:none">
+      <div class="kv"><span class="k" data-i18n="cloudEast">Rechtswert</span><input type="number" id="cloud-te" step="0.01"></div>
+      <div class="kv"><span class="k" data-i18n="cloudNorth">Hochwert</span><input type="number" id="cloud-tn" step="0.01"></div>
+      <div class="kv"><span class="k" data-i18n="cloudHeight">Höhe</span><input type="number" id="cloud-th" step="0.01"></div>
+      <button class="btn-block" id="cloud-target-ok" data-i18n="cloudTargetOk">Ziel übernehmen</button>
+    </div>
   </div>
 </div>
 

@@ -11,6 +11,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Legal and privacy*
 ### Changed
 - **Unclassified point clouds** no longer produce a terrain model (previously the lowest point per cell) but are shown as an **RGB point cloud**: point size adjustable by clicking, blocks stand on the clicked point, measuring from a point to blocks. No export in this mode.
 
+### Added
+- **Align a point cloud by hand:** shift (X, Y, Z), rotate (about Z) or use two control points whose targets are clicked or typed as coordinates.
+
 ## 2026-12-12
 
 ### Added

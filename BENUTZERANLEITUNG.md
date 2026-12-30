@@ -94,6 +94,10 @@ gesperrt.
 - **Setzen und Messen:** Container, Krane und Betonpumpe stehen in der Höhe des angeklickten Punkts. **Messen** geht von Punkt zu Punkt, zu Bausteinen, Gebäuden und zum Bauwerk.
 - **Straße, Baugrube, Bauzaun, Fläche** und die Fläche „am Gelände“ beim Messen folgen einem unsichtbaren Raster aus den tiefsten Punkten je Zelle. Auf Dächern und in dichtem Bewuchs liegt dieses Raster zu hoch, Mengen sind dann nicht belastbar.
 - Angezeigt werden höchstens 4 Mio. Punkte je Datei, größere Wolken werden gleichmäßig ausgedünnt.
+- **Lage:** Die Punkte liegen dort, wo ihre Koordinaten in der Datei sie hinlegen (Bezugssystem aus der Datei oder deine Wahl). Höhen werden nicht umgerechnet, Einheiten als Meter gelesen.
+- **Von Hand ausrichten** (etwa bei lokalen Koordinaten eines Scanners oder einer Drohne): im Fenster **Punktwolke** oder über **Punktwolke ausrichten** im Fenster **Daten**. **X** (Ost), **Y** (Nord), **Z** (Höhe) verschieben in Metern, **Um Z** dreht um die Mitte der Wolke (gegen den Uhrzeigersinn); **Übernehmen** wendet alle vier an, **Zurücksetzen** stellt die Lage der Datei wieder her.
+- **2 Passpunkte:** Punkt A auf der Wolke anklicken, dann sein **Ziel**: auf Gebäude oder Bauwerk klicken oder Rechtswert, Hochwert und Höhe im Bezugssystem des Projekts eintippen. Danach ebenso Punkt B, möglichst weit entfernt. Daraus ergeben sich Verschiebung, Drehung und die Höhe (Mittel beider Punkte); ein Maßstab wird nicht geändert. Weichen die Abstände A–B um mehr als 0,1 m ab, sagt es eine Meldung.
+- Liegen schon Bausteine da, fragt die Anwendung nach und entfernt sie beim Ausrichten.
 
 Nicht gelesen werden ESRI-ASCII-Raster (`.asc`) und Dezimalkommas in XYZ-Dateien. Wandle sie
 vorher in GeoTIFF um, zum Beispiel mit GDAL.

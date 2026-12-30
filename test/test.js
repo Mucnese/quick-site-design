@@ -643,6 +643,20 @@ test('Flächenmessung: waagerechte Fläche und Umfang des Polygons, Fläche am G
   assert.strictEqual(app.rulerAreaStats(l).area, 65, 'konkav');
 });
 
+test('Punktwolke ausrichten: verschieben und drehen um die Mitte, zurückrechnen, aus zwei Passpunktpaaren', function () {
+  const c = { e: 100, n: 200 }, a = { de: 10, dn: -5, dz: 2, rot: 90 };
+  const q = app.alignPoint(a, c, { e: 101, n: 200, z: 7 });
+  assert.ok(Math.abs(q.e - 110) < 1e-9 && Math.abs(q.n - 196) < 1e-9 && q.z === 9, JSON.stringify(q));
+  const back = app.unalignPoint(a, c, q);
+  assert.ok(Math.abs(back.e - 101) < 1e-9 && Math.abs(back.n - 200) < 1e-9 && back.z === 7);
+  // lokale Wolke auf Landeskoordinaten: aus zwei Paaren
+  const truth = { de: 692000, dn: 5336000, dz: 500, rot: 37 }, sA = { e: 2, n: 3, z: 0 }, sB = { e: 42, n: 13, z: 1 };
+  const res = app.alignFromPairs(sA, app.alignPoint(truth, c, sA), sB, app.alignPoint(truth, c, sB), c);
+  ['de', 'dn', 'dz', 'rot'].forEach(function (k) { assert.ok(Math.abs(res.align[k] - truth[k]) < 1e-6, k + ' ' + res.align[k]); });
+  assert.ok(Math.abs(res.dSource - res.dTarget) < 1e-9);
+  assert.strictEqual(app.alignFromPairs(sA, sA, sA, sA, c), null, 'zu nah');
+});
+
 test('Krane: durchsichtiger Zylinder des Arbeitsbereichs (Radius bis zur Höhe des Radiuskreises), nicht im Export, mit dem Radius aus', function () {
   roadTerrain(0);
   [['tower', 0], ['mobile', 60]].forEach(function (c) {

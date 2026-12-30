@@ -8,6 +8,9 @@ let formRefs = {};
 let statusTimer = null;
 let lastGmlRings = null;
 let lastDemTiles = null;      // eingelesene Kacheln, für Auflösungswechsel
+let shownTiles = null;        // nur Punktwolke: die ausgerichteten Kacheln, die gezeigt werden
+let cloudAlign = null;        // Ausrichtung von Hand { de, dn, dz, rot } oder null
+let cloudPick = null;         // laufende Passpunkte { pts: [Quelle A, Ziel A, Quelle B, Ziel B] } im System der Datei
 let projectCrs = null;        // gewähltes Bezugssystem (EPSG), null = wie die Geländedaten
 let gmlSource = null;         // Gebäude wie gelesen, je Datei { rings, epsg }, zum Neu-Umrechnen
 let lastDemNames = [];
@@ -85,7 +88,7 @@ const STRINGS = {
     ifcLibFail: 'Die IFC-Bibliothek (lib/web-ifc-api-iife.js) konnte nicht geladen werden.',
     ifcNeedTerrain: 'Zuerst ein Geländemodell laden.', ifcCancelled: 'Platzierung abgebrochen.', ifcRemoved: 'Bauwerk entfernt.',
     ifcInfo: '{n} · {t} Dreiecke', ifcFiles: '{n} IFC-Dateien', multiOk: 'mehrere möglich', ifcSkipped: 'Weggelassen: {l}.', ifcSkipCrs: 'anderes Bezugssystem', ifcSkipFar: 'liegt weit weg', ifcSkipRead: 'nicht lesbar', ifcSkipDup: 'schon geladen', ifcAdded: '{n} Datei(en) dazugeladen.', ifcKept: 'Das bisher Geladene bleibt.', yes: 'ja', no: 'nein', ifcElTitle: 'Bauteil', ifcElType: 'IFC-Klasse', ifcElDesc: 'Beschreibung', ifcElObjType: 'Objekttyp', ifcElTag: 'Kennzeichen', ifcElGuid: 'GlobalId', ifcElTypeName: 'Typ', ifcElMat: 'Material', ifcElIn: 'Liegt in', ifcElFile: 'Datei', ifcElFromType: '(vom Typ)', ifcElNoSets: 'Keine weiteren Eigenschaften.', ifcElFail: 'Die Angaben zu diesem Bauteil lassen sich nicht lesen.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribut', ifcElValue: 'Wert', ifcElOpIs: 'ist', ifcElOpHas: 'enthält', ifcElApply: 'Filtern', ifcElAdd: 'Weitere Bedingung', ifcElRemove: 'Bedingung entfernen', ifcElAnd: 'und', ifcElOr: 'oder', ifcElMode: 'Verknüpfung', ifcElModeAnd: 'alle Bedingungen (UND)', ifcElModeOr: 'mindestens eine (ODER)',
-    cloudTitle: 'Punktwolke', cloudInfoPoints: '{n} Mio. Punkte', cloudSize: 'Punktgröße', cloudInfo: '{n} Mio. Punkte angezeigt. Ohne Klassifizierung entsteht kein Geländemodell.', cloudNoExport: 'Bei einer unklassifizierten Punktwolke gibt es kein Geländemodell zum Exportieren.', bldTitle: 'Gebäude', bldHeight: 'Gebäudehöhe (Datei)', bldRoof: 'Dachform', bldRoofUnknown: 'unbekannt', bldStoreys: 'Geschosse über Grund', bldGround: 'Bodenhöhe', bldEave: 'Traufe (niedrigste)', bldTop: 'Höchster Punkt', bldRoofHeight: 'Dachhöhe (Datei)', bldEaveAbove: 'Traufe über Boden', bldTopAbove: 'Höchster Punkt über Boden', bldTerrain: 'Gelände (DGM) am Fuß', bldSrcRoof: 'Datenquelle Dachhöhe (Code)', bldSrcGround: 'Datenquelle Bodenhöhe (Code)', bldDate: 'Grundriss Stand', bldNhn: 'm ü. NHN', bldNote: 'Angaben aus der Datei; fehlende Höhen aus den Flächen berechnet.', tutTitle: 'So geht’s', tutNotCad: 'Quick-Site-Design ersetzt weder AutoCAD noch Revit. Es ist ein schnelles Werkzeug für die erste Planung der Baustelleneinrichtung; Ausführungsplanung, Bemessung und Nachweise gehören in die Fachsoftware und in fachkundige Hände.', tutOk: 'Verstanden', tutAgain: 'Anleitung vom Start zeigen', tutWhere: 'Diese Übersicht findest du jederzeit unter „Hilfe“.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
+    cloudTitle: 'Punktwolke', cloudOpen: 'Punktwolke ausrichten', cloudAlign: 'Ausrichten', cloudX: 'X Ost (m)', cloudY: 'Y Nord (m)', cloudZ: 'Z Höhe (m)', cloudRot: 'Um Z (°)', cloudApply: 'Übernehmen', cloudReset: 'Zurücksetzen', cloudPairs: '2 Passpunkte', cloudEast: 'Rechtswert', cloudNorth: 'Hochwert', cloudHeight: 'Höhe', cloudTargetOk: 'Ziel übernehmen', cloudPickA: 'Punkt A auf der Wolke anklicken. Esc bricht ab.', cloudPickTA: 'Ziel A: auf Gebäude oder Bauwerk klicken oder Koordinaten eintippen.', cloudPickB: 'Punkt B auf der Wolke anklicken, möglichst weit von A.', cloudPickTB: 'Ziel B: auf Gebäude oder Bauwerk klicken oder Koordinaten eintippen.', cloudPickMiss: 'Kein Punkt der Wolke getroffen.', cloudPickType: 'Kein Ziel getroffen: Rechtswert, Hochwert und Höhe eintippen.', cloudPickClose: 'Die Punkte liegen zu nah beieinander (mindestens 1 m).', cloudPickOff: 'Achtung: Abstand A–B in der Wolke {a} m, am Ziel {b} m.', cloudAligned: 'Punktwolke ausgerichtet.', busyCloud: 'Punktwolke wird ausgerichtet …', confirmAlign: 'Punktwolke ausrichten? Die {n} Bausteine werden dabei entfernt. Das lässt sich nicht rückgängig machen.', confirmAlignYes: 'Ja, ausrichten', cloudInfoPoints: '{n} Mio. Punkte', cloudSize: 'Punktgröße', cloudInfo: '{n} Mio. Punkte angezeigt. Ohne Klassifizierung entsteht kein Geländemodell.', cloudNoExport: 'Bei einer unklassifizierten Punktwolke gibt es kein Geländemodell zum Exportieren.', bldTitle: 'Gebäude', bldHeight: 'Gebäudehöhe (Datei)', bldRoof: 'Dachform', bldRoofUnknown: 'unbekannt', bldStoreys: 'Geschosse über Grund', bldGround: 'Bodenhöhe', bldEave: 'Traufe (niedrigste)', bldTop: 'Höchster Punkt', bldRoofHeight: 'Dachhöhe (Datei)', bldEaveAbove: 'Traufe über Boden', bldTopAbove: 'Höchster Punkt über Boden', bldTerrain: 'Gelände (DGM) am Fuß', bldSrcRoof: 'Datenquelle Dachhöhe (Code)', bldSrcGround: 'Datenquelle Bodenhöhe (Code)', bldDate: 'Grundriss Stand', bldNhn: 'm ü. NHN', bldNote: 'Angaben aus der Datei; fehlende Höhen aus den Flächen berechnet.', tutTitle: 'So geht’s', tutNotCad: 'Quick-Site-Design ersetzt weder AutoCAD noch Revit. Es ist ein schnelles Werkzeug für die erste Planung der Baustelleneinrichtung; Ausführungsplanung, Bemessung und Nachweise gehören in die Fachsoftware und in fachkundige Hände.', tutOk: 'Verstanden', tutAgain: 'Anleitung vom Start zeigen', tutWhere: 'Diese Übersicht findest du jederzeit unter „Hilfe“.', ifcElReset: 'Filter zurücksetzen', ifcElNone: 'Kein Bauteil passt.', ifcElQuantities: 'Mengen der angezeigten Bauteile', ifcViewIsolate: 'Isolieren', ifcViewHide: 'Ausblenden', ifcViewElement: 'Bauteil', ifcViewFile: 'Datei', ifcShowAll: 'Alles anzeigen', ifcElFilterHint: 'Zeile anklicken: nur gleiche Bauteile zeigen und Mengen rechnen', ifcElCount: 'Bauteile', ifcElVolume: 'Volumen', ifcElArea: 'Oberfläche', ifcElOpen: '{n} von {m} Bauteilen sind keine geschlossenen Körper und fehlen im Volumen.', ifcElGeomNote: 'Aus der Geometrie berechnet, überschlägig.', ifcElSums: 'Summen aus der IFC (Einheit wie in der Datei)', busyIfcFilter: 'Bauteile werden gefiltert …',
     tutS1: 'Karte laden', tutT1: 'Erst der Klick holt die Kacheln von OpenStreetMap.', tutS2: 'Wunschort wählen', tutT2: 'Auf die Baustelle klicken oder oben links die Adresse eingeben.', tutS3: 'Dateien laden', tutT3: 'Gelände über den Link am Ort herunterladen und links unter „Daten“ wählen; Gebäude und IFC wahlweise.', tutS4: 'Planen', tutT4: 'Unten einen Baustein wählen und ins Gelände klicken.',
     helpBtn: 'Hilfe', helpGuide: 'Vollständige Anleitung auf GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/BENUTZERANLEITUNG.md',
@@ -294,7 +297,7 @@ const STRINGS = {
     ifcLibFail: 'The IFC library (lib/web-ifc-api-iife.js) could not be loaded.',
     ifcNeedTerrain: 'Load a terrain model first.', ifcCancelled: 'Placement cancelled.', ifcRemoved: 'Structure removed.',
     ifcInfo: '{n} · {t} triangles', ifcFiles: '{n} IFC files', multiOk: 'several possible', ifcSkipped: 'Left out: {l}.', ifcSkipCrs: 'other coordinate system', ifcSkipFar: 'far away', ifcSkipRead: 'cannot be read', ifcSkipDup: 'already loaded', ifcAdded: '{n} file(s) added.', ifcKept: 'What was loaded stays.', yes: 'yes', no: 'no', ifcElTitle: 'Element', ifcElType: 'IFC class', ifcElDesc: 'Description', ifcElObjType: 'Object type', ifcElTag: 'Tag', ifcElGuid: 'GlobalId', ifcElTypeName: 'Type', ifcElMat: 'Material', ifcElIn: 'Contained in', ifcElFile: 'File', ifcElFromType: '(from type)', ifcElNoSets: 'No further properties.', ifcElFail: 'The data of this element cannot be read.', ifcElName: 'Name', ifcElFilter: 'Filter', ifcElAttr: 'Attribute', ifcElValue: 'Value', ifcElOpIs: 'is', ifcElOpHas: 'contains', ifcElApply: 'Filter', ifcElAdd: 'Add condition', ifcElRemove: 'Remove condition', ifcElAnd: 'and', ifcElOr: 'or', ifcElMode: 'Combine', ifcElModeAnd: 'all conditions (AND)', ifcElModeOr: 'at least one (OR)',
-    cloudTitle: 'Point cloud', cloudInfoPoints: '{n} million points', cloudSize: 'Point size', cloudInfo: '{n} million points shown. Without classification no terrain model is created.', cloudNoExport: 'With an unclassified point cloud there is no terrain model to export.', bldTitle: 'Building', bldHeight: 'Building height (file)', bldRoof: 'Roof shape', bldRoofUnknown: 'unknown', bldStoreys: 'Storeys above ground', bldGround: 'Ground level', bldEave: 'Eave (lowest)', bldTop: 'Highest point', bldRoofHeight: 'Roof height (file)', bldEaveAbove: 'Eave above ground', bldTopAbove: 'Highest point above ground', bldTerrain: 'Terrain (DTM) at the base', bldSrcRoof: 'Roof height source (code)', bldSrcGround: 'Ground height source (code)', bldDate: 'Footprint as of', bldNhn: 'm (file datum)', bldNote: 'Values from the file; missing heights computed from the faces.', tutTitle: 'How it works', tutNotCad: 'Quick-Site-Design does not replace AutoCAD or Revit. It is a quick tool for early construction site layout; detailed design, sizing and verification belong in specialist software and in qualified hands.', tutOk: 'Got it', tutAgain: 'Show the start guide', tutWhere: 'You can find this overview under “Help” at any time.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
+    cloudTitle: 'Point cloud', cloudOpen: 'Align point cloud', cloudAlign: 'Align', cloudX: 'X east (m)', cloudY: 'Y north (m)', cloudZ: 'Z height (m)', cloudRot: 'About Z (°)', cloudApply: 'Apply', cloudReset: 'Reset', cloudPairs: '2 control points', cloudEast: 'Easting', cloudNorth: 'Northing', cloudHeight: 'Height', cloudTargetOk: 'Use target', cloudPickA: 'Click point A on the cloud. Esc cancels.', cloudPickTA: 'Target A: click a building or the structure, or type coordinates.', cloudPickB: 'Click point B on the cloud, as far from A as possible.', cloudPickTB: 'Target B: click a building or the structure, or type coordinates.', cloudPickMiss: 'No point of the cloud hit.', cloudPickType: 'No target hit: type easting, northing and height.', cloudPickClose: 'The points are too close together (at least 1 m).', cloudPickOff: 'Note: distance A–B is {a} m in the cloud and {b} m at the target.', cloudAligned: 'Point cloud aligned.', busyCloud: 'Aligning the point cloud …', confirmAlign: 'Align the point cloud? The {n} blocks are removed. This cannot be undone.', confirmAlignYes: 'Yes, align', cloudInfoPoints: '{n} million points', cloudSize: 'Point size', cloudInfo: '{n} million points shown. Without classification no terrain model is created.', cloudNoExport: 'With an unclassified point cloud there is no terrain model to export.', bldTitle: 'Building', bldHeight: 'Building height (file)', bldRoof: 'Roof shape', bldRoofUnknown: 'unknown', bldStoreys: 'Storeys above ground', bldGround: 'Ground level', bldEave: 'Eave (lowest)', bldTop: 'Highest point', bldRoofHeight: 'Roof height (file)', bldEaveAbove: 'Eave above ground', bldTopAbove: 'Highest point above ground', bldTerrain: 'Terrain (DTM) at the base', bldSrcRoof: 'Roof height source (code)', bldSrcGround: 'Ground height source (code)', bldDate: 'Footprint as of', bldNhn: 'm (file datum)', bldNote: 'Values from the file; missing heights computed from the faces.', tutTitle: 'How it works', tutNotCad: 'Quick-Site-Design does not replace AutoCAD or Revit. It is a quick tool for early construction site layout; detailed design, sizing and verification belong in specialist software and in qualified hands.', tutOk: 'Got it', tutAgain: 'Show the start guide', tutWhere: 'You can find this overview under “Help” at any time.', ifcElReset: 'Reset filter', ifcElNone: 'No element matches.', ifcElQuantities: 'Quantities of the elements shown', ifcViewIsolate: 'Isolate', ifcViewHide: 'Hide', ifcViewElement: 'Element', ifcViewFile: 'File', ifcShowAll: 'Show all', ifcElFilterHint: 'Click a row: show only equal elements and compute quantities', ifcElCount: 'Elements', ifcElVolume: 'Volume', ifcElArea: 'Surface area', ifcElOpen: '{n} of {m} elements are not closed solids and are missing from the volume.', ifcElGeomNote: 'Computed from the geometry, approximate.', ifcElSums: 'Sums from the IFC (units as in the file)', busyIfcFilter: 'Filtering elements …',
     tutS1: 'Load the map', tutT1: 'Only this click loads tiles from OpenStreetMap.', tutS2: 'Choose your place', tutT2: 'Click your construction site or type the address at the top left.', tutS3: 'Load your files', tutT3: 'Download the terrain via the link at the place and choose it under “Data” on the left; buildings and IFC are optional.', tutS4: 'Plan', tutT4: 'Choose a building block at the bottom and click into the terrain.',
     helpBtn: 'Help', helpGuide: 'Full user guide on GitHub ↗',
     helpGuideUrl: 'https://github.com/Mucnese/quick-site-design/blob/main/USER-GUIDE.en.md',
@@ -1802,6 +1805,7 @@ function updateTerrainInfo() {
     document.getElementById('stat-relief').textContent = cloudGroup.userData.low.toFixed(1) + ' – ' + cloudGroup.userData.high.toFixed(1) + ' m';
   }
   document.getElementById('tile-grid-wrap').style.display = cloudGroup ? 'none' : '';
+  document.getElementById('cloud-open').style.display = cloudGroup ? '' : 'none';
 }
 
 /* ---------- Messpunkt ---------- */
@@ -4017,6 +4021,7 @@ async function handleDemFiles(files, isDemo) {
       items.push(isBig(list[i]) ? { blob: list[i], name: list[i].name, window: win } : { buffer: await list[i].arrayBuffer(), name: list[i].name, window: win });
     }
     lastDemTiles = await readTiffTiles(items, xyzEpsg);
+    cloudAlign = null; cloudPick = null;                     // neue Dateien: Ausrichtung von vorn
     lastDemNames = items.map(function (x) { return x.name; });
     lastXyzLoad = (hasXyz || lasNeedsCrs) ? { files: list, isDemo: isDemo } : null;
     if (isDhdnCrs(projectCrs) || isDhdnCrs(lastDemTiles[0] && lastDemTiles[0].epsg)) await ensureBeta2007();
@@ -4978,6 +4983,7 @@ function onCanvasClick(event) {
     return;
   }
 
+  if (cloudPick && cloudGroup) { cloudPickClick(event); return; }      // Passpunkte der Punktwolke
   if (clickIfcElement(event)) return;
   if (!ifcView) hideIfcElement();
   hideBuildingInfo();
@@ -5092,7 +5098,105 @@ function showCloudPanel() {
   document.getElementById('cloud-size').value = String(cloudPointSize);
   document.getElementById('cloud-size-val').textContent = cloudPointSize + ' px';
   document.getElementById('cloud-info').textContent = T('cloudInfo').replace('{n}', (cloudGroup.userData.points / 1e6).toFixed(2));
+  const a = cloudAlign || { de: 0, dn: 0, dz: 0, rot: 0 };
+  [['cloud-x', a.de], ['cloud-y', a.dn], ['cloud-z', a.dz], ['cloud-rot', a.rot]].forEach(function (f) { document.getElementById(f[0]).value = String(Math.round(f[1] * 1000) / 1000); });
+  renderCloudPick();
   document.getElementById('cloud-panel').style.display = 'block';
+}
+
+/* Hinweis und Koordinatenfelder zu den Passpunkten */
+function renderCloudPick() {
+  const hint = document.getElementById('cloud-hint'), step = cloudPick ? cloudPick.pts.length : -1;
+  hint.textContent = step < 0 ? '' : T(['cloudPickA', 'cloudPickTA', 'cloudPickB', 'cloudPickTB'][step]);
+  document.getElementById('cloud-target').style.display = step === 1 || step === 3 ? 'block' : 'none';
+}
+
+function sourceEpsg() { return (lastDemTiles && lastDemTiles[0] && lastDemTiles[0].epsg) || TERRAIN.epsg; }
+
+/* Koordinaten im System des Geländes (Höhe absolut) in das System der Datei */
+function toSource(e, n, z) {
+  const src = sourceEpsg();
+  if (src && TERRAIN.epsg && src !== TERRAIN.epsg) { const p = crsTransformer(TERRAIN.epsg, src)(e, n); return { e: p.e, n: p.n, z: z }; }
+  return { e: e, n: n, z: z };
+}
+
+function startCloudPick() {
+  if (!cloudGroup) return;
+  if (rulerActive) stopRuler();
+  selectTool(null);
+  hideMeasure();
+  cloudPick = { pts: [] };
+  showCloudPanel();
+}
+
+/* Ein weiterer Passpunkt; beim vierten wird ausgerichtet */
+function addCloudPick(point) {
+  cloudPick.pts.push(point);
+  if (cloudPick.pts.length < 4) { renderCloudPick(); return; }
+  const p = cloudPick.pts;
+  cloudPick = null;
+  const res = alignFromPairs(p[0], p[1], p[2], p[3], cloudCentre(lastDemTiles));
+  renderCloudPick();
+  if (!res) { setStatus(T('cloudPickClose'), true); return; }
+  const off = Math.abs(res.dSource - res.dTarget);
+  return setCloudAlign(res.align, off > 0.1 ? T('cloudPickOff').replace('{a}', res.dSource.toFixed(2)).replace('{b}', res.dTarget.toFixed(2)) : '');
+}
+
+/* Klick während der Passpunkte: Quelle auf der Wolke, Ziel auf Gebäude oder Bauwerk (sonst Koordinaten eintippen) */
+function cloudPickClick(event) {
+  const source = cloudPick.pts.length % 2 === 0;
+  pointerToNDC(event);
+  raycaster.setFromCamera(pointer, camera);
+  let hit = null;
+  if (source) hit = pickCloudPoint();
+  else {
+    const roots = [];
+    if (buildingsMesh) roots.push(buildingsMesh);
+    if (ifcModel) roots.push(ifcModel.group);
+    hit = roots.length ? raycaster.intersectObjects(roots, true)[0] : null;
+  }
+  if (!hit) { setStatus(T(source ? 'cloudPickMiss' : 'cloudPickType'), true); return; }
+  const q = hit.point;
+  let p = toSource(q.x + TERRAIN.originE, TERRAIN.originN - q.z, q.y + TERRAIN.zmin);
+  if (source && cloudAlign) p = unalignPoint(cloudAlign, cloudCentre(lastDemTiles), p);
+  addCloudPick(p);
+}
+
+/* Ziel als Koordinaten im System des Geländes */
+function cloudTargetTyped() {
+  if (!cloudPick || cloudPick.pts.length % 2 === 0) return;
+  const e = numberOf('cloud-te'), n = numberOf('cloud-tn'), z = numberOf('cloud-th');
+  if (![e, n, z].every(isFinite)) { setStatus(T('cloudPickType'), true); return; }
+  return addCloudPick(toSource(e, n, z));
+}
+
+/* Ausrichtung übernehmen; Bausteine stünden danach falsch und werden nach Rückfrage entfernt */
+function setCloudAlign(align, warning) {
+  if (!cloudGroup || !lastDemTiles) return;
+  if (objects.length) { askConfirm('confirmAlign', { n: objects.length }, 'confirmAlignYes', function () { applyCloudAlign(align, warning); }); return; }
+  return applyCloudAlign(align, warning);
+}
+
+async function applyCloudAlign(align, warning) {
+  showBusy('busyCloud');
+  await yieldToPaint();
+  try {
+    if (rulerActive) stopRuler();
+    clearExportPreview();
+    if (objects.length) clearAllObjects();
+    selectTool(null);
+    cloudAlign = align;
+    applyDemTerrain(terrainFromTiles(lastDemTiles), false, '');
+    showCloudPanel();
+    setStatus(T('cloudAligned') + (warning ? ' ' + warning : ''), !!warning);
+  } finally {
+    hideBusy();
+  }
+}
+
+function applyCloudFields() {
+  const v = ['cloud-x', 'cloud-y', 'cloud-z', 'cloud-rot'].map(function (id) { const n = numberOf(id); return isFinite(n) ? n : 0; });
+  return setCloudAlign({ de: v[0], dn: v[1], dz: v[2], rot: v[3] });
 }
 
 function hideCloudPanel() {
@@ -5101,7 +5205,9 @@ function hideCloudPanel() {
 }
 
 function terrainFromTiles(tiles) {
-  const t = gridTiles(tiles, GRID_MAX);
+  // Punktwolke: erst von Hand ausrichten, dann wie gewohnt das Raster bilden
+  shownTiles = tiles && tiles.length && tiles.every(function (x) { return x.cloud; }) ? alignCloudTiles(tiles, cloudAlign) : null;
+  const t = gridTiles(shownTiles || tiles, GRID_MAX);
   if (!projectCrs || !t.epsg || t.epsg === projectCrs) return t;
   return reprojectTerrain(t, projectCrs);
 }
@@ -5127,7 +5233,7 @@ function applyDemTerrain(t, isDemo, crsWarn) {
     clearPointCloud();
     buildTerrain(t);
     // Nur unklassifizierte Punktwolken: statt des Geländes die Punkte zeigen
-    if (lastDemTiles && lastDemTiles.length && lastDemTiles.every(function (x) { return x.cloud; })) buildPointCloud(lastDemTiles);
+    if (shownTiles) buildPointCloud(shownTiles);
     refreshIfcAfterTerrain();
     frameTerrain();
     const removed = pruneObjectsOutside();
@@ -5315,6 +5421,7 @@ function onKeyDown(event) {
     }
     return;
   }
+  if (event.key === 'Escape' && cloudPick) { cloudPick = null; renderCloudPick(); return; }
   if (event.key === 'Escape') {
     if (rulerActive) { stopRuler(); return; }
     if (ifcPick) { cancelIfcPick(); return; }
@@ -5412,7 +5519,12 @@ function initUI() {
   document.getElementById('tut-de').addEventListener('click', function () { setLanguage('de'); });
   document.getElementById('tut-en').addEventListener('click', function () { setLanguage('en'); });
   document.getElementById('ifc-show-all').addEventListener('click', resetIfcView);
-  document.getElementById('cloud-close').addEventListener('click', hideCloudPanel);
+  document.getElementById('cloud-close').addEventListener('click', function () { cloudPick = null; hideCloudPanel(); });
+  document.getElementById('cloud-open').addEventListener('click', showCloudPanel);
+  document.getElementById('cloud-apply').addEventListener('click', applyCloudFields);
+  document.getElementById('cloud-reset').addEventListener('click', function () { cloudPick = null; setCloudAlign(null); });
+  document.getElementById('cloud-pairs').addEventListener('click', startCloudPick);
+  document.getElementById('cloud-target-ok').addEventListener('click', cloudTargetTyped);
   document.getElementById('cloud-size').addEventListener('input', function () {
     setCloudPointSize(document.getElementById('cloud-size').value);
     document.getElementById('cloud-size-val').textContent = cloudPointSize + ' px';
@@ -5647,7 +5759,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // IFC-Export
     startRectExport: startRectExport,
-    showCloudPanel: showCloudPanel, hideCloudPanel: hideCloudPanel, showBuildingInfo: showBuildingInfo, hideBuildingInfo: hideBuildingInfo, setRulerMode: setRulerMode, startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
+    setCloudAlign: setCloudAlign, startCloudPick: startCloudPick, addCloudPick: addCloudPick, cloudTargetTyped: cloudTargetTyped, applyCloudFields: applyCloudFields, showCloudPanel: showCloudPanel, hideCloudPanel: hideCloudPanel, showBuildingInfo: showBuildingInfo, hideBuildingInfo: hideBuildingInfo, setRulerMode: setRulerMode, startRuler: startRuler, stopRuler: stopRuler, finishRuler: finishRuler, rulerClick: rulerClick, rulerRemoveLast: rulerRemoveLast,
     markIfcCard: markIfcCard,
     cancelRectExport: cancelRectExport,
     finishRectExport: finishRectExport,
